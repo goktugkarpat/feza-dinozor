@@ -42,7 +42,7 @@
 /* ---------- yol çubuğu (SPEC3 §D): ince tek çizgi, yumurtadan yuvaya; taş alınca 1.2 sn büyür ---------- */
 #hud .cubuk { position: absolute; top: max(calc(env(safe-area-inset-top) + 6px), 12px); left: 50%; width: 62vw; transform: translateX(-50%); transform-origin: 50% 0; transition: opacity .45s ease; }
 #hud.sahne .cubuk, #ust.heykelde #hud .cubuk { opacity: 0; }
-#hud.soluk .cubuk { opacity: .22; }
+#hud.soluk:not(.sahne) .cubuk { opacity: .38; }
 #hud .cubuk.buyu { animation: buyu 1.2s ease-in-out; }
 @keyframes buyu { 0%, 100% { transform: translateX(-50%) scale(1); } 20% { transform: translateX(-50%) scale(1.26); } 30%, 75% { transform: translateX(-50%) scale(1.2); } }
 #hud .bnt { opacity: 0; }

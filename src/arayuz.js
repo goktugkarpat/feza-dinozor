@@ -265,12 +265,13 @@
   var bV = null;
   function basArkada(trexVar) {
     var cam = DV.ctx && DV.ctx.kamera, W = son.W || 600; if (!cam) return false; if (!bV) bV = new THREE.Vector3();
-    var alt = 12 + YG.yol * W / YG.gen + 84, sol = (innerWidth - W) / 2 - 10, k, b, r;
+    var cz = 12 + YG.yol * W / YG.gen, sol = (innerWidth - W) / 2, fx = sol + (YG.x0 + (YG.x1 - YG.x0) * (fG || 0)) * W / YG.gen, k, b, r; // çizginin altında yalnız yüzlerin durduğu yer sayılır
     for (k = 0; k < 2; k++) {
       if (k) { b = D.trex.bas; if (!trexVar || !b) continue; r = .7; bV.set(b.x, b.y, b.z); } else { b = D.oyuncu; r = .25; bV.set(b.x, b.y + 1.15, b.z); }
       bV.project(cam); if (bV.z > 1) continue;
       var x = (bV.x * .5 + .5) * innerWidth, y = (.5 - bV.y * .5) * innerHeight, pay = r * innerHeight / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cam.position.distanceTo(k ? b : bV.set(b.x, b.y + 1.15, b.z)));
-      if (y - pay < alt && y + pay > 0 && x + pay > sol && x - pay < innerWidth - sol) return true;
+      pay *= .75; if (y + pay < 0 || x + pay < sol || x - pay > innerWidth - sol) continue;
+      if (y - pay < cz || y - pay < cz + 80 && x + pay > fx - (trexVar ? 135 : 40) && x - pay < fx + (trexVar && araG > 0 ? 150 : 52)) return true;
     }
     return false;
   }
@@ -301,7 +302,7 @@
       if (var_) yol.trex.style.transform = iz(tx); yol.trex.style.opacity = gor ? 1 : 0;
       yol.yuva.style.transform = iz(1);
     }
-    solT = basArkada(var_) ? .7 : solT - (dt || 1 / 60); var soluk = solT > 0; if (soluk !== son.soluk) { son.soluk = soluk; el.hud.classList.toggle('soluk', soluk); }
+    solT = basArkada(var_) ? .35 : solT - (dt || 1 / 60); var soluk = solT > 0; if (soluk !== son.soluk) { son.soluk = soluk; el.hud.classList.toggle('soluk', soluk); }
     if (Math.abs(fG - son.p) > .002) { son.p = fG; yol.gecilen.style.strokeDashoffset = (912 * (1 - fG)).toFixed(0); }
     if (yiyorT > 0 && !D.durdu) yiyorT -= dt;
     var yakin = var_ && !onde && D.mod !== 'gizlilik' && ara < 5, yiyor = var_ && (yiyorT > 0 || T.hal === 'ye'), yuz = T.hal === 'uyu' ? 'uyu' : yiyor ? 'ye' : yakin ? 'heyecanli' : '';
