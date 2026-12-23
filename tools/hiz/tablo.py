@@ -4,6 +4,7 @@ import sys, os, json, time, subprocess
 BURA = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BURA)
 from olc import S, KANCA, OLC, topla
 from dlib import Oyun
+BOLUM = '&bolum=2' if 'b2' in sys.argv else ''  # python tools/hiz/tablo.py "not" b2 → 2. bölüm
 
 def ac(b):
     b.send('Page.addScriptToEvaluateOnNewDocument', {'source': KANCA}); t0 = time.time(); b.send('Page.reload', {'ignoreCache': True}); time.sleep(.4)
@@ -16,10 +17,10 @@ def ac(b):
     sn = time.time() - t0; b.ev('DV.elle=true'); bas = b.ev(OLC); bas['acilis_sn'] = round(sn, 1); bas['bel'] = b.ev('HZ.bellek()'); return bas
 
 def oyna():  # koşu 2: yalnız oyun (ölçüm çizimi yok)
-    with Oyun(ek='&ipad', kim='hiz', dpr=2, hazir=False) as b:
+    with Oyun(ek='&ipad'+BOLUM, kim='hiz', dpr=2, hazir=False) as b:
         bas = ac(b)
         b.ev("""(()=>{const R=DV.ctx.cizici; HZ.git=async()=>{for(let i=0;i<300;i++){ const np=R.info.programs.length; HZ.bir(); if(R.info.programs.length>np){ const t=HZ.takil[HZ.takil.length-1]; if(t) t.yeni=1; }
-          const d=DV.durum; if(d.mod==='son'&&d.anT>8) return false; if(i%4===3) DV.ctx.cizici.getContext().finish(); if(i%60===59) await new Promise(r=>setTimeout(r,0)); } return true;};})()""")
+          const d=DV.durum; if(d.mod==='son'&&d.anT>(DV.bolum===2?40:8)) return false; if(i%4===3) DV.ctx.cizici.getContext().finish(); if(i%60===59) await new Promise(r=>setTimeout(r,0)); } return true;};})()""")
         b.send('HeapProfiler.enable'); b.send('HeapProfiler.collectGarbage'); h0 = b.send('Runtime.getHeapUsage')['usedSize']; b0 = b.ev('HZ.bellek()')
         b.send('HeapProfiler.startSampling', {'samplingInterval': 8192, 'includeObjectsCollectedByMajorGC': True, 'includeObjectsCollectedByMinorGC': True})
         t0 = time.time()
@@ -40,7 +41,7 @@ def oyna():  # koşu 2: yalnız oyun (ölçüm çizimi yok)
 if __name__ == '__main__':
     saat = time.strftime('%H:%M'); not_ = ' '.join(sys.argv[1:])
     ham = os.path.join(S, 'gecici', 'hiz_olc.json')
-    p = subprocess.run([sys.executable, os.path.join(BURA, 'olc.py'), '--cikti', ham], capture_output=True, text=True, encoding='utf-8', timeout=900)
+    p = subprocess.run([sys.executable, os.path.join(BURA, 'olc.py'), '--cikti', ham, '--ek=&ipad' + BOLUM], capture_output=True, text=True, encoding='utf-8', timeout=900)
     if p.returncode: print(p.stdout[-2000:], p.stderr[-2000:])
     j = json.load(open(ham, encoding='utf-8')); O = j['ornekler']; bas, r = oyna()
     T = ['', '## %s %s' % (saat, not_), 'Açılış %.1f sn (ısıtma %d ms) · program açılışta %d, sonda %d · doku %d MB (%d adet) · çizim hedefi (renderbuffer) %d MB · köşe verisi %d MB · oyun %d sn, bitti: %s/%s' % (

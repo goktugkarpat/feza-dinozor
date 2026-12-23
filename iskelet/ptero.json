@@ -1,0 +1,829 @@
+{
+ "_": "Anne pterodaktil (DV_MODEL.ptero, klipler DV_MODEL.ptero_klip). three.js eksenleri, metre, +Z ileri, +X kendi solu; ölçek 1 = gerçek boy (kanat açıklığı 9.1 m, burun-kuyruk 5.2 m). Kemik: [ad, üst, model uzayında yer]. Kemiklerin duruş dönüşü birimdir.",
+ "kok": "KÖK = GÖVDE MERKEZİ (uçarken yatış/burun eğimi bunun çevresinde döner). Yerdeki kliplerde (dur yuru bak oksan sevin uyu kalk) ayak tabanı kökün 1.30 m altındadır: grup.y = zemin + 1.30.",
+ "zemin": 1.3,
+ "malzeme": "2 malzeme (ptero_govde, ptero_kanat çift yüzlü), 2 SkinnedMesh, tek iskelet",
+ "kemikler": [
+  [
+   "kok",
+   null,
+   [
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  [
+   "govde",
+   "kok",
+   [
+    0.0,
+    -0.05,
+    -0.3
+   ]
+  ],
+  [
+   "gogus",
+   "govde",
+   [
+    0.0,
+    -0.02,
+    0.25
+   ]
+  ],
+  [
+   "boyun1",
+   "gogus",
+   [
+    0.0,
+    0.109,
+    0.729
+   ]
+  ],
+  [
+   "boyun2",
+   "boyun1",
+   [
+    0.0,
+    0.38,
+    1.17
+   ]
+  ],
+  [
+   "boyun3",
+   "boyun2",
+   [
+    0.0,
+    0.653,
+    1.516
+   ]
+  ],
+  [
+   "bas",
+   "boyun3",
+   [
+    0.0,
+    0.9,
+    1.84
+   ]
+  ],
+  [
+   "cene",
+   "bas",
+   [
+    0.0,
+    0.87,
+    2.1
+   ]
+  ],
+  [
+   "ibik_uc",
+   "bas",
+   [
+    0.0,
+    1.56,
+    1.56
+   ]
+  ],
+  [
+   "kuyruk",
+   "govde",
+   [
+    0.0,
+    0.02,
+    -1.02
+   ]
+  ],
+  [
+   "goz_L",
+   "bas",
+   [
+    0.285,
+    1.145,
+    2.24
+   ]
+  ],
+  [
+   "kapak_L",
+   "bas",
+   [
+    0.285,
+    1.145,
+    2.24
+   ]
+  ],
+  [
+   "altkapak_L",
+   "bas",
+   [
+    0.285,
+    1.145,
+    2.24
+   ]
+  ],
+  [
+   "kas_L",
+   "bas",
+   [
+    0.265,
+    1.365,
+    2.28
+   ]
+  ],
+  [
+   "gulus_L",
+   "bas",
+   [
+    0.24,
+    0.93,
+    2.26
+   ]
+  ],
+  [
+   "kanat1_L",
+   "gogus",
+   [
+    0.44,
+    0.2,
+    0.4
+   ]
+  ],
+  [
+   "kanat2_L",
+   "kanat1_L",
+   [
+    1.22,
+    0.25,
+    0.1
+   ]
+  ],
+  [
+   "kanat3_L",
+   "kanat2_L",
+   [
+    2.12,
+    0.29,
+    0.6
+   ]
+  ],
+  [
+   "kanat4_L",
+   "kanat3_L",
+   [
+    3.38,
+    0.27,
+    0.34
+   ]
+  ],
+  [
+   "el_L",
+   "kanat2_L",
+   [
+    2.11,
+    0.24,
+    0.7
+   ]
+  ],
+  [
+   "bacak1_L",
+   "govde",
+   [
+    0.27,
+    -0.34,
+    -0.66
+   ]
+  ],
+  [
+   "bacak2_L",
+   "bacak1_L",
+   [
+    0.36,
+    -0.62,
+    -0.5
+   ]
+  ],
+  [
+   "ayak_L",
+   "bacak2_L",
+   [
+    0.35,
+    -0.93,
+    -0.72
+   ]
+  ],
+  [
+   "pence_L",
+   "ayak_L",
+   [
+    0.35,
+    -1.0,
+    -0.55
+   ]
+  ],
+  [
+   "goz_R",
+   "bas",
+   [
+    -0.285,
+    1.145,
+    2.24
+   ]
+  ],
+  [
+   "kapak_R",
+   "bas",
+   [
+    -0.285,
+    1.145,
+    2.24
+   ]
+  ],
+  [
+   "altkapak_R",
+   "bas",
+   [
+    -0.285,
+    1.145,
+    2.24
+   ]
+  ],
+  [
+   "kas_R",
+   "bas",
+   [
+    -0.265,
+    1.365,
+    2.28
+   ]
+  ],
+  [
+   "gulus_R",
+   "bas",
+   [
+    -0.24,
+    0.93,
+    2.26
+   ]
+  ],
+  [
+   "kanat1_R",
+   "gogus",
+   [
+    -0.44,
+    0.2,
+    0.4
+   ]
+  ],
+  [
+   "kanat2_R",
+   "kanat1_R",
+   [
+    -1.22,
+    0.25,
+    0.1
+   ]
+  ],
+  [
+   "kanat3_R",
+   "kanat2_R",
+   [
+    -2.12,
+    0.29,
+    0.6
+   ]
+  ],
+  [
+   "kanat4_R",
+   "kanat3_R",
+   [
+    -3.38,
+    0.27,
+    0.34
+   ]
+  ],
+  [
+   "el_R",
+   "kanat2_R",
+   [
+    -2.11,
+    0.24,
+    0.7
+   ]
+  ],
+  [
+   "bacak1_R",
+   "govde",
+   [
+    -0.27,
+    -0.34,
+    -0.66
+   ]
+  ],
+  [
+   "bacak2_R",
+   "bacak1_R",
+   [
+    -0.36,
+    -0.62,
+    -0.5
+   ]
+  ],
+  [
+   "ayak_R",
+   "bacak2_R",
+   [
+    -0.35,
+    -0.93,
+    -0.72
+   ]
+  ],
+  [
+   "pence_R",
+   "ayak_R",
+   [
+    -0.35,
+    -1.0,
+    -0.55
+   ]
+  ]
+ ],
+ "noktalar": {
+  "burun": {
+   "ust": "bas",
+   "yer": [
+    0.0,
+    0.8,
+    3.78
+   ]
+  },
+  "oturma": {
+   "ust": "gogus",
+   "yer": [
+    0.0,
+    0.6,
+    0.12
+   ]
+  },
+  "tutma": {
+   "ust": "govde",
+   "yer": [
+    0.0,
+    -1.12,
+    -0.55
+   ]
+  },
+  "agiz_ici": {
+   "ust": "bas",
+   "yer": [
+    0.0,
+    0.85,
+    2.84
+   ]
+  }
+ },
+ "noktalar_": "Bunlar sahnede boş düğümdür: grup.getObjectByName('burun'|'oturma'|'tutma'|'agiz_ici').getWorldPosition(v). oturma = Feza'nın kalçası; tutma = Feza çantasının üst sapı; agiz_ici = balık burada kapılır.",
+ "yuz": {
+  "kapak_eksen_L": [
+   -0.6101,
+   0.2755,
+   0.7428
+  ],
+  "kapak_kapali_derece": -70,
+  "altkapak_kapali_derece": 34,
+  "altkapak_gulen_derece": 48,
+  "kapak_notu": "Klipler kapak, altkapak, kaş, gülümseme ve çeneyi de oynatır. Kod ek göz kırpma isterse mixer'dan SONRA kapak_L.quaternion.setFromAxisAngle(eksen, -70°*k), altkapak +34°*k; sağ için eksen (x,-y,-z), aynı açı.",
+  "cene_kapali_derece": -9,
+  "cene_acik_derece": 24,
+  "cene_notu": "cene.rotation.x + = ağzı açar"
+ },
+ "bakis": "Başı hedefe döndürmek için boyun1..3 + bas'a mixer'dan sonra eşit bölerek ekle; toplam yan ±70°, aşağı 45°, yukarı 35°. Kendi gözünden ileri +Z.",
+ "klipler": {
+  "ucus_cirp": [
+   1.15,
+   true,
+   "uçarken kanat çırpma; vuruş (ses/rüzgâr) %30"
+  ],
+  "ucus_suz": [
+   5.0,
+   true,
+   "kanatlar açık süzülüş, uçlar esner"
+  ],
+  "havada_dur": [
+   0.95,
+   true,
+   "yerinde kanat çırpma, gövde dik"
+  ],
+  "dal": [
+   1.2,
+   true,
+   "dalış pozu; gövde 20° burun aşağı klipte var"
+  ],
+  "dur": [
+   4.0,
+   true,
+   "yerde soluma"
+  ],
+  "kap": [
+   2.4,
+   false,
+   "nazikçe tutma: uzan → tut → taşı → bırak"
+  ],
+  "kalk": [
+   3.2,
+   false,
+   "yerde sersem → silkin → sıçrayıp havalan (sonu uçuş pozu, kök uçuş yüksekliği)"
+  ],
+  "ye": [
+   2.4,
+   false,
+   "havada kap, yut, mmm"
+  ],
+  "takla": [
+   1.8,
+   false,
+   "ileri takla (kök yerinde; tam tur sonunda başlangıç pozu)"
+  ],
+  "yuru": [
+   1.3,
+   true,
+   "dört ayak komik yürüyüş"
+  ],
+  "bak": [
+   3.6,
+   true,
+   "merakla başını yatırıp bakma"
+  ],
+  "oksan": [
+   4.0,
+   true,
+   "gözler kapalı keyif, baş alçakta"
+  ],
+  "sevin": [
+   1.6,
+   true,
+   "yerde kanat açıp hoplama"
+  ],
+  "uyu": [
+   5.0,
+   true,
+   "kıvrılıp uyuma"
+  ],
+  "sirt_ucus": [
+   3.6,
+   true,
+   "sırtta yolcu: yumuşak iki çırpış + süzülüş, sırt düz"
+  ]
+ },
+ "olaylar_sn": {
+  "ucus_cirp": {
+   "vurus": 0.36
+  },
+  "havada_dur": {
+   "vurus": 0.3
+  },
+  "kap": {
+   "tut": 0.45,
+   "birak": 1.95
+  },
+  "kalk": {
+   "silkin": 1.05,
+   "sicra": 2.15,
+   "vurus": [
+    2.35
+   ]
+  },
+  "ye": {
+   "kap": 0.42,
+   "yut": 1.0,
+   "mmm": 1.35
+  },
+  "sirt_ucus": {
+   "vurus": [
+    0.35,
+    1.45
+   ]
+  },
+  "sevin": {
+   "vurus": [
+    0.3,
+    1.1
+   ]
+  },
+  "yuru": {
+   "adim_yol": 1.15
+  }
+ },
+ "yavru": {
+  "_": "DV_MODEL.ptero_yavru (klipler aynı dosyada: .animations). Kök = ayak tabanı, +Z ileri, boy 0.45 m, kanat açıklığı 0.8 m. Ayrı boş düğüm: burun. Çantada: kök, çanta ağzının ~0.24 m altına.",
+  "kemikler": [
+   [
+    "kok",
+    null,
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   [
+    "govde",
+    "kok",
+    [
+     0.0,
+     0.11,
+     -0.02
+    ]
+   ],
+   [
+    "boyun1",
+    "govde",
+    [
+     0.0,
+     0.204,
+     0.024
+    ]
+   ],
+   [
+    "bas",
+    "boyun1",
+    [
+     0.0,
+     0.252,
+     0.032
+    ]
+   ],
+   [
+    "cene",
+    "bas",
+    [
+     0.0,
+     0.272,
+     0.088
+    ]
+   ],
+   [
+    "ibik_uc",
+    "bas",
+    [
+     0.0,
+     0.42,
+     0.028
+    ]
+   ],
+   [
+    "kuyruk",
+    "govde",
+    [
+     0.0,
+     0.124,
+     -0.092
+    ]
+   ],
+   [
+    "goz_L",
+    "bas",
+    [
+     0.065,
+     0.326,
+     0.106
+    ]
+   ],
+   [
+    "kapak_L",
+    "bas",
+    [
+     0.065,
+     0.326,
+     0.106
+    ]
+   ],
+   [
+    "altkapak_L",
+    "bas",
+    [
+     0.065,
+     0.326,
+     0.106
+    ]
+   ],
+   [
+    "kas_L",
+    "bas",
+    [
+     0.059,
+     0.386,
+     0.116
+    ]
+   ],
+   [
+    "gulus_L",
+    "bas",
+    [
+     0.068,
+     0.292,
+     0.12
+    ]
+   ],
+   [
+    "kanat1_L",
+    "govde",
+    [
+     0.068,
+     0.184,
+     0.032
+    ]
+   ],
+   [
+    "kanat2_L",
+    "kanat1_L",
+    [
+     0.196,
+     0.196,
+     0.056
+    ]
+   ],
+   [
+    "kanat3_L",
+    "kanat2_L",
+    [
+     0.3,
+     0.196,
+     0.028
+    ]
+   ],
+   [
+    "bacak1_L",
+    "govde",
+    [
+     0.044,
+     0.092,
+     -0.024
+    ]
+   ],
+   [
+    "bacak2_L",
+    "bacak1_L",
+    [
+     0.054,
+     0.056,
+     0.004
+    ]
+   ],
+   [
+    "ayak_L",
+    "bacak2_L",
+    [
+     0.054,
+     0.026,
+     -0.01
+    ]
+   ],
+   [
+    "goz_R",
+    "bas",
+    [
+     -0.065,
+     0.326,
+     0.106
+    ]
+   ],
+   [
+    "kapak_R",
+    "bas",
+    [
+     -0.065,
+     0.326,
+     0.106
+    ]
+   ],
+   [
+    "altkapak_R",
+    "bas",
+    [
+     -0.065,
+     0.326,
+     0.106
+    ]
+   ],
+   [
+    "kas_R",
+    "bas",
+    [
+     -0.059,
+     0.386,
+     0.116
+    ]
+   ],
+   [
+    "gulus_R",
+    "bas",
+    [
+     -0.068,
+     0.292,
+     0.12
+    ]
+   ],
+   [
+    "kanat1_R",
+    "govde",
+    [
+     -0.068,
+     0.184,
+     0.032
+    ]
+   ],
+   [
+    "kanat2_R",
+    "kanat1_R",
+    [
+     -0.196,
+     0.196,
+     0.056
+    ]
+   ],
+   [
+    "kanat3_R",
+    "kanat2_R",
+    [
+     -0.3,
+     0.196,
+     0.028
+    ]
+   ],
+   [
+    "bacak1_R",
+    "govde",
+    [
+     -0.044,
+     0.092,
+     -0.024
+    ]
+   ],
+   [
+    "bacak2_R",
+    "bacak1_R",
+    [
+     -0.054,
+     0.056,
+     0.004
+    ]
+   ],
+   [
+    "ayak_R",
+    "bacak2_R",
+    [
+     -0.054,
+     0.026,
+     -0.01
+    ]
+   ]
+  ],
+  "klipler": {
+   "canta_bak": [
+    3.0,
+    true
+   ],
+   "canta_saklan": [
+    0.8,
+    false
+   ],
+   "tir": [
+    1.2,
+    true
+   ],
+   "ucus": [
+    0.42,
+    true
+   ],
+   "suzul": [
+    2.4,
+    true
+   ],
+   "dur": [
+    2.4,
+    true
+   ],
+   "sevin": [
+    0.9,
+    true
+   ],
+   "uyu": [
+    4.0,
+    true
+   ],
+   "cik": [
+    0.7,
+    false
+   ]
+  },
+  "yuz": {
+   "kapak_eksen_L": [
+    -0.7752,
+    0.1736,
+    0.6073
+   ],
+   "kapak_kapali_derece": -70,
+   "altkapak_kapali_derece": 34
+  }
+ }
+}

@@ -53,7 +53,7 @@ OLC = r"""
     const yeni=[]; for(const k in H.gl) if(k!=='createBuffer' && H.gl[k]!==g0[k]) yeni.push(k+'x'+(H.gl[k]-(g0[k]||0)));
     if(yeni.length||t2-t0>25){ const p=R.info.programs.filter(p=>!H.prog.has(p.id)).map(p=>{H.prog.add(p.id); return p.name||p.type||'?';});
       H.takil.push({m:+DV.durum.oyuncu.m.toFixed(0),an:DV.durum.an,t:+DV.durum.t.toFixed(1),ms:+(t2-t0).toFixed(1),gl:yeni.join(' '),prog:p.join(','), mat:H.yeniM.join(' ')}); } H.yeniM=[]; };
-  H.ilerle=async function(){ for(let i=1;i<=900;i++){ H.bir(); const d=DV.durum; if(d.mod==='son'&&d.anT>6) return false; if(Math.abs(d.oyuncu.m-H.sonM)>=5 || d.t-H.sonT>=3.5) return true; if(i%30===0) await bekle(); } return true; };
+  H.ilerle=async function(){ for(let i=1;i<=900;i++){ H.bir(); const d=DV.durum; if(d.mod==='son'&&d.anT>(DV.bolum===2?40:6)) return false; if(Math.abs(d.oyuncu.m-H.sonM)>=5 || d.t-H.sonT>=3.5) return true; if(i%30===0) await bekle(); } return true; };
   H.ornek=async function(pay){ const d=DV.durum; H.sonM=d.oyuncu.m; H.sonT=d.t; H.f={}; const T0=d.t; d.t+=0.04; DV.ciz(); d.t=T0; const f=H.f; H.f=null;
     const o={pen:!!(DV.pencere&&DV.pencere.acik),m:+d.oyuncu.m.toFixed(1),t:+d.t.toFixed(1),an:d.an,mod:d.mod,trex:d.trex.hal,mes:+(+d.trex.mesafe).toFixed(0),f:f, prog:R.info.programs.length, bel:H.bellek(), gpu:await H.gpu(12), pay:{}};
     if(pay){ const grup={}; c.sahne.children.forEach(x=>{ const k=x.userData.hzMod||x.name||x.type; if(!x.isLight&&x.visible) (grup[k]=grup[k]||[]).push(x); });

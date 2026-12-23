@@ -148,7 +148,7 @@ FPS.update(kos_bak=45, heykel=30, bin=30, atla_bin=40, kay_in=40, at=40, raaar=4
 YOL.update(kos_bak=3.75, kos_bak_kucak=3.75)
 # saç ve çanta: daha belirgin hoplar
 for a in [k for k in list(KLIP)+list(EK) if k.startswith("kos") or k.startswith("zipla") or k.startswith("yuru") or k.startswith(("atla_bin", "izbas", "gidik", "bin_", "raaar"))]:
-    YAY[a] = dict(sac=(18, .12, 0.0, 56), canta=(13, .15, 0.0, 46))
+    YAY[a] = dict(sac=(18, .14, 0.0, 44), canta=(16, .26, 0.0, 22))
 # ---- YUMURTA SAHNESİ
 def comel(t, kucak=False):  # çömelmiş, eller dizlerde, merakla öne eğik, baş yana
     p = t/2.0; b = C(p, 2, 0)

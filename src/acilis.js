@@ -23,6 +23,9 @@
     '<g class="kapak">' + P(UST, '#fff3cf', 8) + benek([[352, 196, 14, '#a864f0'], [448, 232, 17, '#ff9a3c'], [396, 148, 9, '#3fd3d0'], [312, 268, 10, '#5fd668']]) + E(336, 176, 11, 24, '#fff') +
     C.map(function (c) { return '<path class="cat" pathLength="1" fill="none" stroke="' + M + '" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="' + c[0] + '"/>'; }).join('') + '</g></g>' + yuva + '</svg>';
   var ust = document.getElementById('ust'), k = document.createElement('div'); k.id = 'acilis';
+  /* 2. bölüm: gün batımı göğü ve üstten geçen kocaman kanatlı gölge */
+  var KN = 'M14 -8 C70 -92 160 -120 262 -76 C222 -62 200 -36 192 2 C160 -20 132 -14 112 22 C84 0 52 6 24 44Z';
+  if (window.DV_BOLUM === 2) { k.className = 'iki'; svg += '<svg class="golge" viewBox="-280 -130 560 240" xmlns="http://www.w3.org/2000/svg"><g fill="#2b2350"><path d="' + KN + '"/><path transform="scale(-1 1)" d="' + KN + '"/><path d="M-34 -16 C-40 40 -20 86 0 92 C20 86 40 40 34 -16 L14 -70 L-60 -96 L-10 -60Z"/></g></svg>'; }
   k.innerHTML = svg; ust.appendChild(k);
   var yol = k.querySelectorAll('.cat'), oran = 0, bitti = false;
   function ilerle(o) {
@@ -31,7 +34,7 @@
     k.style.setProperty('--o', oran);
   }
   /* ilk %60: dosyalar geldikçe; kalanı: dünya kurulurken ('yukleme' olayı) */
-  var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.6 * Math.min(1, ++gelen / 28)); }, true);
+  var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.6 * Math.min(1, ++gelen / (window.DV_BOLUM === 2 ? 33 : 28))); }, true);
   window.DV_ACILIS = { ilerle: ilerle, bitir: function (f) {
     if (bitti) return; bitti = true; ilerle(1);
     setTimeout(function () { k.classList.add('acil'); }, 350); setTimeout(function () { k.classList.add('git'); if (f) f(); }, 1800); setTimeout(function () { k.remove(); }, 2700); } };

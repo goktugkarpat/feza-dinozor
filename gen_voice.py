@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Feza ve Dinozor Vadisi – anlatıcı seslerini kaydeder: sesler/<anahtar>.mp3, sesler/sureler.js, sesler/anlatici.js
+"""Feza ve Dinozor Vadisi – anlatıcı seslerini kaydeder: sesler/<anahtar>.mp3, sesler/sureler.js, sesler/anlatici.js, sesler/anlatici2.js (2. bölüm)
 
 YÖNTEM (23 Aralık 2026'dan beri): bilgisayarda çalışan açık model; metinler internete gitmez.
   Model : openbmb/VoxCPM2 (Apache-2.0)
@@ -43,6 +43,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "sesler")
 METIN = os.path.join(OUT, "metinler.json")
 PAKET = os.path.join(OUT, "anlatici.js")   # file:// altında da çalışsın diye bütün cümleler tek pakette
+PAKET2 = os.path.join(OUT, "anlatici2.js")  # yalnız 2. bölümde yüklenir (bellek): BOLUM2 sözleri + iki bölümde de geçenler (ORTAK)
+BOLUM2 = ("veda golge ptero golge_kac golge_kisa balik_al balik_at at_balik balik_yedi agac agac_kos agac_bekle kopru kaplumbaga nehir magara gaga "
+          "yaprak halka anne_geldi ay canta yavru_cik anne2 ilk_ucus uctu oksa2 gokyuzu bitti2").split()
+ORTAK = "tas gokkusagi ovgu1 ovgu2 ovgu3 parmak kos yaklasti acikti mantar".split()
 KAYIT = os.path.join(OUT, ".metinler.json")
 SURELER = os.path.join(OUT, "sureler.js")
 VOICE = "tr-TR-EmelNeural"
@@ -242,10 +246,11 @@ def sureleri_yaz(anahtarlar):
     with open(SURELER, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümlelerinin süresi (saniye). */\n")
         f.write("window.SES_SURE = {\n" + satirlar + "\n};\n")
-    with open(PAKET, "w", encoding="utf-8", newline="\n") as f:
-        f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümleleri (mp3, base64). */\nwindow.SES_ANLATICI = {\n")
-        f.write(",\n".join(f'  {json.dumps(k)}: "{base64.b64encode(open(os.path.join(OUT, k + ".mp3"), "rb").read()).decode()}"' for k in sorted(s)))
-        f.write("\n};\n")
+    for paket, L in ((PAKET, [k for k in sorted(s) if k not in BOLUM2]), (PAKET2, sorted(k for k in s if k in BOLUM2 or k in ORTAK))):
+        with open(paket, "w", encoding="utf-8", newline="\n") as f:
+            f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümleleri (mp3, base64). */\nwindow.SES_ANLATICI = {\n")
+            f.write(",\n".join(f'  {json.dumps(k)}: "{base64.b64encode(open(os.path.join(OUT, k + ".mp3"), "rb").read()).decode()}"' for k in L))
+            f.write("\n};\n")
     return s
 
 

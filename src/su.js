@@ -4,7 +4,7 @@
    'trexAdim' {x,z,guc,uzak} olayında yakın birikinti ve nehirde halka + ince titreşim kendiliğinden çıkar. */
 (function () {
   'use strict';
-  var Y = DV.yol, kis = DV.kis, kar = DV.kar, yum = DV.yum, NY = Y.NEHIR.y;
+  var Y = DV.yol, kis = DV.kis, kar = DV.kar, yum = DV.yum, IKI = DV.bolum === 2, NY = Y.NEHIR.y;
   var uTr = { value: new THREE.Vector3() }, simdi = 9, sonAdim = 0, MH = 12, hal = [], uH = [], uN = { value: 0 }, uT = { value: 0 }, bekle = [], BIR = [];
   for (var i0 = 0; i0 < MH; i0++) { hal.push({ x: 0, z: 0, t: 99, g: 0 }); uH.push(new THREE.Vector4()); }
   function SK(dik) { return kar(0.072, 0.026, dik); } // akış ölçeği
@@ -20,7 +20,7 @@
   /* aAk: akış boyunca ve enine doku koordinatı, SK() ile ölçekli (birikintide merkeze göre metre x,z) | aOz: derinlik m, köpük 0..1, diklik 0..1 (birikinti: -1), kenar 0..1 */
   function R3(h) { var c = new THREE.Color(h); return 'vec3(' + c.r.toFixed(4) + ',' + c.g.toFixed(4) + ',' + c.b.toFixed(4) + ')'; }
   var PARCA = `
-    varying vec3 vP; varying vec3 vNn; varying vec2 vAk; varying vec4 vOz; uniform vec4 uHalka[ ${MH} ]; uniform int uHN; uniform float uTitre; uniform vec3 uTr; uniform float uNehirX;
+    varying vec3 vP; varying vec3 vNn; varying vec2 vAk; varying vec4 vOz; uniform vec4 uHalka[ ${MH} ]; uniform int uHN; ${IKI ? 'uniform vec3 uGunTon; ' : ''}uniform float uTitre; uniform vec3 uTr; uniform float uNehirX;
     #include <common>
     #include <fog_pars_fragment>
     float kes( float e, float v ) { float f = fwidth( v ) * 0.7 + 1e-4; return smoothstep( e - f, e + f, v ); }
@@ -38,7 +38,7 @@
       c = mix( c, ${R3('#5fdcda')}, kes( 0.60, b.r ) * 0.55 );
       /* dalga çizgileri */
       float maske = kes( 0.46, a.b );
-      c = mix( c, ${R3('#e8fffa')}, cizgi( b.g, 0.60, 0.014 ) * maske * ak );
+      c = mix( c, ${R3('#e8fffa')}, cizgi( b.g, 0.60, ${IKI ? '0.009' : '0.014'} ) * maske * ak );
       c = mix( c, ${R3('#14648c')}, cizgi( b.g, 0.44, 0.010 ) * ( 1.0 - maske ) * 0.8 * ak );
       /* parlak lekeler */
       float isil = kes( 0.74, texture2D( uDVDoku, q * 7.0 + dvZaman * 0.04 ).g ) * kes( 0.60, a.g );
@@ -55,18 +55,18 @@
         c = mix( c, ${R3('#12587e')}, ( 1.0 - kes( 0.17, vOz.w ) ) * smoothstep( 0.2, 0.4, dik ) );   // düşen suyun mürekkep kenarı
       }
       /* nehir: sığ yerde dip taşları, akış boyunca uzun çizgiler, nilüferler, T. rex'in çevresinde köpük */
-      float nehir = ak * ( 1.0 - smoothstep( 0.02, 0.1, dik ) ) * step( vP.z, -508.0 ) * step( -556.0, vP.z );
+      float nehir = ak * ( 1.0 - smoothstep( 0.02, 0.1, dik ) ) * ${IKI ? 'step( vP.z, -360.0 )' : 'step( vP.z, -508.0 ) * step( -556.0, vP.z )'};
       if ( nehir > 0.5 ) {
         float sig = 1.0 - smoothstep( 0.25, 0.75, D + ( a.g - 0.5 ) * 0.5 );
         c = mix( c, ${R3('#b6f4d8')}, sig * 0.75 );
         float dip = texture2D( uDVDoku, vP.xz * 0.19 ).g;
         c = mix( c, ${R3('#7fc8a8')}, kes( 0.63, dip ) * sig );                                   // dipteki taşların gölgesi
-        float ak1 = texture2D( uDVDoku, vec2( vP.z * 0.16 + sin( vP.x * 0.35 ) * 0.04, vP.x * 0.022 + dvZaman * 0.05 ) ).r;
-        c = mix( c, ${R3('#d9fff6')}, cizgi( ak1, 0.60, 0.016 ) * kes( 0.42, b.r ) );
-        c = mix( c, ${R3('#1a86ac')}, cizgi( ak1, 0.40, 0.014 ) * 0.7 * ( 1.0 - sig ) );
+        float ak1 = texture2D( uDVDoku, ${IKI ? 'vec2( vAk.y * 2.2 + sin( vP.z * 0.35 ) * 0.04, vP.z * 0.022 - dvZaman * 0.05 )' : 'vec2( vP.z * 0.16 + sin( vP.x * 0.35 ) * 0.04, vP.x * 0.022 + dvZaman * 0.05 )'} ).r;
+        c = mix( c, ${R3('#d9fff6')}, cizgi( ak1, 0.60, ${IKI ? '0.006' : '0.016'} ) * kes( 0.42, b.r ) );
+        c = mix( c, ${R3('#1a86ac')}, cizgi( ak1, 0.40, ${IKI ? '0.007' : '0.014'} ) * 0.7 * ( 1.0 - sig ) );
         /* nilüferler: yalnız taş yolunun uzağında */
-        float yol = abs( vP.x - uNehirX );
-        if ( yol > 3.6 && yol < 26.0 ) {
+        float yol = ${IKI ? 'abs( vAk.y ) / 0.072' : 'abs( vP.x - uNehirX )'};
+        if ( yol > ${IKI ? '8.2' : '3.6'} && yol < 26.0 ) {
           vec2 h = floor( vP.xz / 2.7 ), f = vP.xz - ( h + 0.5 ) * 2.7;
           float r1 = fract( sin( dot( h, vec2( 12.99, 78.23 ) ) ) * 43758.55 ), r2 = fract( r1 * 17.31 ), r3 = fract( r1 * 53.77 );
           if ( r1 < 0.46 ) {
@@ -112,7 +112,7 @@
         c = mix( c, vec3( 0.93, 0.97, 1.0 ), kes( 0.0, v ) * var );
       }
       c = mix( c, ${R3('#14648c')}, hk * 0.45 ); c = mix( c, vec3( 0.95, 1.0, 1.0 ), hp );
-      c *= mix( vec3( 1.0 ), vec3( 1.12, 0.86, 0.74 ), uDV[ 1 ].w );             // gün batımı: sıcak ama aydınlık
+      c *= ${IKI ? 'uGunTon' : 'mix( vec3( 1.0 ), vec3( 1.12, 0.86, 0.74 ), uDV[ 1 ].w )'};             // gün batımı: sıcak ama aydınlık
       float al = mix( 0.90, 1.0, kes( 0.45, D ) ); al = max( al, max( hp, dik ) );
       if ( bir > 0.5 ) {   // düzensiz, çamurlu ıslak toprak halkası: yola karışır; ince mürekkep yalnız suyun kenarında
         float n = ( b.b - 0.5 ) * 0.13 + ( a.g - 0.5 ) * 0.16, rr = 1.2 - D + n, su = 1.0 - kes( 0.76, rr );
@@ -166,6 +166,22 @@
     G.izgara(13, 9, function (j, i) { var v = j / 12, w = (i / 8 * 2 - 1), m = c + w * 9.5 * (1 + 0.12 * v), d = 80 - 9.5 * Math.sqrt(v), x = Y.egri(m) + d, ust = yer(Y.egri(m) + 82, -m); return [x, kar(ust + 0.4, NY - 0.3, v), -m, v * 24 * SK(1), w * 2.6, 1, 0.8, 1, 1.02 - Math.abs(w)]; });
     return G.nesne('su_nehir', M);
   }
+  /* ---------- 2. bölüm: boyunca yüzülen nehir, mağaranın yanındaki şelale, kanyonun dibindeki dere ---------- */
+  function nehir2Kur(M) {
+    var G = new Orgu(), N = Y.NEHIR, K = Y.KANYON, T = N.selale, NS = 100, NT = 41, b0 = N.m0 - 6, b1 = N.m1 + 6;
+    G.izgara(NS, NT, function (j, i) { var m = kar(b0, b1, j / (NS - 1)), u = i / (NT - 1) * 2 - 1, d = u * (N.su(m, u < 0 ? -1 : 1) + 1.2), x = Y.egri(m) + d, der = NY - yer(x, -m), s = Math.hypot(m - T.m + 3, d - T.d), kop = 0.42 * (1 - yum(2, 7, s));
+      return [x, NY, -m, -m * 0.072, d * 0.072, der, kop, 0, 1]; });
+    /* şelale: kayalığın tepesinden, tünel ağzının sağından */
+    var ust = yer(Y.egri(T.m + 5) + T.d, -(T.m + 5)) + 0.5;
+    G.izgara(19, 9, function (j, i) { var v = j / 18, w = i / 8 * 2 - 1, u = v * 1.15, d = T.d + w * T.en * (0.8 + 0.35 * v), m = u < 0.15 ? T.m + 6 - u / 0.15 * 4.2 : T.m + 1.8 - Math.sqrt(u - 0.15) * 4.6, x = Y.egri(T.m) + d;
+      var y = u < 0.15 ? Math.max(ust, yer(x, -m) + 0.3) : kar(ust, NY - 0.2, u - 0.15); return [x, y, -m, v * 20 * SK(1), w * 0.95, 1, 0.75, yum(0.05, 0.2, u), 1.04 - Math.abs(w)]; });
+    /* kanyonun deresi: soldan ovaya akar */
+    G.izgara(75, 7, function (j, i) { var d = kar(66, -82, j / 74), w = (i / 6 * 2 - 1) * 3.0, m = K.dm(d) + w, x = Y.egri(m) + d, y = K.dy(d) - 0.05; return [x, y, -m, -d * 0.10, w * 0.12, y - yer(x, -m), 0.42 + 0.16 * Math.sin(d * 0.9) + 0.12 * Math.sin(d * 2.1), 0.24 + 0.1 * Math.sin(d * 0.5), 1]; });
+    /* inişteki dağ duvarından ovadaki nehre dökülen büyük şelale */
+    var SD = -25, SY = [], ys = 1e9; for (var q = 0; q <= 26; q++) { var sm = 787 - q * 1.5, ym = Math.max(yer(Y.egri(787) + SD, -sm), yer(Y.egri(787) + SD - 2, -sm), yer(Y.egri(787) + SD + 2, -sm)) + 0.7; ys = Math.min(ys, Math.max(ym, DV.arazi.OVA - 0.9)); SY.push(ys); }
+    G.izgara(27, 9, function (j, i) { var w = i / 8 * 2 - 1; return [Y.egri(787) + SD + w * (3.6 + 0.07 * j), SY[j], -(787 - j * 1.5), j * 2.2 * SK(1), w * 1.1, 1, 0.75, 1, 1.04 - Math.abs(w)]; });
+    return G.nesne('su_nehir', M);
+  }
   function dereY(m) { var D = Y.DERE; return yer(Y.egri(m) + D.d, -m) + 0.30; }
   function dereKur(M) {
     var G = new Orgu(), D = Y.DERE, S = 598, NS = 118, e = [-1.5, -1.1, -0.7, -0.3, 0.1, 0.5, 0.9, 1.3, 1.6];
@@ -186,19 +202,22 @@
     var g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     var K = [], A = [], N = Y.NEHIR, c = (N.m0 + N.m1) / 2, S = 598;
     function ek(m, d, y, r, a) { K.push(Y.egri(m) + d, y, -m, r); A.push(a); }
-    ek(S - 1, 7.2, dereY(S) + 1.2, 2.9, 0.85); ek(S + 2, 6.0, dereY(S + 2) + 0.7, 2.4, 0.7); ek(S - 2.5, 6.6, dereY(S - 2) + 0.7, 2.2, 0.6); ek(c - 4, -24, yer(Y.egri(c) - 24, -c) + 2.5, 8, 0.7); ek(c + 5, -27, yer(Y.egri(c) - 27, -c) + 3, 9, 0.7); ek(c, 70, NY + 3, 8, 0.8); ek(c + 5, 69, NY + 2, 6, 0.7);
+    if (IKI) { var KN = Y.KANYON, TS = N.selale; [[-2, -1.5, 0.8, 2.6], [-3, 1.8, 0.6, 2.4], [-1, 0, 2.2, 3.0]].forEach(function (p) { ek(TS.m - 1.5 + p[0], TS.d + p[1], NY + p[2], p[3], 0.75); });
+      [[-3, 0, 5], [3, -2, 4], [0, 3, 6.5]].forEach(function (p) { ek(750 + p[1], Y.egri(787) - 25 - Y.egri(750 + p[1]) + p[0], DV.arazi.OVA + 2, p[2], 0.7); });
+      for (var kd = -58; kd <= 60; kd += 13) ek(KN.dm(kd) + 5 * Math.sin(kd), kd, KN.dy(kd) + 1.2 + 0.8 * Math.sin(kd * 2.1), 4.2 + 1.5 * Math.sin(kd * 1.7), 0.16); } else {
+    ek(S - 1, 7.2, dereY(S) + 1.2, 2.9, 0.85); ek(S + 2, 6.0, dereY(S + 2) + 0.7, 2.4, 0.7); ek(S - 2.5, 6.6, dereY(S - 2) + 0.7, 2.2, 0.6); ek(c - 4, -24, yer(Y.egri(c) - 24, -c) + 2.5, 8, 0.7); ek(c + 5, -27, yer(Y.egri(c) - 27, -c) + 3, 9, 0.7); ek(c, 70, NY + 3, 8, 0.8); ek(c + 5, 69, NY + 2, 6, 0.7); }
     g.setAttribute('aK', new THREE.InstancedBufferAttribute(new Float32Array(K), 4)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(new Float32Array(A), 1)); g.instanceCount = A.length;
-    var M = new THREE.ShaderMaterial({ name: 'su_pus', transparent: true, depthWrite: false, fog: true, uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.fog), vertexShader: `attribute vec4 aK; attribute float aS; varying vec3 vK; varying float vS;
+    var M = new THREE.ShaderMaterial({ name: 'su_pus', transparent: true, depthWrite: false, fog: true, uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), IKI ? { uGunTon: DV.goruntu.u.uGunTon } : {}), vertexShader: `attribute vec4 aK; attribute float aS; varying vec3 vK; varying float vS;
       #include <common>
       #include <fog_pars_vertex>
       void main() { vec4 mvPosition = viewMatrix * vec4( aK.xyz + vec3( 0.0, sin( dvZaman * 0.5 + aK.x ) * 0.12 * aK.w, 0.0 ), 1.0 ); mvPosition.xy += position.xy * aK.w; mvPosition.z += aK.w * 0.4; vK = vec3( position.xy, aK.x ); vS = aS * smoothstep( 1.0, 5.0, - mvPosition.z ); gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
-      }`, fragmentShader: `varying vec3 vK; varying float vS;
+      }`, fragmentShader: `${IKI ? 'uniform vec3 uGunTon; ' : ''}varying vec3 vK; varying float vS;
       #include <common>
       #include <fog_pars_fragment>
       void main() { float n = texture2D( uDVDoku, vK.xy * 0.22 + vec2( vK.z * 0.1, - dvZaman * 0.05 ) ).r; float u = length( vK.xy ) + ( n - 0.5 ) * 0.9, f = fwidth( u ) + 1e-3;
         float a = 1.0 - smoothstep( 0.72 - f, 0.72 + f, u ); vec3 c = mix( vec3( 0.55, 0.82, 0.92 ), vec3( 0.95, 0.99, 1.0 ), smoothstep( -0.02, 0.02, vK.y + ( n - 0.5 ) * 0.8 + 0.1 ) );
-        gl_FragColor = vec4( c * mix( vec3( 1.0 ), vec3( 1.12, 0.86, 0.74 ), uDV[ 1 ].w ), a * min( vS * 1.1, 0.9 ) );
+        gl_FragColor = vec4( c * ${IKI ? 'uGunTon' : 'mix( vec3( 1.0 ), vec3( 1.12, 0.86, 0.74 ), uDV[ 1 ].w )'}, a * min( vS * 1.1, 0.9 ) );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -209,6 +228,8 @@
   function halka(x, z, guc) { var e = 0; for (var i = 1; i < MH; i++) if (hal[i].t > hal[e].t) e = i; var h = hal[e]; h.x = x; h.z = z; h.t = 0; h.g = guc === undefined ? 1 : guc; }
   function yuzey(x, z) {
     var m = -z, i, N = Y.NEHIR;
+    if (IKI) { var d2 = x - Y.egri(m), h2; if (m > N.m0 - 6 && m < N.m1 + 6 && Math.abs(d2) < 21) return Y.yukseklik(x, z) < NY - 0.02 ? NY : null;
+      if (m > 300 && m < 338 && Math.abs(d2) < 66) { h2 = Y.KANYON.dy(d2) - 0.05; return Y.yukseklik(x, z) < h2 ? h2 : null; } return null; }
     if (m > N.m0 - 6 && m < N.m1 + 5) { var d = x - Y.egri(m); return d > -9 && d < 80 && Y.yukseklik(x, z) < NY - 0.02 ? NY : null; }
     for (i = 0; i < BIR.length; i++) { var b = BIR[i], a = x - b.x, c = z - b.z; if (a * a + c * c < b.r * b.r * 0.9) return Y.yukseklik(x, z) + 0.035; }
     var D = Y.DERE; if (m > D.m0 + 4 && m < D.m1 + 4 && Math.abs(x - Y.egri(m) - D.d) < 1.1) { var y = dereY(m); if (Y.yukseklik(x, z) < y) return y; }
@@ -220,10 +241,10 @@
     kur: function (c) {
       BIR = Y.engel('birikinti');
       var O = { name: 'su', transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: true, vertexShader: TEPE, fragmentShader: PARCA, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
-        uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uHalka: { value: uH }, uHN: uN, uTitre: uT, uTr: uTr, uNehirX: { value: Y.egri((Y.NEHIR.m0 + Y.NEHIR.m1) / 2) } }) };
+        uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uHalka: { value: uH }, uHN: uN, uTitre: uT, uTr: uTr, uNehirX: { value: Y.egri((Y.NEHIR.m0 + Y.NEHIR.m1) / 2) } }, IKI ? { uGunTon: DV.goruntu.u.uGunTon } : {}) };
       var M = new THREE.ShaderMaterial(O); M.forceSinglePass = true;
       var M2 = new THREE.ShaderMaterial(Object.assign({}, O, { name: 'su_birikinti', depthWrite: false })); M2.uniforms = M.uniforms; M2.forceSinglePass = true;
-      var K = new THREE.Group(); K.name = 'su'; K.matrixAutoUpdate = false; K.add(nehirKur(M), dereKur(M), birikintiKur(M2), pusKur()); K.children.forEach(function (h) { if (!h.renderOrder) h.renderOrder = 5; }); c.sahne.add(K); this.kok = K; this.malzeme = M;
+      var K = new THREE.Group(); K.name = 'su'; K.matrixAutoUpdate = false; if (IKI) K.add(nehir2Kur(M), pusKur()); else K.add(nehirKur(M), dereKur(M), birikintiKur(M2), pusKur()); K.children.forEach(function (h) { if (!h.renderOrder) h.renderOrder = 5; }); c.sahne.add(K); this.kok = K; this.malzeme = M;
       DV.on('trexAdim', function (e) {
         var o = DV.durum.oyuncu, g = kis(e.guc === undefined ? 1 : e.guc, 0.15, 1.5);
         BIR.forEach(function (b) { var u = Math.hypot(b.x - o.x, b.z - o.z), v = Math.hypot(b.x - e.x, b.z - e.z); if (u > 38 || (!e.uzak && v > 110)) return;

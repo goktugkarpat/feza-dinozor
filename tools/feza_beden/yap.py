@@ -1,4 +1,5 @@
-"""Feza'yı baştan üretir: python yok, Blender ile:  blender -b --factory-startup -P yap.py -- [--taslak]
+"""DİKKAT (23 Aralık 2026): oyundaki yüz ve saç artık yuz_kur.py + yuz_sekil.py + sac_kur.py ile yapılır (Blender gerekmez); bu betik model/feza.js'in üstüne ESKİ yüzü yazar.
+Feza'yı baştan üretir: python yok, Blender ile:  blender -b --factory-startup -P yap.py -- [--taslak]
 Çıktı: dino-atolye/modeller/feza/feza.glb, feza.blend ve oyundaki model/feza.js"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from temel import *

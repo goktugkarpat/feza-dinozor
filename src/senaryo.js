@@ -91,6 +91,8 @@
         K.son = K.t; K.n++; DV.olay('susTik', { no: K.n }); DV.olay('yavruSes', { tur: K.n < k.sayi ? 'civ' : 'hapsir' });
         if (K.n >= k.sayi) { K.bit = 1.8; sonra(0.7, function () { DV.olay('susBitti', {}); S.acil = true; soz('cokyasa', 3); }); }
       }
+    } else if (!dokundun && k.tur === 'yumurta' && !K.n && K.t - (K.davet || 1.5) > 2.4) { // dokunulmadıkça yumurta içeriden tıklar: "buradayım"
+      K.davet = K.t; var ey = yer(27, 1.5); DV.olay('yumurtaCatirti', { guc: 0.3, x: ey.x, y: ey.y + 0.3, z: ey.z }); DV.olay('yavruSes', { tur: 'civ' });
     } else if (dokundun && K.t - K.son > 0.22) {
       K.son = K.t; K.n++;
       var e = yer(27, 1.5); DV.olay('yumurtaTik', { no: K.n }); DV.olay('yumurtaCatirti', { guc: 0.4 + K.n * 0.2, x: e.x, y: e.y + 0.3, z: e.z }); DV.olay('yavruSes', { tur: 'civ' });
@@ -274,7 +276,7 @@
   function durumKur(id, bas) {
     var b = bas || BASLA[id], o = D.oyuncu, r = D.trex, n = SIRA.indexOf(id), p = yer(b[0], b[1]), q = yer(b[2], 0);
     ogretBitir(); hizla(false); soylendi = {};
-    S = DV.senaryo.S = { y: n > 0, halka: n > 1, trex: n > 1, goz: n > 3, egr: n > 4, heykelOk: n > 4, uzun: b[0] > 510, uzunBekle: b[0] > 510, uc: b[0] > 659, izB: {}, izSoz: n > 1, atla: n > 6, iz: n > 1, dur: 0, sozT: D.t - 9, enM: b[0], enT: D.t, basT: D.t, anlar: {}, bekle: [], uzakSay: 0 };
+    S = DV.senaryo.S = { y: n > 0, halka: n > 1, trex: n > 1, goz: n > 3, egr: n > 4, heykelOk: n > 4, uzun: b[0] > 510, uzunBekle: b[0] > 510, uc: b[0] > 659, izB: {}, izSoz: n > 1, atla: n > 6, iz: n > 1, ritNo: DV.ayar.sessiz ? 0 : Math.random() * 4 | 0, dur: 0, sozT: D.t - 9, enM: b[0], enT: D.t, basT: D.t, anlar: {}, bekle: [], uzakSay: 0 };
     DV.senaryo.istek = null;
     o.m = p.m; o.d = p.d; o.x = p.x; o.y = p.y; o.z = p.z; o.yon = Y.yon(p.m); o.hiz = 0; o.kucakta = n > 0;
     r.m = q.m; r.d = 0; r.x = q.x; r.y = q.y; r.z = q.z; r.yon = Y.yon(q.m); r.mesafe = o.m - r.m;
@@ -321,7 +323,7 @@
     var T = D.trex;
     if (D.mod !== 'kovalamaca' || !D.kontrol || S.ogret) return;
     S.ritT = (S.ritT || 0) + dt;
-    if (S.ritT < 10.5 || T.hal !== 'kovala') return;
+    if (S.ritT < 9 || T.hal !== 'kovala') return;
     if ((o.m > 318 && o.m < 455) || (o.m > 505 && o.m < 578) || o.m > 722) return;
     // ~11 sn'de bir küçük olay: uçan sürüngen geçer · T. rex'in ayağı takılır · yavru dinozorlar başını uzatır · T. rex kelebeğe dalar
     S.ritT = 0; var tur = ['ucan', 'takil', 'bakan', 'kelebek'][(S.ritNo = (S.ritNo || 0) + 1) % 4], p = yer(o.m + 16, 0);
@@ -366,8 +368,14 @@
     var ara = D.trex.ara !== undefined ? D.trex.ara : D.trex.mesafe - 5;
     if (D.mod === 'kovalamaca' && D.kontrol && D.trex.hal === 'kovala' && ara < 3 && !S.ogret && D.t - (S.yakT || -99) > 20 && soz('yaklasti', 3, true)) S.yakT = D.t;
   }
+  /* çocuğun yaptığına T. rex'in komik karşılığı: Feza zıplayınca o da kanguru gibi hoplar; Feza suya basınca ardından ıslak yerde ayağı kayar (7 sn'de bir) */
+  function komik(sn, tur) {
+    if (D.mod !== 'kovalamaca' || !D.kontrol || S.ogret || S.bn || D.t - (S.komT || -9) < 7 || D.trex.hal !== 'kovala' || D.trex.ara > 14) return;
+    S.komT = D.t; S.ritT = Math.min(S.ritT || 0, 3); sonra(sn, function () { if (D.trex.hal === 'kovala') DV.olay('trexOlay', { tur: tur, m: D.trex.m, kendi: true }); });
+  }
+  DV.on('kendiZipla', function () { komik(0.45, 'hop'); }); DV.on('kendiSicrat', function () { komik(0.9, 'takil'); });
   DV.on('surpriz', function (v) { if (v.tur === 'giz' && !S.gizOv && D.an !== 'egrelti') { S.gizOv = 1; soz('ovgu', 3, true); } });
-  DV.on('mantarZipla', function () { if (!S.ogret) soz('mantar'); });
+  DV.on('mantarZipla', function () { sonra(0.5, function () { if (!S.ogret) soz('mantar'); }); });
   DV.on('tasAl', function (v) { if (D.basladi && !S.yuva && !S.ogret && (v.no === 1 || v.no === 4)) sonra(0.8, function () { soz('ovgu', 3, true); }); });
   function uzakAdim(m, d, guc) { var p = yer(m, d); DV.olay('trexAdim', { x: p.x, y: p.y, z: p.z, guc: guc, ayak: (++S.uzakSay & 1) ? 'L' : 'R', uzak: true }); }
   function anKontrol(o) {
