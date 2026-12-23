@@ -671,7 +671,7 @@
       [].concat(n.material).forEach(function (mt) { if (DV.goruntu && DV.goruntu.hazirla) DV.dene('feza malzeme', function () { DV.goruntu.hazirla(mt, /ten|deri|skin|yuz/i.test(mt.name) ? { deri: 1 } : {}); }); });
     });
     if (DV.yuz && DV.yuz.kur) DV.dene('yuz', function () { DV.yuz.kur(grup); });
-    EL.q = new THREE.Quaternion(); ['gogus', 'boyun', 'bas', 'kol_R', 'onkol_R', 'el_R', 'kol_L', 'onkol_L', 'sac'].forEach(function (a) { if (KEM[a]) BAK.push({ k: KEM[a], q: KEM[a].quaternion.clone() }); });
+    EL.q = new THREE.Quaternion(); ['gogus', 'boyun', 'bas', 'kol_R', 'onkol_R', 'el_R', 'kol_L', 'onkol_L', 'sac', 'uyluk_L', 'uyluk_R'].forEach(function (a) { if (KEM[a]) BAK.push({ k: KEM[a], q: KEM[a].quaternion.clone() }); });
     var kl = (gk && gk.animations || []).concat(gm.animations || []); if (!kl.length) return;
     mixer = new THREE.AnimationMixer(kok); var ham = {};
     if (KEM.bas) { grup.updateMatrixWorld(true); BD.dur = KEM.bas.getWorldQuaternion(new THREE.Quaternion()); } // başın düz (klipsiz) duruşu
@@ -689,10 +689,22 @@
   function kl(ad, w) { var k = (O.kucakta && KL[ad + '_kucak']) || KL[ad] || KL.dur; if (k) k.h += w; return k; }
   function gecti(once, simdi, n) { return simdi >= once ? n > once && n <= simdi : n > once || n <= simdi; }
 
+  /* koşuda ayak yerde kaymasın: bacak salınımı gerçek hıza (viraj ve yana kayış dahil) göre uzar ve gidilen yöne döner; hareketin kendisi değişmez */
+  var ADM = { v: 0, fr: 1.923, g: 0, x: 0 };
+  function adimUzat(dt, w) {
+    var fx = Math.sin(S.yon), fz = Math.cos(S.yon), b = 1.95 * ADM.fr, i;
+    ADM.g = yaklas(ADM.g, w * kis((S.vx * fx + S.vz * fz) / b - 1, -0.15, 0.4), 12, dt); ADM.x = yaklas(ADM.x, w * kis((S.vx * fz - S.vz * fx) / b, -0.45, 0.45), 12, dt);
+    if ((abs(ADM.g) < 0.01 && abs(ADM.x) < 0.01) || !KEM.uyluk_L || !KEM.uyluk_R || !KEM.ayak_L || !KEM.ayak_R) return; grup.updateMatrixWorld(true);
+    for (i = 0; i < 2; i++) {
+      var U1 = i ? KEM.uyluk_R : KEM.uyluk_L, A1 = i ? KEM.ayak_R : KEM.ayak_L; U1.getWorldPosition(vA); A1.getWorldPosition(vB); vB.sub(vA); var z = vB.x * fx + vB.z * fz;
+      vC.copy(vB); vC.x += z * (ADM.g * fx + ADM.x * fz); vC.z += z * (ADM.g * fz - ADM.x * fx); vB.normalize(); vC.normalize(); qC.setFromUnitVectors(vB, vC); dunyaCevir(U1, qC);
+    }
+  }
   function canlandir(dt, hal) {
     var v = hal === 'bin' || hal === 'suzul' || hal === 'asili' ? 0 : abs(S.hizV), i, k, w; for (i = 0; i < KLL.length; i++) KLL[i].h = 0;
     /* adım hızı: yürüyüşte tam (ayak kaymaz), koşuda hızlandıkça adım uzar */
-    var wk = yum(2.3, 3.2, v), fr = hal === 'emekle' ? v / 1.05 : hal === 'egil' ? v / 0.95 : kar(Math.max(v, 0.6) / 1.6, 1.923 * Math.pow(Math.max(v, 1) / 3.75, v > 3.75 ? 0.7 : 1), wk);
+    ADM.v = yaklas(ADM.v, hal === 'kos' && !A.var ? Math.max(v, Math.min(Math.hypot(S.vx, S.vz), 9)) : v, 12, dt); ADM.fr = Math.min(1.923 * Math.pow(Math.max(ADM.v, 1) / 3.75, ADM.v > 3.75 ? 0.7 : 1), 2.75);
+    var wk = yum(2.3, 3.2, v), fr = hal === 'emekle' ? v / 1.05 : hal === 'egil' ? v / 0.95 : kar(Math.max(v, 0.6) / 1.6, ADM.fr, wk);
     var ef = faz, yuruyor = v > 0.25 && !A.var && hal !== 'kay' && hal !== 'yuvarlan' && hal !== 'bin'; if (yuruyor) faz = (faz + fr * dt) % 1;
     if (yuruyor && dt > 0 && A.inT > 0.1 && (gecti(ef, faz, 0) || gecti(ef, faz, 0.5))) adimOlay();
     /* arkaya bakış: ara sıra, önünde kütük yoksa */
@@ -756,7 +768,7 @@
     var ez = !BN.var && A.inT < 0.24 ? Math.sin(A.inT / 0.24 * PI) * 0.09 : IS.ad === 'kutuk_goz' && IS.t > 0.9 && IS.t < 1.3 ? Math.sin((IS.t - 0.9) / 0.4 * PI) * 0.11 : 0, // (delikte göz: irkilir)
       uzm = A.var && A.t > 0 ? 0.04 * Math.sin(kis(A.t / A.T, 0, 1) * PI) : 0; ic.scale.set(1 + ez * 0.6 - uzm * 0.5, 1 - ez + uzm, 1 + ez * 0.6 - uzm * 0.5);
     if (kapsul) { kapsul.scale.y = yaklas(kapsul.scale.y, hal === 'emekle' || hal === 'egil' || hal === 'kay' ? 0.6 : 1, 10, dt); kapsul.position.y = 0.58 * kapsul.scale.y; kapsul.rotation.x = hal === 'yuvarlan' ? kis(IS.t / 1.2, 0, 1) * PI * 4 : 0; }
-    bakis(dt, hal); if (mixer) kollar(dt); if (IS.ad === 'yuva_son' && mixer) yanakSev(); yuzler(dt, hal); kokla(dt); if (ANI) ANI--;
+    if (mixer) adimUzat(dt, hal === 'kos' && !A.var && !IS.ad && !TEK.ad ? wk : 0); bakis(dt, hal); if (mixer) kollar(dt); if (IS.ad === 'yuva_son' && mixer) yanakSev(); yuzler(dt, hal); kokla(dt); if (ANI) ANI--;
   }
   /* prosedürel üst gövde: mantarda kollar iki yana açık; meyve atarken sağ kol omuzdan arkaya savrulur, göğüs ve baş geriye döner */
   var sus = 0, asil = 0;

@@ -176,7 +176,7 @@
 
   /* ---------- atma: kemik dönerek uçar; önden bakışta T. rex'in ağzına, arkadan bakışta köşe penceresine ---------- */
   function sudaMi() { return B2 && D.mod === 'binek' && nehirde(D.oyuncu.m); } // kaplumbağanın sırtında balık alınır ve atılır
-  function yasakMi() { var m = D.oyuncu.m; if (B2) return D.trex.hal === 'kap' || !(D.mod === 'kovalamaca' || sudaMi()); return D.an === 'yuva' || m > 722 || D.mod === 'kayma' || D.mod === 'gizlilik' || D.mod === 'binek' || S.ust >= 0 || (m > 333 && m < 368); } // kütük ağzı/içi, heykel oyunu, uzunboyun, kaydırak, yuva yolu
+  function yasakMi() { var m = D.oyuncu.m; if (B2) return D.trex.hal === 'kap' || !(D.mod === 'kovalamaca' || sudaMi()); return D.an === 'yuva' || m > 722 || D.mod === 'kayma' || D.mod === 'gizlilik' || D.mod === 'binek' || S.ust >= 0 || (m > 327 && m < 368); } // kütük ağzı/içi, heykel oyunu, uzunboyun, kaydırak, yuva yolu
   var pv = new THREE.Vector3();
   function pencereYeri() { // sol alttaki pencerenin merkezi, kameradan 7 m ötede
     var P = DV.pencere && DV.pencere.yer, x = P ? P[0] : innerWidth * 0.14, y = P ? P[1] : innerHeight * 0.8, kam = DV.ctx.kamera;

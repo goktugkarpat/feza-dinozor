@@ -311,10 +311,15 @@
   }
   /* ─ ağaçlar: tepede uzun daire; gölgesi yoldan geçer; gölgede değilsek nazik uyarı + hafif dalış ─ */
   /* açıkta kalan çocuğa "gördüm seni!": önüne iner, başını yana yatırıp gagasıyla saçını karıştırır, kıkırdayıp yükselir. Ceza yok */
+  /* gaga Feza'nın saçına yaklaşır ama içine girmez: gaga çizgisinin başa en yakın yeri saçın birkaç cm üstünde kalır */
+  function sacUstu(o, dt) {
+    burun(v0); kem('bas', v1, 1.6, 2); var x = v1.x - v0.x, z = v1.z - v0.z, f = kis(((o.x - v0.x) * x + (o.z - v0.z) * z) / (x * x + z * z || 1), 0, 1), u = Math.hypot(v0.x + x * f - o.x, v0.z + z * f - o.z), ek = (o.y + 1.3 - v0.y - (v1.y - v0.y) * f) * (1 - yum(1, 2.2, u)); ek = Math.max(ek, (o.y + 1.3 - v0.y) * (1 - yum(1, 2.2, Math.hypot(v0.x - o.x, v0.z - o.z)))); // ve gaganın ucu
+    if (ek > 0) { P.y += ek * Math.min(1, 14 * dt); if (V.y < 0) V.y *= 1 - Math.min(1, 14 * dt); H.y = Math.max(H.y, P.y); }
+  }
   function ceee(dt, o, s) {
     var yan = A.yanS || 1, w = Math.max(1, Y.yariEn(o.m) - 1.5), al = yum(0, 0.3, s), git_ = yum(0.72, 1, s), kr = yum(0.38, 0.48, s) * (1 - yum(0.68, 0.76, s));
     nokta(o.m + kar(kar(9, 4.2, al), 17, git_) - 1.5 * kr, kis(o.d + yan * kar(0.9, 5, git_), -w - 3 * git_, w + 3 * git_), 2); H.y = o.y + kar(kar(7, 2.9, al), 13, git_) - 0.45 * kr;
-    uc(dt, 5, 34, 24); A.yonIst = s < 0.78 ? fezayaYon(o) : null; bakYer(o.x, o.y + 1.1, o.z, 1); A.kadraj = s < 0.75; A.kanatK = 0.8; golgeAlt(1.2, dt);
+    uc(dt, 5, 34, 24); sacUstu(o, dt); A.yonIst = s < 0.78 ? fezayaYon(o) : null; bakYer(o.x, o.y + 1.1, o.z, 1); A.kadraj = s < 0.75; A.kanatK = 0.8; golgeAlt(1.2, dt);
     G.yatikH = s < 0.72 ? 0.5 * sin(s * 3.4 * (kr > 0.3 ? 9 : 3)) : 0; G.boyunH = 0.75 * kr; G.ceneH = s > 0.2 && s < 0.36 || kr > 0.5 ? 0.6 : 0.1;
     if (s > 0.2 && A.siyR < 1) { A.siyR = 1; ses('cagir'); } if (s > 0.44 && A.siyR < 2) { A.siyR = 2; ses('gidik'); DV.olay('kanatRuzgar', { yon: 0, guc: 0.6, sure: 1 }); }
   }
@@ -389,13 +394,15 @@
   /* ─ dağ: uçurum yanından ve önden süzülür; ara ara alçak geçiş ─ */
   /* T. rex'le yan yana yarışır: bir o öne geçer bir geride kalır, bakışırlar; dokununca T. rex kükrer, o da takla atar */
   function yaris(dt, o, on) {
-    A.yar -= dt; var s = 6.6 - A.yar, gir = yum(0, 1.2, s), cik_ = yum(5.6, 6.6, s); if (on || !D.kontrol || o.m > 925 || A.yar <= 0) { A.yar = 0; A.sgT = Math.max(A.sgT || 0, 5); G.yatikH = 0; return; }
+    A.yar -= dt; var s = A.yarS - A.yar, gir = yum(0, 1.2, s), cik_ = yum(A.yarS - 1, A.yarS, s); if (on || !D.kontrol || o.m > 925 || A.yar <= 0) { A.yar = 0; A.sgT = Math.max(A.sgT || 0, 5); G.yatikH = 0; return; }
     nokta(o.m + kar(kar(14, 6.4, gir), 14, cik_) + 1.9 * sin(s * 1.9) * gir, -6.4 + 0.6 * sin(s * 2.3), 0); H.y = o.y + kar(kar(4, 0.9, gir), 4.5, cik_) + 0.35 * sin(s * 3); if (P.x - o.x > -3.4 && Math.abs(-P.z - o.m) < 6) H.y = o.y + 6.5; /* yanına geçerken Feza'nın içinden değil üstünden */ A.kadraj = true; uc(dt, 4.5, 26, Math.max(18, A.fv + 10)); golgeAlt(0.8, dt);
     A.yonIst = Y.yon(-P.z) - 0.35 * gir * (1 - cik_); A.kanatK = 0.9; bakFeza(1); G.yatikH = 0.3 * sin(s * 3.1); G.ceneH = s % 2.2 > 1.6 ? 0.55 : 0.1; if (s > 2.4 && bir()) ses('gidik');
   }
+  /* dağda bir kez: zirveden önce en az 3 sn yer kalmışsa. Balık yarışı erken keserse sonraki boşlukta yeniden */
+  function yarisVakti(o) { return !A.yarOldu && A.siy === undefined && D.kontrol && D.an === 'dag' && o.m > 862 && !onden() && (-P.z - o.m > 6 || P.x - o.x < -3.4) && (925 - o.m) / Math.max(5, A.fv) > 3; }
   function dag(dt, o) {
     if (A.cvp > 0 && (A.cvp -= dt) <= 0) { klip('takla', { gir: 9 }); ses(++A.cvpNo % 2 ? 'cagir' : 'gidik'); A.cvpT = D.t; }
-    var on = onden(), t = D.t + CS.f; if (A.yar > 0) return yaris(dt, o, on); if (!A.yarOldu && !on && D.kontrol && A.siy === undefined && o.m > 862 && o.m < 908) { A.yarOldu = 1; A.yar = 6.6; A.k = 0; ses('cagir'); }
+    var on = onden(), t = D.t + CS.f; if (A.yar > 0) return yaris(dt, o, on); if (yarisVakti(o)) { A.yarOldu = 1; A.yar = A.yarS = Math.min(6.6, (925 - o.m) / Math.max(5, A.fv)); A.k = 0; ses('cagir'); }
     if (A.siy !== undefined) { A.siy += dt / 2.6; siyir(dt, o, A.siy, 5.6); if (A.siy >= 1) { A.siy = undefined; A.siyR = 0; } return; }
     var sh = D.mod === 'sahne' && o.m < 806; if (on) { nokta(o.m - 9.6 + 0.6 * sin(t * 0.7), 2.6 * sin(t * 0.6), 0); H.y = o.y + 2 + 0.6 * sin(t); } else if (sh) nokta(o.m + 26, -8, 7); else if ((A.t + CS.g) % 14 < 8) { nokta(o.m + 15 + 2 * sin(t * 0.6), -7.5 + 2.5 * sin(t * 0.7), 0); H.y = o.y + 4.4 + sin(t * 0.8); } else nokta(o.m + 16, 3.6 * sin(t * 0.8), 6.6);
     if (Math.abs(-P.z - o.m) < 7 && Math.abs(P.x - o.x) < 6) H.y = Math.max(H.y, o.y + 7.5); A.kadraj = true; uc(dt, 2.8, 20, Math.max(16, A.fv + 10)); if (P.distanceTo(H) > 5) A.yonIst = null; else if (on) A.yonIst = fezayaYon(o); else yuzDon(o, 0.68); bakFeza(1); golgeAlt(0.8, dt); G.ceneH = Math.max(0.1, gagaSes(dt, 'cagir', 5));
@@ -407,7 +414,7 @@
     if (A.hal === 'dal' && (A.alt || A.t > A.uySure - 0.6)) { A.yeSon = D.t + Math.max(0.6, e.sure || 1.45); return; } // dalışa başladıysa bitirir (toslar), balığı sonra kapar
     yeGir(e);
   }
-  function yeGir(e) { A.buyuk = P.distanceTo(D.oyuncu) < 10.5 || A.dalYeni > D.t - 1.5; A.yeSon = 0; var y = G.yer; hal('ye'); A.siy = undefined; A.yeS = Math.max(0.6, e.sure || 1.45); A.yeOn = onden(); if (y) { G.yer = 0; V.y = 5; } GOL.uyari = 0; }
+  function yeGir(e) { if (A.yar > 0) { if (A.yarS - A.yar < 3.5) A.yarOldu = 0; A.yar = 0; } A.buyuk = P.distanceTo(D.oyuncu) < 10.5 || A.dalYeni > D.t - 1.5; A.yeSon = 0; var y = G.yer; hal('ye'); A.siy = undefined; A.yeS = Math.max(0.6, e.sure || 1.45); A.yeOn = onden(); if (y) { G.yer = 0; V.y = 5; } GOL.uyari = 0; }
   function ye(dt, o) {
     var t = A.t, on = A.yeOn; golgeAlt(0.8, dt); if (A.alt === 0) {
       if (on) nokta(o.m - 5.8, o.d * 0.3, 3.4); else nokta(o.m + 8.5, o.d * 0.3 - 0.8, D.an === 'nehir' ? 2.9 : 3.8); H.y = Math.max(H.y, o.y + 2.4); uc(dt, 9, 60, 30); A.yonIst = P.distanceTo(H) < 8 ? fezayaYon(o) : null; var u = DV.meyve && DV.meyve.ucan; if (u) bakYer(u.x, u.y, u.z, 1); else bakFeza(1); G.ceneH = yum(0.3, 0.8, t);
@@ -418,7 +425,7 @@
   function mutlu(dt, o) { // "mmm": takla, sonra 3-4 sn keyifle oyalanır
     var t = A.t, a = t * 1.5; if (A.k === 0 && t > 0.1) A.takK = klip('takla', { gir: 9 }); if (!A.takK) G.takla = -PI * 2 * yum(0.15, 1.25, t); if (onden()) nokta(o.m - 11 + 2.5 * cos(a), 5.2 * sin(a), 5.6 + 1.2 * sin(a * 2)); else nokta(o.m + 17 + 3 * cos(a), 6 * sin(a), 6 + 1.3 * sin(a * 2)); if (D.an === 'nehir') H.x = Y.egri(-H.z) + kis(H.x - Y.egri(-H.z), -5.5, 5.5);
     if (Math.abs(-P.z - o.m) < 6) H.y = Math.max(H.y, o.y + 7); A.kadraj = true; uc(dt, 3.4, 22, 20); if (t > 1.8) yuzDon(o, 0.7); golgeAlt(0.8, dt); G.kisikH = t < 2.5 ? 0.8 : 0; bakFeza(t > 2 ? 0.8 : 0); if (t > 0.2 && bir()) ses('gidik'); if (A.buyuk && A.k === 1 && t > 1.45) { A.k = 2; A.takK = klip('takla', { gir: 9 }); ses('cagir'); } if (A.buyuk && !A.takK && t > 1.45) G.takla = PI * 2 * yum(1.5, 2.5, t); /* tam yakındayken atılan balık: çift takla */
-    if (t > (D.an === 'yamac' ? A.buyuk ? 2.7 : 1.7 : 4.2)) { G.kisikH = 0; G.takla = 0; A.bek = 0.25; hal(olagan()); }
+    if (t > (D.an === 'yamac' ? A.buyuk ? 2.7 : 1.7 : 4.2) || t > 1.35 && yarisVakti(o)) { G.kisikH = 0; G.takla = 0; A.bek = 0.25; hal(olagan()); }
   }
   /* ─ zirve ─ */
   var YV = Y.engel('yuva').filter(function (e) { return !e.eski; })[0] || { m: 966 };
