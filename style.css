@@ -217,22 +217,22 @@
 
 /* ================= 5. TUR: ana menü kartları, ayarlar, 2. bölüm işaretleri ================= */
 #baslik .logo { width: min(58vw, 64vh); }
-#baslik .kartlar { --kb: min(43vw, 71vh); position: absolute; left: 0; right: 0; bottom: max(calc(env(safe-area-inset-bottom) + 34px), 5.5vh); display: flex; justify-content: center; gap: clamp(24px, 4vw, 64px); }
+#baslik .kartlar { --kb: max(min(27vw, 43vh), 216px); --oyn: max(76px, calc(var(--kb) * .27)); --bst: max(70px, calc(var(--kb) * .17)); position: absolute; left: 0; right: 0; bottom: max(calc(env(safe-area-inset-bottom) + 34px), 10vh); display: flex; justify-content: center; gap: clamp(24px, 4vw, 64px); }
 .kart { position: relative; width: var(--kb); height: calc(var(--kb) * .7); cursor: pointer; touch-action: none; transition: transform .28s cubic-bezier(.2, 1.9, .5, 1); outline: none; }
 .kat.acik .kart { pointer-events: auto; }
 .kart.bas { transform: scale(.955); transition-duration: .07s; }
-.kart .resim { position: absolute; inset: 0; border: 8px solid #1b1420; border-radius: 34px 30px 38px 28px; overflow: hidden; background: #6fd0ec; box-shadow: 7px 10px 0 #1b1420, inset 0 0 0 6px #fff; }
+.kart .resim { position: absolute; inset: 0; border: 6px solid #1b1420; border-radius: 26px 23px 29px 21px; overflow: hidden; background: #6fd0ec; box-shadow: 5px 7px 0 #1b1420, inset 0 0 0 6px #fff; }
 #ust .kart .resim > svg { width: 100%; height: 100%; }
-.kart .no { position: absolute; left: -16px; top: -20px; width: 72px; height: 72px; display: grid; place-items: center; font: 900 42px/1 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; color: #1b1420; background: #ffe04a; border: 6px solid #1b1420; border-radius: 48% 52% 50% 46%; transform: rotate(-7deg); }
-.kart .oyn { position: absolute; right: -14px; bottom: -22px; width: clamp(104px, 17vmin, 150px); transition: opacity .2s; }
+.kart .no { position: absolute; left: -14px; top: -17px; width: 54px; height: 54px; display: grid; place-items: center; font: 900 31px/1 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; color: #1b1420; background: #ffe04a; border: 5px solid #1b1420; border-radius: 48% 52% 50% 46%; transform: rotate(-7deg); }
+.kart .oyn { position: absolute; right: -14px; bottom: -20px; width: var(--oyn); transition: opacity .2s; }
 .kart:not(.kapali) .oyn { animation: cagir 2.8s ease-in-out infinite; }
 .kart:nth-child(2) .oyn { animation-delay: -1.4s; }
-.kart .bastan { position: absolute !important; left: -16px; bottom: -20px; width: 84px; display: none; }
+.kart .bastan { position: absolute !important; left: -16px; bottom: -20px; width: var(--bst); display: none; }
 .kart.yarim .bastan { display: block; }
-.kart .serit { position: absolute; left: 88px; right: clamp(104px, 17vmin, 150px); bottom: -9px; z-index: 1; height: 24px; border: 5px solid #1b1420; border-radius: 14px; background: #fff; display: none; }
+.kart .serit { position: absolute; left: calc(var(--bst) - 8px); right: calc(var(--oyn) - 10px); bottom: -8px; z-index: 1; height: 21px; border: 4px solid #1b1420; border-radius: 14px; background: #fff; display: none; }
 .kart.yarim .serit { display: block; }
 .kart .serit b { position: absolute; inset: 0; border-radius: 8px; background: #ff9a3c; transform: scaleX(var(--o)); transform-origin: 0 50%; }
-.kart .serit i { position: absolute; left: calc(var(--o) * 100% - 27px); top: -28px; width: 54px; }
+.kart .serit i { position: absolute; left: calc(var(--o) * 100% - 21px); top: -22px; width: 42px; }
 .kart .kilitli { position: absolute; left: 50%; top: 50%; width: 34%; transform: translate(-50%, -52%); display: none; }
 .kart.kapali .kilitli { display: block; } .kart.kapali .oyn { display: none; }
 .kart.kapali .resim::after { content: ""; position: absolute; inset: 0; background: rgba(74, 63, 150, .58); }
@@ -247,7 +247,7 @@
 #ust #kapak > svg { width: 100%; height: 100%; }
 #kapak .oyn { position: absolute; left: 50%; bottom: 9vh; width: clamp(170px, 27vmin, 260px); margin-left: calc(clamp(170px, 27vmin, 260px) / -2); animation: cagir 2.2s ease-in-out infinite; }
 #ust .odak { outline: 7px solid #ffe04a; outline-offset: 6px; box-shadow: 0 0 0 6px #1b1420; }
-#ust .kart.odak { border-radius: 38px; box-shadow: none; }
+#ust .kart.odak { border-radius: 30px; box-shadow: none; }
 
 /* durdurma: üstte dev "devam", altta üç düğme */
 #menu .sira { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; justify-items: center; gap: clamp(20px, 4.5vh, 48px) clamp(30px, 5vw, 76px); }

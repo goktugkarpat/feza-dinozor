@@ -277,7 +277,7 @@
     yuva_kukre: function (t, p, b) { return grup(t, p, b, 0.75); },
     yuva_besle: function (t, p, b) { // yediren Feza: sırtı solda önde, annenin yüzü sağda, yavru arada; sabit (hafif nefes)
       var o = D.oyuncu, n = Math.sin(t * 1.1) * 0.02; nokta(o.m + 2.2, o.d - 1.7, 1.6 + n, p); nokta(o.m - 2.4, o.d - 0.1, 0.95 + n * 0.5, b); return 44; },
-    baslik: function (t, p, b) { nokta(-3 + Math.sin(t * 0.13) * 0.6, 2.2 + Math.sin(t * 0.17) * 0.5, 2.2, p); nokta(40, -2, 7.5, b); return 48; },
+    baslik: function (t, p, b) { nokta((B2 ? -3 : -6.5) + Math.sin(t * 0.13) * 0.6, 2.2 + Math.sin(t * 0.17) * 0.5, 2.2, p); nokta(40, -2, 7.5, b); return 48; },
     /* oyunun ilk duygusal anı: alçak (yavrunun göz hizası), yakın, yandan üç çeyrek — yumurta/yavru önde solda, Feza sağda */
     yumurta_catla: function (t, p, b) { var n = Math.sin(t * 1.3) * 0.02; nokta(29.95, -0.55 + n, 0.68 + n, p); nokta(26.2, 1.0, 0.66, b); return 30; },
     /* kucaklama: yarım gövde, yanak yanağa; sonra kamera yumuşakça Feza'nın arkasına döner (degis) */

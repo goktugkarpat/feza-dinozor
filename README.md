@@ -7,6 +7,8 @@ Birincisinde Feza, yumurtadan yeni çıkan minik bir dinozoru yuvasına götür�
 Heyecanlı ama korkutmaz: ısırma, karanlık, ceza, süre ve kaybetmek yok. T. rex yetişirse Feza'yı çantasından nazikçe tutar, yalar,
 hapşırır; Feza yola devam eder. Okuma bilmek gerekmez: ekranda oyunun adı dışında yazı yoktur.
 
+**Oyna:** https://goktugkarpat.github.io/feza-dinozor/
+
 ![Başlık](ekran/baslik.jpg)
 
 ## Birinci bölüm: T. rex
@@ -67,7 +69,7 @@ Kemik ya da balık atmak için sağ alttaki tek düğmeye dokunulur. Bilgisayard
 
 - **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez. Bilgisayarda görüntü hep en yüksek kalitededir;
   güçlü bir ekran kartı ister.
-- **iPad'de:** oyun yayındaysa Safari'de adresini aç, **Paylaş › Ana Ekrana Ekle**'yi seç. İlk açılıştan sonra internetsiz de çalışır.
+- **iPad'de:** Safari'de https://goktugkarpat.github.io/feza-dinozor/ adresini aç, **Paylaş › Ana Ekrana Ekle**'yi seç. İlk açılıştan sonra internetsiz de çalışır.
   Görüntü ayrıntısı, akıcı kalmak için kendini ayarlar.
 
 ## Yapım
