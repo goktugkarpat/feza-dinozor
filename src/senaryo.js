@@ -142,8 +142,9 @@
       // T. rex HEP arkadan gelir: arkadan hapşırık duyulur, Feza dönüp bakar, kamera da onunla birlikte arkaya döner
       { ad: 'arkadan_ses', cekim: null, sure: 1.2, enAz: 1.2, feza: yer(91, 0.2, 100, 0), bas: function () { sonra(0.25, function () { DV.olay('trexSes', { tur: 'hapsir' }); }); } },
       { ad: 'arkaya_bak', cekim: 'geri_don', gecis: 0.35, sure: 2.45, enAz: 2.45, feza: yer(91, 0.2, 82, -0.6) },
-      { ad: 'trex_cikis', cekim: 'trex_cikis', sure: 4.7, enAz: 4.3, feza: yer(91, 0.2, 82, -0.6), trex: yer(82, -0.6, 91, 0) }
-    ], birak(0.8, function () { anaGec('kacis1'); soz('kos'); })); // hemen kovalamaca: kamera önde, parmak basılıysa Feza geriye koşmasın
+      { ad: 'trex_cikis', cekim: 'trex_cikis', sure: 4.7, enAz: 4.3, feza: yer(91, 0.2, 82, -0.6), trex: yer(82, -0.6, 91, 0),
+        bas: function () { sonra(0.05, function () { S.acil = true; soz('trex'); }); } } // adını Feza duysun: "Bak, kocaman bir T. rex! Koş Feza!" (ilk görünürken, kükremeden önce)
+    ], birak(0.8, function () { anaGec('kacis1'); })); // hemen kovalamaca: kamera önde, parmak basılıysa Feza geriye koşmasın
   }
   function kutukGoz() {
     S.goz = 1;

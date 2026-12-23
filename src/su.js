@@ -4,7 +4,7 @@
    'trexAdim' {x,z,guc,uzak} olayında yakın birikinti ve nehirde halka + ince titreşim kendiliğinden çıkar. */
 (function () {
   'use strict';
-  var Y = DV.yol, kis = DV.kis, kar = DV.kar, yum = DV.yum, IKI = DV.bolum === 2, NY = Y.NEHIR.y;
+  var Y = DV.yol, kis = DV.kis, kar = DV.kar, yum = DV.yum, B3 = DV.bolum === 3, IKI = DV.bolum >= 2, NY = Y.NEHIR.y; // B3: 2. bölümün gün tonu altyapısı, kendi traverten havuzları
   var uTr = { value: new THREE.Vector3() }, simdi = 9, sonAdim = 0, MH = 12, hal = [], uH = [], uN = { value: 0 }, uT = { value: 0 }, bekle = [], BIR = [];
   for (var i0 = 0; i0 < MH; i0++) { hal.push({ x: 0, z: 0, t: 99, g: 0 }); uH.push(new THREE.Vector4()); }
   function SK(dik) { return kar(0.072, 0.026, dik); } // akış ölçeği
@@ -182,6 +182,9 @@
     G.izgara(27, 9, function (j, i) { var w = i / 8 * 2 - 1; return [Y.egri(787) + SD + w * (3.6 + 0.07 * j), SY[j], -(787 - j * 1.5), j * 2.2 * SK(1), w * 1.1, 1, 0.75, 1, 1.04 - Math.abs(w)]; });
     return G.nesne('su_nehir', M);
   }
+  /* ---------- 3. bölüm: traverten havuzları (sonra) ---------- */
+  function havuzKur(M) { return null; }
+  function havuzY(x, z) { return null; }
   function dereY(m) { var D = Y.DERE; return yer(Y.egri(m) + D.d, -m) + 0.30; }
   function dereKur(M) {
     var G = new Orgu(), D = Y.DERE, S = 598, NS = 118, e = [-1.5, -1.1, -0.7, -0.3, 0.1, 0.5, 0.9, 1.3, 1.6];
@@ -228,6 +231,7 @@
   function halka(x, z, guc) { var e = 0; for (var i = 1; i < MH; i++) if (hal[i].t > hal[e].t) e = i; var h = hal[e]; h.x = x; h.z = z; h.t = 0; h.g = guc === undefined ? 1 : guc; }
   function yuzey(x, z) {
     var m = -z, i, N = Y.NEHIR;
+    if (B3) return havuzY(x, z);
     if (IKI) { var d2 = x - Y.egri(m), h2; if (m > N.m0 - 6 && m < N.m1 + 6 && Math.abs(d2) < 21) return Y.yukseklik(x, z) < NY - 0.02 ? NY : null;
       if (m > 300 && m < 338 && Math.abs(d2) < 66) { h2 = Y.KANYON.dy(d2) - 0.05; return Y.yukseklik(x, z) < h2 ? h2 : null; } return null; }
     if (m > N.m0 - 6 && m < N.m1 + 5) { var d = x - Y.egri(m); return d > -9 && d < 80 && Y.yukseklik(x, z) < NY - 0.02 ? NY : null; }
@@ -241,10 +245,10 @@
     kur: function (c) {
       BIR = Y.engel('birikinti');
       var O = { name: 'su', transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: true, vertexShader: TEPE, fragmentShader: PARCA, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
-        uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uHalka: { value: uH }, uHN: uN, uTitre: uT, uTr: uTr, uNehirX: { value: Y.egri((Y.NEHIR.m0 + Y.NEHIR.m1) / 2) } }, IKI ? { uGunTon: DV.goruntu.u.uGunTon } : {}) };
+        uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uHalka: { value: uH }, uHN: uN, uTitre: uT, uTr: uTr, uNehirX: { value: Y.egri((Y.NEHIR.m0 + Y.NEHIR.m1) / 2) } }, IKI ? { uGunTon: DV.goruntu.u.uGunTon || { value: new THREE.Vector3(1, 1, 1) } } : {}) };
       var M = new THREE.ShaderMaterial(O); M.forceSinglePass = true;
       var M2 = new THREE.ShaderMaterial(Object.assign({}, O, { name: 'su_birikinti', depthWrite: false })); M2.uniforms = M.uniforms; M2.forceSinglePass = true;
-      var K = new THREE.Group(); K.name = 'su'; K.matrixAutoUpdate = false; if (IKI) K.add(nehir2Kur(M), pusKur()); else K.add(nehirKur(M), dereKur(M), birikintiKur(M2), pusKur()); K.children.forEach(function (h) { if (!h.renderOrder) h.renderOrder = 5; }); c.sahne.add(K); this.kok = K; this.malzeme = M;
+      var K = new THREE.Group(); K.name = 'su'; K.matrixAutoUpdate = false; if (B3) { var h3 = havuzKur(M); if (h3) K.add(h3); } else if (IKI) K.add(nehir2Kur(M), pusKur()); else K.add(nehirKur(M), dereKur(M), birikintiKur(M2), pusKur()); K.children.forEach(function (h) { if (!h.renderOrder) h.renderOrder = 5; }); c.sahne.add(K); this.kok = K; this.malzeme = M;
       DV.on('trexAdim', function (e) {
         var o = DV.durum.oyuncu, g = kis(e.guc === undefined ? 1 : e.guc, 0.15, 1.5);
         BIR.forEach(function (b) { var u = Math.hypot(b.x - o.x, b.z - o.z), v = Math.hypot(b.x - e.x, b.z - e.z); if (u > 38 || (!e.uzak && v > 110)) return;

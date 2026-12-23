@@ -14,6 +14,9 @@
   var KD = { x: 0, y: 0, z: 0, m: 370, d: 0, yon: 0, hiz: 0, hal: 'yok' }, AD = { x: 0, y: 0, z: 0, m: 6, d: -7.5, yon: 0, hiz: 0, hal: 'yok' };
   var DL = DV.dostlar = { binek: null, kap: KD, anne: AD, dene: function (ad, faz) { istek({ ad: ad, faz: faz }); }, sur: sur };
   function yer(x, z) { return Y.yukseklik(x, z); }
+  /* kadrajda mı: görünür/görünmez anahtarı yalnız kadraj dışındayken çevrilir (birden belirme yok) */
+  var fr_ = new THREE.Frustum(), fm_ = new THREE.Matrix4(), kur_ = new THREE.Sphere();
+  function kadrajda(x, y, z, r) { var k = DV.ctx && DV.ctx.kamera; if (!k) return false; k.updateMatrixWorld(); fr_.setFromProjectionMatrix(fm_.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); kur_.center.set(x, y, z); kur_.radius = r; return fr_.intersectsSphere(kur_); }
   function olay(ad, v) { DV.olay(ad, v); }
   function bitti(ad, faz) { olay('binekFazBitti', { ad: ad, faz: faz }); }
   function ses(ad, tur, o) { olay('dostSes', { ad: ad, tur: tur, x: o.x, y: o.y + 1, z: o.z }); }
@@ -92,8 +95,8 @@
   }
   function halka(x, z, g) { if (DV.su && DV.su.halka) DV.su.halka(x, z, g); }
   function kapGuncelle(dt) {
-    var m = D.oyuncu.m, gor = m > 330 && m < 512 && D.an !== 'baslik'; if (!gor && !(DL.binek && BIN.ad === 'kaplumbaga')) { if (T.g.visible) { T.g.visible = false; K.faz = KD.hal = 'yok'; } return; }
-    if (K.faz === 'yok') { if (m > KS - 4) return; kapHazir(); } T.g.visible = true; if (K.faz === 'uzak' && m > 356) kapFaz('bekle');
+    var m = D.oyuncu.m, gor = m > 300 && m < 512 && D.an !== 'baslik'; if (!gor && !(DL.binek && BIN.ad === 'kaplumbaga')) { if (T.g.visible && (m < 330 || m > 560 || D.an === 'baslik' || !kadrajda(KD.x, KD.y, KD.z, 4))) { T.g.visible = false; K.faz = KD.hal = 'yok'; } if (!T.g.visible) return; }
+    if (K.faz === 'yok') { if (m > KS - 4 || m < 348 && kadrajda(Y.egri(KB + 3.2), Y.NEHIR.y, -KB - 3.2, 4)) return; kapHazir(); } T.g.visible = true; if (K.faz === 'uzak' && m > 356) kapFaz('bekle');
     kapSur(dt); kapCiz(dt); var f = K.faz;
     if (f === 'bin' || f === 'ust' || f === 'in') {
       T.g.updateMatrix(); v0.set(0, OTUR - 0.03, -0.05).applyMatrix4(T.g.matrix); var t = f === 'bin' ? kis(K.t / 1.1, 0, 1) : f === 'in' ? 1 - yum(0.25, 1.15, K.t) : 1; binekYaz('kaplumbaga', v0.x, v0.y, v0.z, KD.yon, K.egim, K.yat, KD.hiz, t);
@@ -178,7 +181,7 @@
   var AGAC = Y.engel('agac').concat(Y.engel('kaya')).filter(function (e) { return e.m > 780; }), AS = 930; // iniş metresi
   function agactan(m, d) { for (var i = 0; i < AGAC.length; i++) { var e = AGAC[i], u = m + 1.5 - e.m; if (u < -13 || u > 5) continue; var p = e.r + 1.7, w = yum(-13, -6, u) * yum(5, 2.5, u); if (Math.abs(d - e.d) < p) d = kar(d, e.d + (e.d > 0 ? -p : p), w); } return d; }
   function anneFaz(f) {
-    if (!G) return; var o = D.oyuncu; if (f === 'bekle') { anneKoy(o.m - 21, kis(o.d - 3.2, -4.6, 4.6), Y.yon(o.m - 21)); A.v = AD.hiz = 7; anneHal('gel'); A.kuk = false; A.cokH = 0; return; }
+    if (!G) return; var o = D.oyuncu; if (f === 'bekle') { var gm = o.m - 21; for (var gi = 0; gi < 4; gi++) { if (!kadrajda(Y.egri(gm) + kis(o.d - 3.2, -4.6, 4.6), yer(Y.egri(gm), -gm) + 3, -gm, 5)) break; gm -= 4; } /* kadraj dışından koşar gelir */ anneKoy(gm, kis(o.d - 3.2, -4.6, 4.6), Y.yon(gm)); A.v = AD.hiz = 7; anneHal('gel'); A.kuk = false; A.cokH = 0; return; }
     if (!/^(gel|egil|bin|ust|in|bitti)$/.test(A.hal || '')) { anneKoy(o.m - 2.6, kis(o.d - 2.6, -4.6, 4.6), Y.yon(o.m)); A.cok = A.cokH = 1.15; }
     anneHal(f); if (f === 'bin') { A.cokH = 1.15; A.basP = 0.15; } else if (f === 'ust') { KUK.dok = false; KUK.t = -9; KUK.no = 0; KUK.sira = 0; while (KUK.sira < 2 && AD.m > KUKM[KUK.sira]) KUK.sira++; A.cokH = 0; A.basP = 0; ses('anne', 'mirilti', AD); } else if (f === 'in') { A.cokH = 1.15; A.basP = 0.15; } else { DL.binek = null; A.cokH = 0; A.basP = 0; }
   }
@@ -215,7 +218,7 @@
   var ZIR = { x: 0, z: 0, yon: 0 }; (function () { ZIR.x = Y.egri(957) - 6.2; ZIR.z = -957; ZIR.yon = Math.atan2(Y.egri(966) - ZIR.x, -966 - ZIR.z); })();
   function anneGuncelle(dt) {
     var o = D.oyuncu, h = A.hal; if (!h || h === 'yok') { if (o.m < 60) { anneKoy(6, -7.5, 1.25); anneHal('yuva'); } else { G.g.visible = false; return; } }
-    if (A.hal === 'yuva' && o.m > 90) { anneHal('yok'); G.g.visible = false; return; }
+    if (A.hal === 'yuva' && o.m > 90 && (o.m > 240 || !kadrajda(AD.x, AD.y + 3, AD.z, 6))) { anneHal('yok'); G.g.visible = false; return; }
     G.g.visible = true; anneSur(dt); govde(dt); h = A.hal;
     if (h === 'bin' || h === 'ust' || h === 'in') {
       v0.copy(G.ot).applyMatrix4(G.K.boyun1.matrixWorld); var t = h === 'bin' ? kis(A.t / 1.1, 0, 1) : h === 'in' ? 1 - yum(0.45, 1.3, A.t) : 1; binekYaz('anne', v0.x, v0.y - 0.04, v0.z, AD.yon, A.egimX + A.egP * 0.5, A.egimZ, AD.hiz, t);
@@ -244,7 +247,7 @@
   function mDon(h, dt) { N.v = 0; MD.yon += kis(fark(MD.yon, h) * 6, -5, 5) * dt; }
   function mSes(tur, ara) { if (D.t < N.ses) return; N.ses = D.t + ara; ses('minik', tur, MD); }
   function minikGuncelle(dt) {
-    var o = D.oyuncu, h = MD.hal, gor = h === 'final' ? o.m > 940 : o.m < 46; if (!gor) { if (N.g.visible) { N.g.visible = false; MD.hal = 'yok'; } return; }
+    var o = D.oyuncu, h = MD.hal, gor = h === 'final' ? o.m > 940 : o.m < 46; if (!gor && !(N.g.visible && h !== 'yok' && o.m < 150 && kadrajda(MD.x, MD.y, MD.z, 1.5))) { if (N.g.visible) { N.g.visible = false; MD.hal = 'yok'; } return; }
     if (h === 'yok') { mYer(NB.m, NB.d); MD.yon = 0.9; N.v = 0; mHal('bekle'); h = 'bekle'; } N.g.visible = true; N.t += dt; var t = N.t, fy = Math.atan2(o.x - MD.x, o.z - MD.z), zip = 0, el = 0, kuy = 0.25, u;
     if (h === 'bekle') { mDon(fy, dt); mGec('bekle', 0.25); }
     else if (h === 'kos') { u = mGit(ND.m, ND.d, 1.7, dt); if (u < 0.09 || t > 2.2) { mHal('sevin'); mSes('sevin', 1); } }
@@ -273,6 +276,7 @@
   var dokT = -9; DV.on('binekDokun', function (v) { if (v.ad !== 'kaplumbaga' || !T || K.faz !== 'ust' || D.t - dokT < 2) return; dokT = D.t; K.sev = 1; K.bakT = 1.3; K.bakS = K.bakS === 1 ? -1 : 1; K.batV -= 0.7; halka(KD.x, KD.z, 1.2); ses('kaplumbaga', 'mutlu', KD); }); // sırtına dokununca sevinip suyu pat patlar; anne kendi dokunuşuyla kükrer
   DV.on('ayGokkusagi', function () { if (G && A.hal === 'ust' && D.t - KUK.t > 2.5) kukret(); });
   DV.on('sahneIstek', function (v) { if (!G) return; var a = v.anne; if (v.ad === 'veda' || /^zirve/.test(v.ad)) { var z = v.ad !== 'veda'; if (a && (a.x !== undefined || a.m !== undefined)) { var m = a.m !== undefined ? a.m : -a.z, d = a.d !== undefined ? a.d : a.x - Y.egri(m), x = Y.egri(m) + d, yon = a.bakX !== undefined ? Math.atan2(a.bakX - x, a.bakZ + m) : z ? ZIR.yon : 1.25; var u = Math.hypot(x - AD.x, -m - AD.z), yuru = z && v.ad !== 'zirve_son' && u > 0.5 && u < 34 && /^(in|bitti|yanda)$/.test(A.hal || ''); /* yakındaysa ışınlanmaz, yürüyerek gelir */ if (z) { A.hedef = { x: x, z: -m, yon: yon }; if (!yuru) { if (u > 0.5) anneKoy(m, d, yon); anneHal('yanda'); A.cok = 0; } else if (A.hal === 'yanda') anneHal('bitti'); } else { if (u > 0.5 || !A.hal || A.hal === 'yok') anneKoy(m, d, yon); anneHal('yuva'); A.cok = 0; } A.cokH = 0; } else if (z && !/^(bitti|yanda)$/.test(A.hal || '')) { A.hedef = ZIR; anneKoy(-ZIR.z, ZIR.x - Y.egri(-ZIR.z), ZIR.yon); anneHal('yanda'); A.cok = A.cokH = 0; } } });
+  DV.on('sahneIstek', function (v) { if (v.ad !== 'veda' && v.ad !== 'zirve_son') return; if (G && A.hal && A.hal !== 'yok') DV.dene('dostlar:anneKes', function () { anneGuncelle(1e-3); }); if (N && MD.hal !== 'yok') DV.dene('dostlar:minikKes', function () { minikGuncelle(1e-3); }); }); // çekim bu karede kesiyor: yeni yerleri aynı karede yazılsın
   DV.on('an', function (v) { if (!v || !v.id) return; if (v.id === 'baslik' || v.id === 'veda') { DL.binek = null; if (G) { anneHal('yok'); A.cok = A.cokH = 0; } } if (DL.binek && ((BIN.ad === 'kaplumbaga' && v.id !== 'nehir') || (BIN.ad === 'anne' && v.id !== 'dag' && v.id !== 'zirve'))) DL.binek = null; });
   function sur(dt) { if (dt <= 0 || surdu === D.t) return; surdu = D.t; if (T) DV.dene('dostlar:kap', function () { kapGuncelle(dt); }); if (G) DV.dene('dostlar:anne', function () { anneGuncelle(dt); }); if (N) DV.dene('dostlar:minik', function () { minikGuncelle(dt); }); }
   DV.modul('dostlar', { kur: async function (c) { await kapKur(c); await anneKur(c); await minikKur(c); }, guncelle: function (dt) { sur(dt); } });

@@ -26,17 +26,27 @@
   /* 2. bölüm: gün batımı göğü ve üstten geçen kocaman kanatlı gölge */
   var KN = 'M14 -8 C70 -92 160 -120 262 -76 C222 -62 200 -36 192 2 C160 -20 132 -14 112 22 C84 0 52 6 24 44Z';
   if (window.DV_BOLUM === 2) { k.className = 'iki'; svg += '<svg class="golge" viewBox="-280 -130 560 240" xmlns="http://www.w3.org/2000/svg"><g fill="#2b2350"><path d="' + KN + '"/><path transform="scale(-1 1)" d="' + KN + '"/><path d="M-34 -16 C-40 40 -20 86 0 92 C20 86 40 40 34 -16 L14 -70 L-60 -96 L-10 -60Z"/></g></svg>'; }
+  /* 3. bölüm: sabah; yumurtanın arkasında ağzı kor gibi parlayan yanardağ, ara ara "hık" deyip halka duman üfler */
+  if (window.DV_BOLUM === 3) { k.className = 'uc';
+    svg = '<svg class="dag" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">' + [0, 1].map(function (h) { return '<g class="hlk h' + h + '"><ellipse cx="400" cy="70" rx="92" ry="30" fill="none" stroke="' + M + '" stroke-width="44"/><ellipse cx="400" cy="70" rx="92" ry="30" fill="none" stroke="#fff" stroke-width="29"/><path d="M322 84 Q400 118 478 84" fill="none" stroke="#c9d9f4" stroke-width="8" stroke-linecap="round"/></g>'; }).join('') +
+      '<g class="hop">' + P('M-60 540 C120 470 210 330 290 150 Q400 112 510 150 C590 330 680 470 860 540Z', '#9a6cc8', 8) + '<path d="M400 134 Q470 134 506 154 C584 330 672 466 836 534 L520 534 C560 400 440 300 400 134Z" fill="#7a52b0"/>' +
+      P('M284 162 Q400 98 516 162 C540 226 512 262 488 222 C470 250 476 330 444 326 C414 322 430 246 404 238 C378 246 384 288 356 284 C332 280 340 236 318 238 C284 244 270 208 284 162Z', '#ff8a2a', 7) + E(400, 152, 113, 27, "#ffe04a", 6) + '</g></svg>' + svg; }
+  /* yükleme çubuğu (ebeveyn isteği, 23 Aralık 2026): gökkuşağı doldukça üstünde minik yumurta yuvarlanır, yuvaya varınca büyük yumurta açılır */
+  var mini = '<svg viewBox="-34 -40 68 80" xmlns="http://www.w3.org/2000/svg">' + P('M0 -34 C17 -34 28 -8 28 8 C28 24 16 34 0 34 C-16 34 -28 24 -28 8 C-28 -8 -17 -34 0 -34Z', '#fff3cf', 6) + E(-9, -8, 6, 7, '#ff9a3c') + E(11, 4, 7, 8, '#5fd668') + E(-6, 18, 5, 5, '#4b8dff') + '</svg>';
+  var hedef = '<svg viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">' + P('M8 26 C22 38 78 38 92 26 C90 52 74 64 50 64 C26 64 10 52 8 26Z', '#c8743a', 6) + P('M14 38 Q50 58 88 34 M24 52 Q52 64 78 50', null, 4) + '</svg>';
+  svg += '<div class="ycubuk"><div class="yoluk"><div class="ydolgu"><u><i></i></u></div></div><div class="yhedef">' + hedef + '</div><div class="yyol"><div class="yyum"><b>' + mini + '</b></div></div></div>';
   k.innerHTML = svg; ust.appendChild(k);
   var yol = k.querySelectorAll('.cat'), oran = 0, bitti = false;
-  function ilerle(o) {
-    if (o <= oran) return; oran = Math.min(1, o);
+  /* sure: çubuğun o noktaya kaç saniyede varacağı (uzun adımlarda durmadan, yavaşlayarak ilerler) */
+  function ilerle(o, sure) {
+    if (o <= oran) return; oran = Math.min(1, o); k.style.setProperty('--sure', (sure || .5) + 's');
     for (var i = 0; i < C.length; i++) { var t = Math.max(0, Math.min(1, (oran - C[i][1]) / (C[i][2] - C[i][1]))); yol[i].style.strokeDashoffset = 1.02 * (1 - t); }
     k.style.setProperty('--o', oran);
   }
-  /* ilk %60: dosyalar geldikçe; kalanı: dünya kurulurken ('yukleme' olayı) */
-  var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.6 * Math.min(1, ++gelen / (window.DV_BOLUM === 2 ? 33 : 28))); }, true);
+  /* ilk %30: dosyalar geldikçe; kalanı: dünya kurulurken ('yukleme' olayı, arayuz.js); en uzun adım 'isitma' */
+  var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.3 * Math.min(1, ++gelen / [0, 36, 41, 44][window.DV_BOLUM || 1])); }, true);
   window.DV_ACILIS = { ilerle: ilerle, bitir: function (f) {
     if (bitti) return; bitti = true; ilerle(1);
-    setTimeout(function () { k.classList.add('acil'); }, 350); setTimeout(function () { k.classList.add('git'); if (f) f(); }, 1800); setTimeout(function () { k.remove(); }, 2700); } };
+    setTimeout(function () { k.classList.add('acil'); }, 550); setTimeout(function () { k.classList.add('git'); if (f) f(); }, 2000); setTimeout(function () { k.remove(); }, 2900); } };
   ilerle(.03);
 })();

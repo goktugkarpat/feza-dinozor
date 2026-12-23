@@ -12,6 +12,9 @@
   var BIN = { ad: '', x: 0, y: 0, z: 0, yon: 0, egim: 0, yat: 0, hiz: 0, t: 0 };
   var DL = DV.dostlar = { binek: null, uz: { bas: { x: 0, y: 0, z: 0 }, yon: 0, faz: 'yok' }, uc: { x: 0, y: 0, z: 0, yon: 0, faz: 'yok' }, yildiz4: { x: 0, y: 0, z: 0 }, dene: function (ad, faz) { istek({ ad: ad, faz: faz }); } };
   function yer(x, z) { return Y.yukseklik(x, z); }
+  /* kadrajda mı: görünür/görünmez anahtarı yalnız kadraj dışındayken çevrilir (birden belirme yok) */
+  var fr_ = new THREE.Frustum(), fm_ = new THREE.Matrix4(), kur_ = new THREE.Sphere();
+  function kadrajda(x, y, z, r) { var k = DV.ctx && DV.ctx.kamera; if (!k) return false; k.updateMatrixWorld(); fr_.setFromProjectionMatrix(fm_.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); kur_.center.set(x, y, z); kur_.radius = r; return fr_.intersectsSphere(kur_); }
   function olay(ad, v) { DV.olay(ad, v); }
   function kolay(x) { x = kis(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); }
 
@@ -119,8 +122,8 @@
       s = kar(s, ilk && BU.t < 4 ? 0.35 * Math.sin(BU.t * 1.3) : BU.y[BU.no], BU.oto); if (BU.t > (BU.no ? 1.75 : 5.5) && Math.abs(S.sal - BU.y[BU.no]) < 0.22) bulutPof(); }
     else if (BU.no >= 3) s = kar(s, 0.55, BU.oto); return s;
   }
-  function bulutPof() { var i = BU.no, x = BU.x[i], y = BU.yy[i], z = BU.z[i]; BU.k[i] = 0; var ux = x - D.oyuncu.x, uz = z - D.oyuncu.z, ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul; for (var j = 0; j < BLOB.length; j++) { var b = BLOB[j], a = rnd() * 6.28; top(x + b[0] * 0.5, y + b[1] * 0.5, z + b[2] * 0.5, b[3] * 0.24, 0.55 + rnd() * 0.3, ux * 1.6 + b[0] * 0.8 + Math.sin(a) * 0.7, 1.4 + b[1] * 2 + rnd(), uz * 1.6 + Math.cos(a) * 0.7, 0.4, BEYAZ); } BU.sapka = 4; BU.no++; BU.t = 0; U.gulum = 1; olay('bulutPof', { no: i + 1, x: x, y: y, z: z }); olay('puf', { x: x, y: y, z: z }); }
-  function bulutYer(dt) { for (var i = 0; i < 3; i++) { var acik = S.faz === 'ust' && i >= BU.no; BU.k[i] = yak(BU.k[i], acik ? 1 : 0, acik ? 3 : 9, dt); if (!acik) continue; var bek = i - BU.no + (BU.no ? 0 : 1.3 * yum(5.2, 2.8, BU.t)), /* ilk bulut uzaktan yaklaşır; söz bitmeden değilmez */ u = kar(527.5, 536.5, S.u) + 0.35; BU.bek[i] = yak(BU.bek[i], bek, 2.5, dt); var lx = Y.egri(u) + 0.4 + BU.y[i] * SALIN, b0 = U.mp.boyun1; v5.copy(b0); dunyaya(U, v5); var w = U.boyL * 0.93, dx = lx - v5.x; var sg = (BU.y[i] < 0 ? -1 : 1) * 1.45, km = DV.ctx.kamera.matrixWorld.elements, kr = Math.hypot(km[0], km[2]) || 1; /* kameranın sağı: bulut Feza'nın ekranda yanında durur, önüne ya da başına gelmez */ BU.x[i] = lx + sg * km[0] / kr; BU.z[i] = -u + sg * km[2] / kr - BU.bek[i] * 5.5;
+  function bulutPof() { var i = BU.no, x = BU.x[i], y = BU.yy[i], z = BU.z[i]; var ux = x - D.oyuncu.x, uz = z - D.oyuncu.z, ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul; for (var j = 0; j < BLOB.length; j++) { var b = BLOB[j], a = rnd() * 6.28; top(x + b[0] * 0.5, y + b[1] * 0.5, z + b[2] * 0.5, b[3] * 0.24, 0.55 + rnd() * 0.3, ux * 1.6 + b[0] * 0.8 + Math.sin(a) * 0.7, 1.4 + b[1] * 2 + rnd(), uz * 1.6 + Math.cos(a) * 0.7, 0.4, BEYAZ); } BU.sapka = 4; BU.no++; BU.t = 0; U.gulum = 1; olay('bulutPof', { no: i + 1, x: x, y: y, z: z }); olay('puf', { x: x, y: y, z: z }); }
+  function bulutYer(dt) { for (var i = 0; i < 3; i++) { var acik = S.faz === 'ust' && i >= BU.no; BU.k[i] = yak(BU.k[i], acik ? 1 : 0, acik ? 3 : 15, dt); if (!acik) continue; var bek = i - BU.no + (BU.no ? 0 : 1.3 * yum(5.2, 2.8, BU.t)), /* ilk bulut uzaktan yaklaşır; söz bitmeden değilmez */ u = kar(527.5, 536.5, S.u) + 0.35; BU.bek[i] = yak(BU.bek[i], bek, 2.5, dt); var lx = Y.egri(u) + 0.4 + BU.y[i] * SALIN, b0 = U.mp.boyun1; v5.copy(b0); dunyaya(U, v5); var w = U.boyL * 0.93, dx = lx - v5.x; var sg = (i & 1 ? 1 : -1) * 1.45, /* yanı baştan belli: salınırken öbür yana atlamaz */ km = DV.ctx.kamera.matrixWorld.elements, kr = Math.hypot(km[0], km[2]) || 1; /* kameranın sağı: bulut Feza'nın ekranda yanında durur, önüne ya da başına gelmez */ BU.x[i] = lx + sg * km[0] / kr; BU.z[i] = -u + sg * km[2] / kr - BU.bek[i] * 5.5;
     var rx = km[0] / kr, rz = km[2] / kr, bx = BU.x[i] - D.oyuncu.x, bz_ = BU.z[i] - D.oyuncu.z, sag = bx * rx + bz_ * rz, ile = bx * rz - bz_ * rx, sag2 = (sg < 0 ? -1 : 1) * Math.max(sag * (sg < 0 ? -1 : 1), 1.4), ile2 = Math.max(ile, 0.35); /* ile: kameradan uzağa; kamerayla Feza'nın arasına girmez */
     BU.x[i] = D.oyuncu.x + rx * sag2 + rz * ile2; BU.z[i] = D.oyuncu.z + rz * sag2 - rx * ile2; BU.yy[i] = v5.y + Math.sqrt(Math.max(9, w * w - dx * dx)) + 2.35 + BU.bek[i] * 0.6; } }
 
@@ -133,11 +136,12 @@
     var y = KUYER[ad]; if (!y || KU.a === ad) return; KU.a = ad; KU.oksa = false; golge(false); KU.t = 0; KU.y = y; KU.y0 = yer(Y.egri(766), -766); DL.binek = null;
     if (U) { U.olcek = y.uzB || 1; U.g.scale.setScalar(U.olcek); dxy(y.uz[0], y.uz[1], U); dxy(y.bas[0], y.bas[1], H1); U.yon = Math.atan2(H1.x - U.x, H1.z - U.z) + (y.uz[2] || 0); U.y = yer(U.x, U.z); ayakSifirla(U); S.faz = DL.uz.faz = 'kutla'; S.hedef = 'kutla'; S.t = 0; S.sal = S.salV = S.cig = 0; U.agizH = 0; basHedef('kutla', H); if (ad === 'yan') { H.y -= 5; gecis('kutla', 2.6, 0); } else S.gec = 1; }
     if (B) { dxy(y.uc[0], y.uc[1], B); B.olcek = y.uc[3] || 1; B.g.scale.setScalar(B.olcek); B.y = yer(B.x, B.z); B.yon = Math.atan2(Y.egri(765.5) - B.x, -765.5 - B.z); ayakSifirla(B); R.faz = DL.uc.faz = 'kutla'; R.bakan = 0; R.t = 0; }
+    if (U) DV.dene('dostlar:kutlaU', function () { uzGuncelle(1e-3); }); if (B) DV.dene('dostlar:kutlaB', function () { ucGuncelle(1e-3); }); // çekim bu karede kesiyor: yeni yer aynı karede yazılsın
   }
   function kutlaBitir() { if (!KU.a) return; KU.a = ''; golge(true); S.faz = DL.uz.faz = 'yok'; R.faz = DL.uc.faz = 'yok'; if (U) U.g.visible = false; if (B) B.g.visible = false; }
 
   /* ---------- UZUNBOYUN ---------- */
-  var SALIN = 4.8;
+  var SALIN = 4.8, UZ0 = DV.pc ? 300 : 360;
   var NB = 12, NO = NB + 1, zp = [], zq = [], bz = [], N2 = 20; for (var i0 = 0; i0 < NO; i0++) { zp.push(V()); zq.push(Q()); } for (i0 = 0; i0 <= N2; i0++) bz.push(V());
   var UAY = { kure: [7, 0, 17], gozy: 0.06, acik: 13 * PI / 180, kapakAc: 145 * PI / 180, donR: 2.6, kosu: [3, 5], adim: [1.5, 0.5, 4], T0: 2.6, T1: 1.2, duty: [0.76, 0.6], sira: [0.25, 0.75, 0, 0.5], dort: [0.25, 0.75, 0, 0.5], kalk: [0.75, 1], pay: 0.55 };
   var H = { x: 0, y: 0, z: 0, yon: 0, eg: 0, ust: 0 }, H0 = { x: 0, y: 0, z: 0, yon: 0, eg: 0, ust: 0 }, H1 = { x: 0, y: 0, z: 0, yon: 0, eg: 0, ust: 0 }, S = { faz: 'yok', t: 0, sal: 0, salV: 0, gec: 1, sure: 3, yay: 0, u: 0, uh: 0, bitti: false, cig: 0 };
@@ -170,7 +174,7 @@
   var t0 = V(), t1 = V(), hedefM = V(), oncekiYon = V(), basQ = Q();
   function boyunCoz(C) { // hedefM (model uzayı baş yeri), basQ (model uzayı baş yönü), H.ust
     var P0 = koyKonumV(C, 'boyun1'), L = C.boyL, i, u, k, a, b; v0.copy(hedefM).sub(P0); u = v0.length(); if (u > L * 0.97) hedefM.copy(P0).addScaledVector(v0, L * 0.97 / u);
-    else { k = L * kar(0.70, 0.93, H.ust); if (u < k) { a = k * k - v0.x * v0.x - v0.z * v0.z; if (H.ust > 0.02 && a > 0) v0.y = kar(v0.y, Math.max(v0.y, Math.sqrt(a)), kis(H.ust * 1.6, 0, 1)); hedefM.copy(P0).add(v0); u = v0.length(); } }
+    else { k = L * kar(0.70, 0.93, H.ust); if (u < k) { a = k * k - v0.x * v0.x - v0.z * v0.z; if (H.ust > 0.02 && a > 0) v0.y = kar(v0.y, Math.max(v0.y, Math.sqrt(a) * yum(0, k * k * 0.45, a)), kis((H.ust - 0.02) * 1.64, 0, 1)); hedefM.copy(P0).add(v0); u = v0.length(); } }
     t0.set(0, 0.62, 0.78); v0.normalize(); t0.normalize().applyQuaternion(C.mq.gogus).addScaledVector(v0, 0.85).normalize(); // kök yönü hedefe uyar: bükülme bütün boyna yayılır
     t1.set(0, kar(-0.55, 1.5, H.ust), 0.85).normalize().applyQuaternion(basQ);
     a = 0.2; b = L * 1.6; for (i = 0; i < 9; i++) { k = (a + b) / 2; if (bezier(k, t0, t1, P0, hedefM) < L) a = k; else b = k; }
@@ -190,7 +194,8 @@
   function koyKonumV(C, n) { koyKonum(C, n); return C.mp[n]; }
   function uzGuncelle(dt) {
     var C = U, o = D.oyuncu, m = o.m, f = S.faz, k, s;
-    var ku = !!KU.a, gor = ku || (m > 440 && m < 604 && D.an !== 'baslik'); if (!gor && !(DL.binek && BIN.ad === 'uzunboyun')) { if (C.g.visible) { C.g.visible = false; } if (m < 440) S.faz = DL.uz.faz = 'yok'; return; }
+    var ku = !!KU.a, gor = ku || (m > UZ0 && m < 604 && D.an !== 'baslik'); if (!gor && !(DL.binek && BIN.ad === 'uzunboyun')) { if (C.g.visible && !(D.an !== 'baslik' && m >= 604 && m < 690 && kadrajda(C.x, C.y + 4, C.z, 14))) C.g.visible = false; if (m < UZ0) S.faz = DL.uz.faz = 'yok'; if (!C.g.visible) return; }
+    if (!C.g.visible && !ku && m < 470 && !DL.binek && kadrajda(Y.egri(528.5) + 6.6, 34, -528.5, 14)) return; // yol dönüp kadrajdan çıkınca belirir
     if (S.faz === 'yok') uzKur(); C.g.visible = true; f = S.faz; S.t += dt; C.t += dt;
     if (f === 'uzak' && m > 497) uzFaz('bekle');
     /* gövde: kıyıdan karşıya döne döne yürür */
@@ -231,19 +236,19 @@
     if (f === 'bin') { R.sev = 1; olay('ucSes', { x: B.x, y: B.y + 1.2, z: B.z }); } if (f === 'bitti') { DL.binek = null; R.sev = 1; R.sel = 0; R.yan2 = false; }
   }
   function bakanBasla(v) { // minik üçboynuz yol kenarından bakar
-    if (!B || R.faz !== 'yok' && !R.bakan) return; var o = D.oyuncu; if (o.m > 600) return; var m = v.m !== undefined ? v.m : -v.z, d = v.x - Y.egri(-v.z), y = d < 0 ? -1 : 1, w = Y.yariEn(m); R.bakan = 1; R.t = 0; R.faz = 'bakan'; R.yan = y; R.bm = m; B.olcek = 0.62; B.g.scale.setScalar(0.62);
-    dxy(m, y * (w + 2.6), B); R.hx = Y.egri(m) + y * (w - 0.1); R.hz = -m; B.yon = Y.yon(m) + PI - y * -1.0; B.yon = Math.atan2(-y, 0.75); B.y = yer(B.x, B.z); ayakSifirla(B); B.g.visible = true;
+    if (!B || R.faz !== 'yok' && !R.bakan) return; var o = D.oyuncu; if (o.m > 600) return; var m = (v.m !== undefined ? v.m : -v.z) + 9, d = v.x - Y.egri(-v.z), y = d < 0 ? -1 : 1, w = Y.yariEn(m); R.bakan = 1; R.t = 0; R.faz = 'bakan'; R.yan = y; R.bm = m; B.olcek = 0.62; B.g.scale.setScalar(0.62);
+    dxy(m, y * (w + 4.6), B); B.buyu = 0; R.hx = Y.egri(m) + y * (w - 0.1); R.hz = -m; B.yon = Y.yon(m) + PI - y * -1.0; B.yon = Math.atan2(-y, 0.75); B.y = yer(B.x, B.z); ayakSifirla(B); B.g.visible = true;
   }
   function git(C, x, z, v, dt, don) { var dx = x - C.x, dz = z - C.z, u = Math.hypot(dx, dz); if (u < 0.12) { C.gv = yak(C.gv || 0, 0, 8, dt); return u; } var yh = Math.atan2(dx, dz), a = fark(C.yon, yh); C.yon += kis(a * 5, -don, don) * dt; C.gv = yak(C.gv || 0, Math.min(v, u * 2.5) * kis(1.2 - Math.abs(a), 0.1, 1), 5, dt); C.x += Math.sin(C.yon) * C.gv * dt; C.z += Math.cos(C.yon) * C.gv * dt; return u; }
   var VEDA = [757.5, -7.6];
   function ucGuncelle(dt) {
     var C = B, o = D.oyuncu, f, k, surus, seyir = false; R.t += dt; C.t += dt;
-    if (R.bakan) { if (o.m > R.bm + 16 || o.m < R.bm - 60 || o.m > 640) { R.bakan = 0; R.faz = 'yok'; C.g.visible = false; } }
+    if (R.bakan) { if (B.buyu < 1) { B.buyu = Math.min(1, B.buyu + dt / 0.8); k = 0.62 * (0.04 + 0.96 * B.buyu * B.buyu * (3 - 2 * B.buyu)); B.olcek = k; B.g.scale.setScalar(k); ayakSifirla(B); } /* çalıların arasından büyüyerek çıkar */ if (o.m > 640 || (o.m > R.bm + 16 || o.m < R.bm - 60) && !kadrajda(C.x, C.y + 1, C.z, 2)) { R.bakan = 0; R.faz = 'yok'; C.g.visible = false; } }
     else if (KU.a) C.g.visible = true;
-    else { var gor = (o.m > 618 && o.m < 775 && D.an !== 'baslik') || R.zorla; if (!gor) { if (C.g.visible) { C.g.visible = false; R.faz = DL.uc.faz = 'yok'; } return; } if (R.faz === 'yok') ucKur(); C.g.visible = true; }
+    else { var gor = (o.m > 540 && o.m < 775 && D.an !== 'baslik') || R.zorla; if (!gor) { if (C.g.visible) { C.g.visible = false; R.faz = DL.uc.faz = 'yok'; } return; } if (!C.g.visible && o.m < 634 && !(DL.binek && BIN.ad === 'ucboynuz') && kadrajda(Y.egri(660) + 1.2, yer(Y.egri(660) + 1.2, -660) + 1, -660, 4)) return; if (R.faz === 'yok') ucKur(); C.g.visible = true; }
     if (!C.g.visible) return; f = R.faz; surus = f === 'yuksel' || f === 'ust' || f === 'in';
     var zipH = 0, bak = 0, basE = 0, kuyG = 0.10, kuyH = 4;
-    if (f === 'bakan') { git(C, R.hx, R.hz, 1.5, dt, 2); if (R.t > 1.5) { C.yon += kis(fark(C.yon, Math.atan2(o.x - C.x, o.z - C.z)) * 3, -1.5, 1.5) * dt; R.sev = Math.max(R.sev, Math.sin(R.t * 1.2) > 0.6 ? 0.8 : 0); } }
+    if (f === 'bakan') { git(C, R.hx, R.hz, 2.6, dt, 2); if (R.t > 1.5) { C.yon += kis(fark(C.yon, Math.atan2(o.x - C.x, o.z - C.z)) * 3, -1.5, 1.5) * dt; R.sev = Math.max(R.sev, Math.sin(R.t * 1.2) > 0.6 ? 0.8 : 0); } }
     else if (f === 'bekle') { var uk = 660 - o.m; if (uk > 6 && Math.sin(C.t * 1.5) > 0.8) R.sev = Math.max(R.sev, 0.7); /* kayan Feza'yı yüzü dönük karşılar, yaklaşınca yanını verir */ C.yon += kis(fark(C.yon, Y.yon(660) + kar(0.85, 1.75, yum(5, 13, uk)) + Math.sin(C.t * 1.7) * 0.05) * 5, -1.5, 1.5) * dt; k = Math.atan2(o.x - C.x, o.z - C.z); bak = kis(fark(C.yon, k), -1.0, 1.0); kuyG = 0.2; kuyH = 7; seyir = true; }
     else if (f === 'kutla') { k = (R.t * 0.42 + 0.2) % 1; R.sev = k < 0.62 ? 0.9 : Math.min(R.sev, 0.5); zipH = k < 0.62 ? (KU.a === 'son' ? 0.14 : 0.55) * Math.abs(Math.sin(k / 0.62 * PI * 3)) : 0; kuyG = 0.3; kuyH = 9; }
     else if (f === 'bin') { C.yon += kis(fark(C.yon, Y.yon(-C.z)) * 3, -1.6, 1.6) * dt; kuyG = 0.2; kuyH = 8; basE = 0.12 * yum(0.2, 0.5, R.t); }

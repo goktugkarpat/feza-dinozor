@@ -14,6 +14,8 @@
 | Ses: `YELLMapleFire20160814T12ms` çıtırtı (yumurta kabuğu) | https://www.nps.gov/yell/learn/photosmultimedia/sounds-fire.htm — National Park Service | Kamu malı |
 | Ses: `ElkBugle1`, `ElkBugle2` geyik çağrısı (uzaktaki uzun boyunlular) | https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm — National Park Service | Kamu malı |
 | Ses: `RavenBlackSandBasin` kuzgun, `YELLMJ23200837redfox` tilki (yavrunun sesindeki doku) | https://www.nps.gov/yell/learn/photosmultimedia/sounds-raven.htm · sounds-redfox.htm — National Park Service | Kamu malı |
+| Ses: `YELLBisonEating150313` otlayan bizon (3. bölüm, Stegosaurus'un çiğnemesi) | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bisoneating.htm — National Park Service | Kamu malı |
+| Ses: `OldFaithful11162014` fışkıran sıcak su (3. bölüm) | https://www.nps.gov/yell/learn/photosmultimedia/sounds-oldfaithful.htm — National Park Service | Kamu malı |
 | Ses: sabah ormanı, Zielonka Ormanı `las03` (michal_kwiecinski) | https://archive.org/details/aporee_53386_60997 | Kamu malı (PDM 1.0) |
 | Ses: akşam ormanı, Kara Orman `RoteLache` (avoelzing) | https://archive.org/details/aporee_44034_50101 | Kamu malı (PDM 1.0) |
 | Ses: şelale, Lower Bull Creek (xalexkellerx) | https://archive.org/details/aporee_45481_51637 | Kamu malı (PDM 1.0) |
@@ -24,5 +26,6 @@
 | Müzik çalgıları: VSCO 2 Community Edition orkestra örnekleri (Sam Gossner, Simon Dalzell / Versilian Studios). Bütün ezgiler bu oyun için bestelendi | https://github.com/sgossner/VSCO-2-CE | CC0 1.0 |
 | Anlatıcı sesi: VoxCPM2 (OpenBMB, 2B; Hugging Face sürümü `7936080`, `voxcpm` paketi) ile bilgisayarda yerel üretildi (`gen_voice.py`). Ses yazılı tariften sıfırdan üretildi; gerçek bir kişinin sesi ya da taklidi değildir. Yapay zekâ üretimidir | https://huggingface.co/openbmb/VoxCPM2 · https://github.com/OpenBMB/VoxCPM | Apache-2.0 |
 | 2. bölümün bütün yeni efektleri (kanat, dalış, pterodaktil, yavru, köprü, kaplumbağa, balık, mantar, halka, rüzgâr, gece, mağara) ve beş müziği | `tools/ses/bolum2.py` — bu oyun için bilgisayarda sıfırdan sentezlendi ve bestelendi; dışarıdan kayıt yok | özgün |
+| 3. bölümün yeni efektleri (Stegosaurus, yavrusu, hıçkırık, fışkıran su, davul, kum, patlama) ve altı müziği | `tools/ses/bolum3.py` — bu oyun için bilgisayarda yapıldı; çiğneme, homurtu ve su sesinde yukarıdaki kamu malı kayıtlar kullanıldı | özgün |
 | Whisper large-v3, DistillMOS, UTMOSv2, WavLM (yalnız anlatıcı kayıtlarını denetleme aracı, oyunda yok) | https://huggingface.co/openai/whisper-large-v3 · https://github.com/microsoft/Distill-MOS · https://github.com/sarulab-speech/UTMOSv2 · https://huggingface.co/microsoft/wavlm-base-plus-sv | yalnız üretim aracı |
 | LAION CLAP (yalnız denetim aracı, oyunda yok) | https://huggingface.co/laion/clap-htsat-unfused | Apache-2.0 |

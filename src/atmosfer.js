@@ -3,7 +3,7 @@
    Hareketin çoğu gölgelendiricide; kare başına çöp yok. */
 (function () {
   'use strict';
-  var IKI = DV.bolum === 2, GU = DV.goruntu.u;   // 2. bölüm: aynı şekiller, günün saatine uyan renkler (uGunTon, uBulA, uBulG); 1. bölümün gölgelendiricileri aynı kalır
+  var B2 = DV.bolum === 2, B3 = DV.bolum === 3, IKI = B2 || B3, GU = DV.goruntu.u;   // 2. bölüm: aynı şekiller, günün saatine uyan renkler (uGunTon, uBulA, uBulG); 1. bölümün gölgelendiricileri aynı kalır
   var Y, D, kis = DV.kis, kar = DV.kar, yum = DV.yum;
   var RAD = Math.PI / 180;
   var bulut, dag, sauro, ptero, huzme, tohum, isik, tS = 0, bz, uT = { value: 0 };
@@ -19,7 +19,7 @@
   }
 
   /* ---------- çizgi roman bulutları + yanardağ dumanı (tek çizim) ---------- */
-  var DUMAN = 5, VOL = { az: (IKI ? -34 : -21) * RAD, d: 600, taban: -70, tepe: 92, r: 150 };
+  var DUMAN = B3 ? 0 : 5 /* 3. bölümün koca yanardağını ve dumanını dunya3.js / patlama.js çizer */, VOL = { az: (IKI ? -34 : -21) * RAD, d: 600, taban: -70, tepe: 92, r: 150 };
   /* [yön°, yükseklik°, yarı en m, tohum, kayma °/sn] : alçak sıra ufukta, orta sıra, tek tük yüksek */
   var BULUT = [[-52, 4.5, 62, 1, 0.10], [-8, 3.8, 48, 2, 0.08], [33, 5.0, 70, 3, 0.09], [96, 4.2, 58, 4, 0.11], [170, 5.2, 66, 5, 0.09], [-128, 4.0, 52, 6, 0.10],
     [-38, 12.5, 44, 7, 0.22], [47, 15.5, 52, 8, 0.18], [128, 13.0, 40, 9, 0.24], [-96, 17.0, 56, 10, 0.20], [14, 24.0, 34, 11, 0.34], [-165, 27.0, 46, 12, 0.30], [72, 33.0, 40, 13, 0.28]];
@@ -115,6 +115,8 @@
   }
 
   /* ---------- uzakta otlayan uzunboyunlu siluetleri (vadide) ---------- */
+  var SY = [], SU = 250, gTohum = { value: 1 }, gHuzme = { value: 1 }, HUZ_SON = B3 ? 260 : 350;     // SU: uzunboyunların belirmeye başladığı uzaklık
+  function sauroYakin(k) { for (var i = 0; i < SY.length; i += 2) if ((SY[i] - k.x) * (SY[i] - k.x) + (SY[i + 1] - k.z) * (SY[i + 1] - k.z) < SU * SU) return true; return false; }
   function sauroKur() {
     var s = new THREE.Shape();   // yan görünüş, +x ileri; boy yaklaşık 14 m
     s.moveTo(-11, 1.0); s.quadraticCurveTo(-7, 3.2, -4, 6.0); s.quadraticCurveTo(-1, 8.6, 2.2, 7.2); s.quadraticCurveTo(4.2, 7.6, 5.4, 10.5); s.quadraticCurveTo(6.4, 13.6, 7.6, 14.2);
@@ -122,31 +124,32 @@
     s.lineTo(4.2, 0); s.lineTo(2.6, 0); s.lineTo(2.2, 3.0); s.quadraticCurveTo(0, 2.4, -2.0, 3.0); s.lineTo(-2.4, 0); s.lineTo(-4.0, 0); s.lineTo(-4.4, 3.8); s.quadraticCurveTo(-7.5, 2.0, -11, 1.0);
     var sg = new THREE.ShapeGeometry(s, 6), g = new THREE.InstancedBufferGeometry(); g.index = sg.index; g.setAttribute('position', sg.getAttribute('position'));
     /* m, d, boy, yön */
-    var yer = IKI ? [[640, -62, 1.2, 1], [664, -88, 0.8, 1], [706, 58, 1.25, -1], [742, 92, 1.5, -1], [736, -74, 1.3, 1]] : [[606, -112, 1.15, 1], [628, -134, 0.8, 1], [700, -105, 1.5, -1], [792, -60, 1.25, -1], [566, -160, 1.6, 1]], K = [], i;
+    var yer = B3 ? [[404, -96, 1.3, 1], [432, -128, 1.6, -1], [466, -112, 1.0, 1], [724, 96, 1.4, -1], [764, 128, 1.7, 1]] : IKI ? [[640, -62, 1.2, 1], [664, -88, 0.8, 1], [706, 58, 1.25, -1], [742, 92, 1.5, -1], [736, -74, 1.3, 1]] : [[606, -112, 1.15, 1], [628, -134, 0.8, 1], [700, -105, 1.5, -1], [792, -60, 1.25, -1], [566, -160, 1.6, 1]], K = [], i;
     for (i = 0; i < yer.length; i++) {
       var q = yer[i], x = Y.egri(q[0]) + q[1], z = -q[0], h = DV.arazi && DV.arazi.yuk ? DV.arazi.yuk(x, z) : Y.yukseklik(x, z);
-      K.push(x, h - 0.3, z, q[2] * q[3]);
+      K.push(x, h - 0.3, z, q[2] * q[3]); SY.push(x, z);
     }
     g.setAttribute('aM', new THREE.InstancedBufferAttribute(new Float32Array(K), 4)); g.instanceCount = yer.length;
     var u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); u.uT = uT; u.uGunTon = GU.uGunTon; u.uSisRenk = GU.uSisRenk;
     var m = new THREE.ShaderMaterial({ name: 'at_sauro', toneMapped: false, fog: true, side: THREE.DoubleSide, uniforms: u,
-      vertexShader: `attribute vec4 aM; uniform float uT; varying vec2 vQ;
+      vertexShader: `attribute vec4 aM; uniform float uT; varying vec2 vQ; varying float vUz;
         #include <common>
         #include <fog_pars_vertex>
         void main() {
           vec3 p = position; float boyun = smoothstep( 3.0, 10.0, p.x );      // ara ara başını indirip otlar
           float ot = smoothstep( 0.2, 0.9, sin( uT * 0.21 + aM.x ) ); float a = boyun * ot * 0.95;
           vec2 o = vec2( 3.5, 6.0 ), r = p.xy - o; p.xy = o + vec2( cos( a ) * r.x + sin( a ) * r.y, -sin( a ) * r.x + cos( a ) * r.y );
-          vQ = position.xy;
+          vQ = position.xy; vUz = distance( aM.xz, cameraPosition.xz );
           float yon = sign( aM.w ); vec3 sag = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ); sag = normalize( vec3( sag.x, 0.0, sag.z ) );
           vec3 w = aM.xyz + sag * p.x * yon * abs( aM.w ) + vec3( 0.0, p.y * abs( aM.w ), 0.0 );
           vec4 mvPosition = viewMatrix * vec4( w, 1.0 ); gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
-      fragmentShader: (IKI ? '#define DV_IKI\nuniform vec3 uGunTon; uniform vec3 uSisRenk;\n' : '') + `varying vec2 vQ;
+      fragmentShader: (IKI ? '#define DV_IKI\nuniform vec3 uGunTon; uniform vec3 uSisRenk;\n' : '') + `varying vec2 vQ; varying float vUz;
         #include <common>
         #include <fog_pars_fragment>
         void main() {
+          if ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) < smoothstep( 190.0, ${SU.toFixed(1)}, vUz ) ) discard;
           vec3 c = mix( vec3( 0.20, 0.42, 0.45 ), vec3( 0.14, 0.33, 0.42 ), smoothstep( 4.0, 4.5, vQ.y + sin( vQ.x * 0.8 ) * 0.4 ) );   // açık karın, koyu sırt
           c = mix( c, vec3( 0.09, 0.24, 0.36 ), step( 0.55, sin( vQ.x * 2.3 ) * sin( vQ.y * 2.9 ) ) * step( 4.8, vQ.y ) * step( vQ.x, 4.0 ) );
           c = mix( c, vec3( 0.95 ), 1.0 - smoothstep( 0.30, 0.40, length( vQ - vec2( 9.0, 13.5 ) ) ) );       // minik göz
@@ -225,7 +228,7 @@
   /* kuş kadrajda ya da kenarına yakın mı (kamera bir kare geriden gelir, pay bu yüzden geniş) */
   function kadraja(v) { if (!kamera) return true; pr.copy(v).project(kamera); return pr.z < 1 && Math.abs(pr.x) < 1.6 && Math.abs(pr.y) < 1.7; }
   function suruGuncelle(dt, t) {
-    var m = D.oyuncu.m, F = ptero.geometry.attributes.aF, M = Y.MAGARA; ptero.visible = !(M && m > M.m0 + 4 && m < M.m1 - 14); if (!ptero.visible) return;
+    var m = D.oyuncu.m, F = ptero.geometry.attributes.aF, M = Y.MAGARA; sK = kis(sK + (M && m > M.m0 + 4 && m < M.m1 - 14 ? -dt : dt) / 1.2, 0, 1); ptero.visible = sK > 0.01; if (!ptero.visible) return;   // mağarada küçülerek kaybolur, çıkışta büyüyerek gelir
     var gorun = t < 4, hx = Y.egri(m + 150), hz = -(m + 170), hy = Math.max(Y.taban(m), Y.taban(m + 60), D.oyuncu.y) + 30;
     if (oy === null || Math.abs(oz - hz) > 120) { ox = hx; oy = hy; oz = hz; }
     ox = DV.yaklas(ox, hx, 0.3, dt); oy = DV.yaklas(oy, hy, 0.25, dt); oz = DV.yaklas(oz, hz, 0.5, dt);
@@ -234,12 +237,12 @@
       var bas = Math.atan2(-Math.sin(a) * 1.5 * yon, Math.cos(a) * yon), ix = Math.sin(bas), iz = Math.cos(bas);
       var x = ox + Math.cos(a) * R * 1.5 - ix * sira * 7 + iz * yan * sira * 7.5, z = oz + Math.sin(a) * R - iz * sira * 7 - ix * yan * sira * 7.5, y = oy + (s ? 13 : 0) + Math.sin(t * 0.35 + i * 1.3) * 1.6 - sira * 0.8;
       var cirp = yum(-0.2, 0.6, Math.sin(t * 0.37 + k * 0.5 + s * 2)); pS[i] += dt * (1.4 + 3.6 * cirp); F.array[i] = cirp > 0.05 ? pS[i] : Math.sin(pS[i]) * 0.3 + 0.25;
-      _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(-0.22, bas, -yon * 0.22)), _s.setScalar(1.35 - s * 0.2)); ptero.setMatrixAt(i, _m); gorun = gorun || kadraja(_p);
+      _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(-0.22, bas, -yon * 0.22)), _s.setScalar((1.35 - s * 0.2) * sK * sK * (3 - 2 * sK))); ptero.setMatrixAt(i, _m); gorun = gorun || kadraja(_p);
     }
     ptero.visible = gorun; if (!gorun) return;
     ptero.instanceMatrix.needsUpdate = true; F.needsUpdate = true;
   }
-  var pS = new Float32Array(7);
+  var pS = new Float32Array(7), sK = 1;
   function pteroGuncelle(dt, t) {
     if (IKI) { suruGuncelle(dt, t); return; }
     var o = D.oyuncu, m = o.m, B = DV.dostlar && DV.dostlar.binek, uz = !!(B && B.ad === 'uzunboyun');
@@ -260,7 +263,7 @@
         var yan = i ? 1 : -1, kp = kamera.position, tg = Math.tan(kamera.fov * RAD / 2);
         a0.copy(vO).applyMatrix4(kamera.matrixWorldInverse); var uzk = Math.max(14, -a0.z + 3), hw = tg * uzk * kamera.aspect;
         a1.set(yan * hw * (0.64 + 0.07 * Math.sin(t * 0.5 + i * 2)), tg * uzk * (0.12 + 0.26 * i) + Math.sin(t * 0.9 + i * 3) * 0.6, -uzk).applyMatrix4(kamera.matrixWorld);
-        _p.lerp(a1, yakin);
+        _p.lerp(a1, yakin * yakin * (3 - 2 * yakin));      // ağır başlar: ayrılırken fırlamaz
         a0.subVectors(kp, a1).setY(0).normalize(); a1.subVectors(vO, a1).setY(0).normalize(); a0.add(a1);   // yüzü Feza ile bize dönük
         bas += DV.aciFark(bas, Math.atan2(a0.x, a0.z)) * yakin; boy = kar(boy, Math.min(0.85, 0.062 * uzk), yakin); yat = kar(yat, yan * 0.12 * Math.sin(t * 0.7 + i), yakin); dik = kar(dik, -0.55, yakin);      // zar bize baksın
         if (yakin > 0.6 && (t + i * 1.6) % 3.2 < 0.4) W.array[i] = -yan;      // Feza tarafındaki göz
@@ -316,18 +319,18 @@
   /* ---------- ağaçların arasından ışık huzmeleri ---------- */
   function huzmeKur() {
     var g = dortgen(0), K = [], R = DV.rasgele ? DV.rasgele(71) : Math.random, m, n = 0;
-    (IKI ? [[8, 60], [214, 290]] : [[8, 90], [100, 340], [452, 505], [665, 735]]).forEach(function (ar) {
+    (B3 ? [[50, 196]] : IKI ? [[8, 60], [214, 290]] : [[8, 90], [100, 340], [452, 505], [665, 735]]).forEach(function (ar) {
       for (m = ar[0]; m < ar[1]; m += 15) { var yan = n % 2 ? 1 : -1, d = yan * (4.5 + R() * 6), x = Y.egri(m) + d; K.push(x, Y.yukseklik(x, -m), -m - R() * 6, 0.55 + R() * 1.0); n++; }
     });
     g.setAttribute('aM', new THREE.InstancedBufferAttribute(new Float32Array(K), 4)); g.instanceCount = n;
-    var mt = new THREE.ShaderMaterial({ name: 'at_huzme', transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, uniforms: { uT: uT },
-      vertexShader: `attribute vec4 aM; uniform float uT; varying vec2 vQ; varying float vA;
+    var mt = new THREE.ShaderMaterial({ name: 'at_huzme', transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, uniforms: { uT: uT, uGo: gHuzme },
+      vertexShader: `attribute vec4 aM; uniform float uT; uniform float uGo; varying vec2 vQ; varying float vA;
         void main() { vQ = position.xy;
           vec3 e = normalize( vec3( 0.42, 1.0, 0.15 ) ); float u = position.y * 0.5 + 0.5;
           vec3 c = aM.xyz + e * u * 13.0, sag = normalize( cross( e, c - cameraPosition ) );
           vec4 mv = viewMatrix * vec4( c + sag * position.x * aM.w * ( 1.25 - 0.55 * u ), 1.0 );
           float uz = length( aM.xyz - cameraPosition );
-          vA = smoothstep( 14.0, 26.0, uz ) * ( 1.0 - smoothstep( 40.0, 60.0, uz ) ) * ( 0.65 + 0.35 * sin( uT * 0.5 + aM.x * 3.0 ) );
+          vA = smoothstep( 14.0, 26.0, uz ) * ( 1.0 - smoothstep( 40.0, 60.0, uz ) ) * ( 0.65 + 0.35 * sin( uT * 0.5 + aM.x * 3.0 ) ) * uGo;
           gl_Position = vA > 0.01 ? projectionMatrix * mv : vec4( 2.0, 2.0, 2.0, 1.0 ); }`,
       fragmentShader: `varying vec2 vQ; varying float vA;
         void main() { float x = 1.0 - vQ.x * vQ.x, y = smoothstep( -1.0, -0.45, vQ.y ) * ( 1.0 - smoothstep( 0.1, 1.0, vQ.y ) );
@@ -341,15 +344,15 @@
     var n = DV.pc ? 70 : 45, P = new Float32Array(n * 3), F = new Float32Array(n), R = DV.rasgele ? DV.rasgele(5) : Math.random, i;
     for (i = 0; i < n; i++) { P[i * 3] = R(); P[i * 3 + 1] = R(); P[i * 3 + 2] = R(); F[i] = R(); }
     var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aF', new THREE.BufferAttribute(F, 1));
-    var m = new THREE.ShaderMaterial({ name: 'at_tohum', transparent: true, depthWrite: false, toneMapped: false, fog: false, uniforms: { uT: uT, uPx: { value: 1000 }, uBulA: GU.uBulA },
-      vertexShader: `attribute float aF; uniform float uT; uniform float uPx; varying float vA; varying float vD;
+    var m = new THREE.ShaderMaterial({ name: 'at_tohum', transparent: true, depthWrite: false, toneMapped: false, fog: false, uniforms: { uT: uT, uGo: gTohum, uPx: { value: 1000 }, uBulA: GU.uBulA },
+      vertexShader: `attribute float aF; uniform float uT; uniform float uGo; uniform float uPx; varying float vA; varying float vD;
         void main() {
           vec3 K = vec3( 30.0, 7.0, 30.0 ), ileri = -vec3( viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2] );
           vec3 mer = cameraPosition + ileri * 13.0;
           vec3 p = position * K + vec3( uT * ( 0.35 + 0.3 * aF ), sin( uT * 0.6 + aF * 30.0 ) * 0.5 - uT * 0.06, uT * 0.12 );
           p = mod( p - mer + K * 0.5, K ) + mer - K * 0.5;
           vec4 mv = viewMatrix * vec4( p, 1.0 ); gl_Position = projectionMatrix * mv;
-          float z = -mv.z; vD = uT * 0.7 + aF * 20.0; vA = smoothstep( 3.0, 6.0, z ) * ( 1.0 - smoothstep( 18.0, 27.0, z ) );
+          float z = -mv.z; vD = uT * 0.7 + aF * 20.0; vA = smoothstep( 3.0, 6.0, z ) * ( 1.0 - smoothstep( 18.0, 27.0, z ) ) * uGo;
           gl_PointSize = min( ( 0.09 + 0.08 * aF ) * projectionMatrix[1][1] * uPx * 0.5 / max( z, 1.0 ), 46.0 );
         }`,
       fragmentShader: (IKI ? '#define DV_IKI\nuniform vec3 uBulA;\n' : '') + `varying float vA; varying float vD;
@@ -392,21 +395,24 @@
   DV.modul('atmosfer', {
     kur: function (ctx) {
       Y = DV.yol; D = DV.durum;
-      ctx.sahne.add(bulutKur(), dagKur(), sauroKur(), pteroKur(), huzmeKur(), tohumKur(), isikKur());
+      ctx.sahne.add(bulutKur(), sauroKur(), pteroKur(), huzmeKur(), tohumKur()); if (!B3) ctx.sahne.add(dagKur()); if (!IKI) ctx.sahne.add(isikKur());
       function bas() { oy = null; yakin = 0; gec = -1; gecBekle = 7; } DV.on('isinla', bas); DV.on('sifirla', bas);
     },
+    /* çizimden hemen önce (goruntu.ciz): kameraya bağlı uzak manzara o karenin kamerasına oturur */
+    kameraya: function (ctx) { var k = ctx.kamera.position; if (dag) { dag.position.set(k.x + Math.sin(VOL.az) * VOL.d, k.y, k.z - Math.cos(VOL.az) * VOL.d); dag.updateMatrixWorld(); } },
     guncelle: function (dt, t, ctx) {
       var kam = ctx.kamera, m = D.oyuncu.m;
       tS += dt; uT.value = tS;
       kamera = kam; bulutGuncelle(tS);
-      dag.position.set(kam.position.x + Math.sin(VOL.az) * VOL.d, kam.position.y, kam.position.z - Math.cos(VOL.az) * VOL.d);
       pteroGuncelle(dt, tS);
-      sauro.visible = IKI ? m > 540 && m < 800 : m > 430;
+      sauro.visible = sauroYakin(kam.position);        // uzakta noktalı saydamlıkla gelir (gölgelendirici), kadraj içinde birden açılmaz
       tohum.material.uniforms.uPx.value = ctx.tuval.height || innerHeight;
-      tohum.visible = D.an !== 'kutuk';
-      huzme.visible = IKI ? m < 300 : D.an !== 'kutuk' && D.an !== 'yuva';
-      if (IKI) { var mg = GU.uMagara.value; bulut.visible = dag.visible = mg < 0.98; tohum.visible = mg < 0.5; }
-      var B = DV.dostlar && DV.dostlar.binek, hedef = B && B.ad === 'uzunboyun' ? 1 : 0, U = isik.material.uniforms.uA;
+      /* kütüğün/mağaranın içinde ve bölgesi bitince birden değil, yumuşakça söner */
+      var mg = B2 ? GU.uMagara.value : 0, ic = D.an === 'kutuk' || mg > 0.4, kes = !dt || D.kamera && D.kamera.kesim;
+      gTohum.value = kes ? (ic ? 0 : 1) : DV.yaklas(gTohum.value, ic ? 0 : 1, 2.2, dt); tohum.visible = gTohum.value > 0.02;
+      var hi = IKI ? m < HUZ_SON : !ic && D.an !== 'yuva'; gHuzme.value = kes ? (hi ? 1 : 0) : DV.yaklas(gHuzme.value, hi ? 1 : 0, 1.6, dt); huzme.visible = gHuzme.value > 0.01;
+      if (B2) bulut.visible = dag.visible = mg < 0.98;
+      if (!isik) return; var B = DV.dostlar && DV.dostlar.binek, hedef = B && B.ad === 'uzunboyun' ? 1 : 0, U = isik.material.uniforms.uA;
       U.value = DV.yaklas(U.value, hedef, 1.2, dt); isik.visible = U.value > 0.02;
     }
   });

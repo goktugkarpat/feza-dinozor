@@ -31,9 +31,9 @@
   };
   DV.bolum = window.DV_BOLUM || 1;
   /* Kalıcı tercihler (ayarlar ekranı yazar, herkes okur): DV.tercih.al(ad) · DV.tercih.yaz(ad, deger) → olay 'tercih'{ad,deger}. Sessiz denemelerde diske yazılmaz.
-     muzik, anlatici, efekt 0..1 · ses true|false (hepsi) · goruntu 'oto'|'guzel'|'akici' · parlaklik 0.8..1.25 · hassasiyet 0.6..1.6 · atYan 'sag'|'sol' · acikBolum 1|2 */
-  var TV = { ses: true, muzik: 0.8, anlatici: 1, efekt: 0.9, goruntu: 'oto', parlaklik: 1, hassasiyet: 1, atYan: 'sag', acikBolum: 1 }, TA = 'feza-dinozor-ayar', T_ = Object.assign({}, TV);
-  var TS = { muzik: [0, 1], anlatici: [0, 1], efekt: [0, 1], parlaklik: [0.8, 1.25], hassasiyet: [0.6, 1.6], acikBolum: [1, 2] }, TL = { goruntu: ['oto', 'guzel', 'akici'], atYan: ['sag', 'sol'] };
+     muzik, anlatici, efekt 0..1 · ses true|false (hepsi) · goruntu 'oto'|'guzel'|'akici' · parlaklik 0.8..1.25 · hassasiyet 0.6..1.6 · atYan 'sag'|'sol' · acikBolum 1|2|3 */
+  var TV = { ses: true, muzik: 0.8, anlatici: 1, efekt: 0.9, goruntu: 'oto', parlaklik: 1, hassasiyet: 1, atYan: 'sag', acikBolum: 3 }, TA = 'feza-dinozor-ayar', T_ = Object.assign({}, TV);
+  var TS = { muzik: [0, 1], anlatici: [0, 1], efekt: [0, 1], parlaklik: [0.8, 1.25], hassasiyet: [0.6, 1.6], acikBolum: [1, 3] }, TL = { goruntu: ['oto', 'guzel', 'akici'], atYan: ['sag', 'sol'] };
   function gecerli(ad, v) { return typeof v === typeof TV[ad] && (!TS[ad] || v >= TS[ad][0] - 1e-6 && v <= TS[ad][1] + 1e-6) && (!TL[ad] || TL[ad].indexOf(v) >= 0); } // bozuk kayıt → o ayar ilk hâlinde kalır
   try { var k0 = JSON.parse(localStorage.getItem(TA) || '{}'); for (var a0 in TV) if (gecerli(a0, k0[a0])) T_[a0] = k0[a0]; } catch (e) { }
   function tKaydet() { if (DV.ayar.sessiz) return; try { localStorage.setItem(TA, JSON.stringify(T_)); } catch (e) { } }
@@ -47,7 +47,7 @@
   window.addEventListener('error', function (e) { DV.hatalar.push('window: ' + e.message + ' ' + e.filename + ':' + e.lineno); });
 
   /* Kurulum sırası; listede olmayan modül sona eklenir */
-  var SIRA = ['goruntu', 'yol', 'arazi', 'su', 'bitki', 'dekor', 'dunya2', 'oyuncu', 'yavru', 'trex', 'dostlar', 'meyve', 'gokkusagi', 'atmosfer', 'senaryo', 'kamera', 'pencere', 'efekt', 'ses', 'arayuz'];
+  var SIRA = ['goruntu', 'yol', 'arazi', 'su', 'bitki', 'dekor', 'dunya2', 'dunya3', 'oyuncu', 'yavru', 'trex', 'dostlar', 'cevre', 'meyve', 'gokkusagi', 'atmosfer', 'senaryo', 'kamera', 'pencere', 'efekt', 'patlama', 'ses', 'arayuz'];
   DV.basla = async function () {
     DV.sira.sort(function (a, b) { var i = SIRA.indexOf(a), j = SIRA.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     var n = 0;

@@ -3,7 +3,7 @@
    Yalnız T. rex (katman 2) küçük bir hedefe çizilir (iPad'de 30 Hz), sonra tek dörtgenle ekrana basılır. */
 (function () {
   'use strict';
-  var B2 = DV.bolum === 2;
+  var B2 = DV.bolum === 2, B3 = DV.bolum === 3; // 3. bölümde baba Stegosaurus: baş + boyundaki ilk plakalar
   var D = DV.durum, kar = DV.kar, yum = DV.yum, kis = DV.kis, KATMAN = 2;
   var hedef, kam, sahne2, kam2, mat, hazirlanan = null, ac = 0, hiz = 0, tSon = 0, tYuz = -9, r = 0, bas, burun, sol, sag, eR, eF, eU, yon, nk, nb = 0, ilk = true, boy = new THREE.Vector2();
   var anaV = new THREE.Vector3(), goruldu = false, kayipT = 0;
@@ -79,7 +79,10 @@
     var g = dilim = new THREE.Group();
     /* kocaman etli kemik: mürekkep çizgili, iki ucu topuzlu, ortasında pişmiş et */
     function disk(x, y, r, renk, z, ex, ey) { var m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ color: renk })); m.position.set(x, y, z); m.scale.set(ex || 1, ey || 1, 1); g.add(m); }
-    if (B2) { [[0x1b1420, 0.07, 0], [0xffb53c, 0, 0.02]].forEach(function (q) { disk(-0.82, 0.24, 0.24 + q[1], q[0], q[2], 1.2, 0.75); disk(-0.82, -0.22, 0.24 + q[1], q[0], q[2], 1.2, 0.75); }); disk(0, 0, 0.47, 0x1b1420, 0.03, 1.55, 1); disk(0, 0, 0.4, 0x35c3d2, 0.04, 1.6, 1); disk(0.02, -0.13, 0.27, 0xf4fdff, 0.05, 1.9, 0.9); disk(0.36, 0.08, 0.13, 0xffffff, 0.06); disk(0.39, 0.08, 0.075, 0x1b1420, 0.07); }
+    if (B3) { /* bir demet yaprak: mürekkep çizgili, sapları birleşik */
+      [[0x1b1420, 0.055, 0], [0, 0, 0.02]].forEach(function (q, n) { [[-1.05, 0x3fa24a], [-0.55, 0x7fd04b], [0, 0x4fb84f], [0.55, 0x9be05a], [1.05, 0x3fa24a]].forEach(function (y, i) { var a = y[0], m = new THREE.Mesh(new THREE.CircleGeometry(0.26 + q[1], 20), new THREE.MeshBasicMaterial({ color: n ? y[1] : q[0] })); m.position.set(Math.sin(a) * 0.62, Math.cos(a) * 0.62 - 0.1, q[2] + (i % 2) * 0.006 + n * 0.02); m.rotation.z = -a; m.scale.set(0.8, 1.75, 1); g.add(m); }); });
+      disk(0, -0.32, 0.27, 0x1b1420, 0.06, 1, 1); disk(0, -0.32, 0.21, 0xffb53c, 0.07, 1, 1); }
+    else if (B2) { [[0x1b1420, 0.07, 0], [0xffb53c, 0, 0.02]].forEach(function (q) { disk(-0.82, 0.24, 0.24 + q[1], q[0], q[2], 1.2, 0.75); disk(-0.82, -0.22, 0.24 + q[1], q[0], q[2], 1.2, 0.75); }); disk(0, 0, 0.47, 0x1b1420, 0.03, 1.55, 1); disk(0, 0, 0.4, 0x35c3d2, 0.04, 1.6, 1); disk(0.02, -0.13, 0.27, 0xf4fdff, 0.05, 1.9, 0.9); disk(0.36, 0.08, 0.13, 0xffffff, 0.06); disk(0.39, 0.08, 0.075, 0x1b1420, 0.07); }
     else {
     [[0x1b1420, 0.07, 0], [0xfff3dc, 0, 0.02]].forEach(function (q) { [-1, 1].forEach(function (u) { disk(u * 0.86, 0.17, 0.22 + q[1], q[0], q[2]); disk(u * 0.86, -0.17, 0.22 + q[1], q[0], q[2]); }); disk(0, 0, 0.17 + q[1], q[0], q[2] + 0.005, 5, 1); });
     disk(0, 0, 0.47, 0x1b1420, 0.03, 1.25, 1); disk(0, 0, 0.41, 0xc96a2e, 0.04, 1.25, 1); disk(-0.12, 0.13, 0.17, 0xe89a55, 0.05, 1.5, 0.7); }
@@ -114,7 +117,7 @@
     if (ilk) yon.copy(eF); else yon.lerp(eF, 1 - Math.exp(-7 * dt)).normalize(); // açı yumuşak döner
     var ex = yon.x, ez = yon.z;
     nk.lerpVectors(bas, burun, 0.42);
-    kam.position.copy(nk).addScaledVector(yon, 8.6); kam.lookAt(nk); kam.updateMatrixWorld();
+    if (B3) { nk.y += 0.18; } kam.position.copy(nk).addScaledVector(yon, B3 ? 7.4 : 8.6); kam.lookAt(nk); kam.updateMatrixWorld();
     var gz = K && K.gizli, golge = cz.shadowMap.autoUpdate, sb = S.background;
     var yiyor = D.trex.hal === 'ye'; yeT = yiyor ? yeT + dt : 0;
     if (yiyor) { if (!dilim) dilimKur(); var zip = 1 - yum(0.15, 0.6, yeT), salla = Math.sin(D.t * 11) * yum(0.7, 1.1, yeT) * (1 - yum(2.4, 2.8, yeT)); // havadan kapar, ağzında sallar, keyifle kemirir
@@ -146,7 +149,7 @@
       if (!D.basladi || D.mod === 'son' || D.mod === 'baslik') { ac = 0; hiz = 0; ilk = true; goruldu = false; DV.pencere.acik = false; return; } // başlıkta ve bitişte pencere yok
       if (anaGorunur()) { goruldu = true; kayipT = 0; } else if (goruldu && (kayipT += dt) >= 0.6) goruldu = false; // kadrajdan çıkınca 0,6 sn sonra geri gelir
       var h = D.trex.hal, mes = D.trex.mesafe, ara = typeof D.trex.ara === 'number' ? D.trex.ara : mes - 5, yiyor = h === 'ye';
-      var iste = D.basladi && D.kontrol && D.mod !== 'son' && D.an !== 'kutuk' && (!B2 || D.mod === 'kovalamaca' && h !== 'kap' && h !== 'dal') && g.visible && h !== 'yok' && h !== 'siluet' && h !== 'uzaklas' && h !== 'asagida' &&
+      var iste = D.basladi && D.kontrol && D.mod !== 'son' && D.an !== 'kutuk' && (!B2 || D.mod === 'kovalamaca' && h !== 'kap' && h !== 'dal') && (!B3 || (D.mod === 'kovalamaca' || D.mod === 'kayma') && /^(kovala|ye|ara|kay)$/.test(h)) && g.visible && h !== 'yok' && h !== 'siluet' && h !== 'uzaklas' && h !== 'asagida' &&
         mes < 45 && mes > 0 && DV.kamera && !(DV.kamera.on > 0.12 && (B2 || DV.kamera.trexKadrajda)) && !goruldu; // ana görüntüde açıkça görünürken portre gereksiz
       DV.pencere.acik = !!iste;
       /* 0,25 sn'de açılıp kapanır; ekranda ya hiç yoktur ya da çapı en az 110 px (5 yaş denetimi: nokta kadar kalmasın) */
@@ -162,7 +165,7 @@
       if (yiyor && !yeOnce) yeSon = D.t + 1.9; yeOnce = yiyor; if (D.t < yeSon - 3) yeSon = -9;
       yeB = kar(yeB, D.t < yeSon || yiyor && yeT < 3.4 ? 1 : 0, 1 - Math.exp(-7 * dt));
       var rb = kar(r, Math.max(r, Math.min(r * 1.8, taban * 0.18)), yeB);
-      var R = Math.max(55, kar(55, rb, ac * ac * (3 - 2 * ac)) * nabiz), yari = R * 1.18, x = DV.tercih && DV.tercih.al('atYan') === 'sol' ? W - 18 - rb * 1.16 : 18 + rb * 1.16, y = 52 + rb * 1.16 + Math.sin(D.t * 9) * r * 0.025;
+      var R = Math.max(55, kar(55, rb, ac * ac * (3 - 2 * ac)) * nabiz), yari = R * 1.18, x = DV.tercih && DV.tercih.al('atYan') === 'sol' ? W - 24 - Math.max(rb, 55) * 1.18 : 24 + Math.max(rb, 55) * 1.18, y = 52 + Math.max(rb, 55) * 1.18 + Math.sin(D.t * 9) * r * 0.025;
       mat.uniforms.uT.value = D.t; mat.uniforms.uPx.value = 1.1 / Math.max(20, R * cz.getPixelRatio());
       var oto = cz.autoClear; cz.autoClear = false;
       cz.setRenderTarget(null); cz.setViewport(x - yari, y - yari, yari * 2, yari * 2); cz.render(sahne2, kam2);

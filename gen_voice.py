@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Feza ve Dinozor Vadisi – anlatıcı seslerini kaydeder: sesler/<anahtar>.mp3, sesler/sureler.js, sesler/anlatici.js, sesler/anlatici2.js (2. bölüm)
+"""Feza ve Dinozor Vadisi – anlatıcı seslerini kaydeder: sesler/<anahtar>.mp3, sesler/sureler.js, sesler/anlatici.js, sesler/anlatici2.js (2. bölüm), sesler/anlatici3.js (3. bölüm)
 
 YÖNTEM (23 Aralık 2026'dan beri): bilgisayarda çalışan açık model; metinler internete gitmez.
   Model : openbmb/VoxCPM2 (Apache-2.0)
   Ses   : sesler/.anlatici_ornek.flac — GERÇEK KİMSEYE AİT DEĞİL; VoxCPM2'ye "sıcak, doğal, genç yetişkin kadın sesi" diye
           yazılı tarif verilerek sıfırdan üretildi. Bütün sözler bu örneğin devamı gibi okunur, ses hep aynı kalır.
-  Seçim : her söz DENEME kez üretilir; Whisper (openai/whisper-large-v3) geri yazar, harfi harfine tutmayan elenir;
+  Seçim : her söz en çok DENEME kez üretilir; Whisper (openai/whisper-large-v3) geri yazar, harfi harfine tutmayan elenir;
           kalanlardan doğallık puanı (DistillMOS), hızı ve perdesi en iyi olan alınır. Hiçbiri tutmazsa söz KAYDEDİLMEZ, uyarı çıkar.
 
 Çalıştır:    python gen_voice.py            yalnız yeni/değişen sözler
              python gen_voice.py --liste    yalnız listele (YENİ = henüz kaydedilmemiş)
              python gen_voice.py --hepsi    hepsini yeniden kaydet
+             python gen_voice.py --yalniz=trex,uc_bin   yalnız bu sözleri (yeniden) kaydet
              python gen_voice.py --paket    ses üretme; eldeki mp3'lerden sureler.js + anlatici.js'i yenile
              python gen_voice.py --emel     yedek yöntem: edge-tts tr-TR-EmelNeural (internet ister, metin Microsoft'a gider)
 
@@ -20,6 +21,8 @@ Kurulum (bir kez; NVIDIA kartlı bilgisayar, ~8 GB ekran belleği): ATOLYE klas�
   uv pip install --python ortam/Scripts/python.exe voxcpm transformers librosa soundfile pyloudnorm distillmos imageio-ffmpeg
   Model dosyaları huggingface.co'dan (hesap gerekmez): m/voxcpm2 = openbmb/VoxCPM2, m/whisper = openai/whisper-large-v3
   (m/voxcpm2/config.json içinde "max_length": 1024 yapılırsa çok daha hızlı üretir.)
+  Yapımcının Windows bilgisayarında ayrı torch kurulmadı; hazır ComfyUI Python'u + ses_tts/ek paketleri kullanılır (Comfy değişmez):
+    dino-atolye/araclar/comfy/ComfyUI_windows_portable/python_embeded/python.exe -s dino-atolye/ses_tts/kayit.py [seçenekler]
 ATOLYE yeri: DINO_SES ortam değişkeni, yoksa <kullanıcı>/dino-atolye/ses_tts
 
 Sözler: sesler/metinler.json (anahtar → metin; tek kaynak). Hangi metnin kaydedildiği sesler/.metinler.json'da tutulur.
@@ -46,6 +49,9 @@ PAKET = os.path.join(OUT, "anlatici.js")   # file:// altında da çalışsın di
 PAKET2 = os.path.join(OUT, "anlatici2.js")  # yalnız 2. bölümde yüklenir (bellek): BOLUM2 sözleri + iki bölümde de geçenler (ORTAK)
 BOLUM2 = ("veda golge ptero golge_kac golge_kisa balik_al balik_at at_balik balik_yedi agac agac_kos agac_bekle kopru kaplumbaga nehir magara gaga "
           "yaprak halka anne_geldi ay canta yavru_cik anne2 ilk_ucus uctu oksa2 gokyuzu bitti2").split()
+PAKET3 = os.path.join(OUT, "anlatici3.js")  # yalnız 3. bölümde yüklenir: BOLUM3 sözleri + ORTAK
+BOLUM3 = ("sabah3 hik iz3 plaka stego yaprak_al yaprak_at at_yaprak yaprak_yedi gayzer davul davul_sen davul_iyi kum "
+          "kum_baba kor yavru3 kopru3 baba sirt tikac kuyruk kuyruk2 kuyruk3 patlama aile3 bitti3").split()
 ORTAK = "tas gokkusagi ovgu1 ovgu2 ovgu3 parmak kos yaklasti acikti mantar".split()
 KAYIT = os.path.join(OUT, ".metinler.json")
 SURELER = os.path.join(OUT, "sureler.js")
@@ -54,13 +60,18 @@ RATE, PITCH = "-2%", "+8Hz"   # yalnız yedek yöntem (--emel) için
 ATOLYE = os.environ.get("DINO_SES") or os.path.join(os.path.expanduser("~"), "dino-atolye", "ses_tts")
 ORNEK = os.path.join(OUT, ".anlatici_ornek.flac")
 ORNEK_METIN = "Merhaba! Bugün seninle birlikte kocaman bir ormana gidiyoruz. Bak bakalım, orada kimler varmış? Hadi, elimi tut, hiç korkma!"
-DENEME = 9
+DENEME, YETER, ESIK = 9, 2, 3.3   # en çok deneme; puanı ESIK'i geçen bu kadar doğru okuma olunca sonraki söze geç
 
 # Okunuş düzeltmeleri (yalnız seslendirmede; metinler.json değişmez)
 PRONOUNCE = [
-    (r"T\. ?rex", "Ti reks"),
+    (r"T\. ?rex'?", "Ti reks"),
     (r"\bFeza\b", "Fezâ"),   # uzatma işareti olmazsa model "Feyza" okuyor
     (r"\biz kimin", "iz, kimin"),
+    (r"minicik bir Stegosaurus", "minicik bir Stego zorus"),   # cümle sonunda bu yazılışla temiz okundu
+    (r"Baba bizi", "Baba, bizi"),   # virgülsüz çok hızlı okuyor
+    (r"Stegosaurus", "Stegozorus"),
+    (r"Brachiosaurus", "Brakiyozorus"),
+    (r"Triceratops", "Triseratops"),
     (r"\.\.\.", "."),
 ]
 
@@ -140,6 +151,10 @@ def harfler(s):
     """karşılaştırma için: küçük harf, yalnız harfler"""
     s = s.replace("I", "ı").replace("İ", "i").lower().replace("â", "a").replace("î", "i")
     s = re.sub(r"t[. -]*rex|ti ?re(ks|x)", "tireks", s)
+    s = re.sub(r"[sz](?:au|o)rus", "zorus", s)                       # dinozor adları: Latince de Türkçe de yazılmış olabilir
+    s = re.sub(r"bra(?:ch|k|kh)iy?o ?zorus", "brakiyozorus", s)
+    s = re.sub(r"steg[ao] ?zorus", "stegozorus", s)
+    s = re.sub(r"tri ?[cs]eratops", "triseratops", s)
     s = re.sub(r"\b7\b", "yedi", s).replace("haydi", "hadi").replace("3", "üç")
     return re.sub(r"[^a-zçğıöşü]", "", s)
 
@@ -180,8 +195,8 @@ def mp3yaz(wav, hedef):
     os.remove(ara)
 
 
-def yerel_kaydet(sozler):
-    """sozler: {anahtar: metin} → en iyi deneme sesler/<anahtar>.mp3; döner: tutmayanlar"""
+def yerel_kaydet(sozler, bitti=lambda k: None):
+    """sozler: {anahtar: metin} → en iyi deneme sesler/<anahtar>.mp3; her deneme hemen denetlenir, YETER doğru deneme olunca durur; döner: tutmayanlar"""
     os.environ["TORCH_FORCE_WEIGHTS_ONLY_LOAD"] = "1"
     import distillmos
     import librosa
@@ -195,58 +210,65 @@ def yerel_kaydet(sozler):
     ornek = os.path.join(ham, "ornek.wav")
     x, sr = sf.read(ORNEK)
     sf.write(ornek, x, sr)
-    m = VoxCPM.from_pretrained(os.path.join(ATOLYE, "m", "voxcpm2"), load_denoiser=False, optimize=False)
-    for k, metin in sozler.items():
-        for i in range(DENEME):
-            torch.manual_seed(1000 + 37 * i + len(k))
-            w = m.generate(text=spoken(metin), cfg_value=(2.0, 1.7, 2.3)[i % 3], inference_timesteps=(10, 14)[i % 2],
-                           reference_wav_path=ornek, prompt_wav_path=ornek, prompt_text=ORNEK_METIN)
-            sf.write(os.path.join(ham, f"{k}-{i:02d}.wav"), w, m.tts_model.sample_rate)
-        print("üretildi", k, flush=True)
-    del m
-    torch.cuda.empty_cache()
     y = os.path.join(ATOLYE, "m", "whisper")
+    if not os.path.exists(os.path.join(y, "model.safetensors")):
+        y += "_turbo"  # openai/whisper-large-v3-turbo da olur (daha küçük, hızlı)
     pr = WhisperProcessor.from_pretrained(y)
     wh = WhisperForConditionalGeneration.from_pretrained(y, dtype=torch.float16, use_safetensors=True).to("cuda").eval()
     mos = distillmos.ConvTransformerSQAModel().eval().cuda()
+    m = VoxCPM.from_pretrained(os.path.join(ATOLYE, "m", "voxcpm2"), load_denoiser=False, optimize=False)
     kotu = []
     for k, metin in sozler.items():
         L = []
         for i in range(DENEME):
             wav = os.path.join(ham, f"{k}-{i:02d}.wav")
+            torch.manual_seed(1000 + 37 * i + len(k))
+            w = m.generate(text=spoken(metin), cfg_value=(2.0, 1.7, 2.3)[i % 3], inference_timesteps=(10, 14)[i % 2],
+                           reference_wav_path=ornek, prompt_wav_path=ornek, prompt_text=ORNEK_METIN)
+            sf.write(wav, w, m.tts_model.sample_rate)
             x, sr = librosa.load(wav, sr=16000)
             x = kes(x, sr)
             with torch.no_grad():
                 f = pr(x, sampling_rate=16000, return_tensors="pt").input_features.to("cuda", torch.float16)
                 t = pr.batch_decode(wh.generate(f, language="tr", task="transcribe", max_new_tokens=100), skip_special_tokens=True)[0].strip()
                 d = float(mos(torch.tensor(x, dtype=torch.float32)[None].cuda())[0])
-            hiz = len(re.findall("[aeıioöuü]", harfler(metin))) / max(0.2, len(x) / sr - 0.16)
+            hiz = len(re.findall("[aeıioöuü]", harfler(spoken(metin)))) / max(0.2, len(x) / sr - 0.16)
             f0 = librosa.pyin(x.astype(np.float64), fmin=110, fmax=550, sr=sr)[0]
             f0 = float(np.nanmedian(f0)) if np.isfinite(f0).any() else 110.0
-            L.append((harfler(t) == harfler(metin), d - 0.35 * max(0, hiz - 5.6) - 0.15 * max(0, abs(12 * np.log2(f0 / 240)) - 2), wav, t))
+            puan = d - 0.35 * max(0, hiz - 5.6) - 0.15 * max(0, abs(12 * np.log2(f0 / 240)) - 2)
+            L.append((harfler(t) == harfler(metin), puan, wav, t))
+            print(f"   {k}-{i:02d} {'+' if L[-1][0] else '-'} puan {puan:.2f} mos {d:.2f} hız {hiz:.1f} perde {f0:.0f}  {t}", flush=True)
+            if sum(r[0] and r[1] > ESIK for r in L) >= YETER:
+                break
         L.sort(key=lambda r: (r[0], r[1]), reverse=True)
-        print(("  " if L[0][0] else "TUTMADI ") + f"{k:16} {L[0][1]:.2f}  {L[0][3]}  (doğru okunan {sum(r[0] for r in L)}/{DENEME})", flush=True)
+        print(("  " if L[0][0] else "TUTMADI ") + f"{k:16} {L[0][1]:.2f}  {L[0][3]}  (doğru okunan {sum(r[0] for r in L)}/{len(L)})", flush=True)
         if L[0][0]:
             mp3yaz(L[0][2], os.path.join(OUT, k + ".mp3"))
+            bitti(k)
         else:
             kotu.append(k)
     return kotu
 
 
-def sureleri_yaz(anahtarlar):
-    s = {}
-    for k in anahtarlar:
+def sureleri_yaz(metinler):
+    s, tahmin = {}, {}
+    for k in metinler:
         yol = os.path.join(OUT, k + ".mp3")
         if os.path.exists(yol):
             try:
                 s[k] = sure(yol)
             except Exception as e:
                 print(f"ölçülemedi {k}: {e}")
-    satirlar = ",\n".join(f"  {json.dumps(k)}: {v}" for k, v in sorted(s.items()))
+        else:
+            print(f"kayıt yok, süre sözcük uzunluğundan tahmin: {k}")
+            tahmin[k] = round(0.35 + len(re.findall("[aeıioöuü]", harfler(spoken(metinler[k])))) / 5.6, 2)
+    satirlar = ",\n".join(f"  {json.dumps(k)}: {v}" for k, v in sorted({**tahmin, **s}.items()))
     with open(SURELER, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümlelerinin süresi (saniye). */\n")
         f.write("window.SES_SURE = {\n" + satirlar + "\n};\n")
-    for paket, L in ((PAKET, [k for k in sorted(s) if k not in BOLUM2]), (PAKET2, sorted(k for k in s if k in BOLUM2 or k in ORTAK))):
+    for paket, L in ((PAKET, [k for k in sorted(s) if k not in BOLUM2 and k not in BOLUM3]),
+                     (PAKET2, sorted(k for k in s if k in BOLUM2 or k in ORTAK)),
+                     (PAKET3, sorted(k for k in s if k in BOLUM3 or k in ORTAK))):
         with open(paket, "w", encoding="utf-8", newline="\n") as f:
             f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümleleri (mp3, base64). */\nwindow.SES_ANLATICI = {\n")
             f.write(",\n".join(f'  {json.dumps(k)}: "{base64.b64encode(open(os.path.join(OUT, k + ".mp3"), "rb").read()).decode()}"' for k in L))
@@ -266,6 +288,9 @@ async def main():
     yeniden = "--hepsi" in sys.argv
     yapilacak = [k for k, v in hepsi.items()
                  if yeniden or eski.get(k) != v or not os.path.exists(os.path.join(OUT, k + ".mp3"))]
+    yalniz = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--yalniz=")), None)
+    if yalniz:
+        yapilacak = [k for k in yalniz if k in hepsi]
     if "--liste" in sys.argv:
         for k, v in hepsi.items():
             print(("YENİ " if k in yapilacak else "     ") + f"{k:20} {v}")
@@ -294,13 +319,10 @@ async def main():
                 pass
             isaretle(k)
     elif yapilacak:
-        kotu = yerel_kaydet({k: hepsi[k] for k in yapilacak})
-        for k in yapilacak:
-            if k not in kotu:
-                isaretle(k)
+        kotu = yerel_kaydet({k: hepsi[k] for k in yapilacak}, isaretle)
         if kotu:
             print("DİKKAT, doğru okunmadığı için kaydedilmedi (metni biraz değiştirip yeniden dene): " + ", ".join(kotu))
-    s = sureleri_yaz(list(hepsi.keys()))
+    s = sureleri_yaz(hepsi)
     print(f"tamam: {len(hepsi)} cümle, {len(yapilacak)} yeni kayıt, {len(s)} süre (toplam {sum(s.values()):.1f} sn)")
 
 

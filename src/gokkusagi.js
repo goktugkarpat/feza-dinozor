@@ -3,7 +3,7 @@
    Deneme: DV.olay('tasAl',{x,y,z,no}) · DV.moduller.gokkusagi.durum() */
 (function () {
   'use strict';
-  var IKI = DV.bolum === 2, GU = DV.goruntu.u;       // 2. bölüm: gün batımında altın kenarlı, gece ince ışıltılı AY GÖKKUŞAĞI
+  var B3 = DV.bolum === 3, IKI = DV.bolum === 2 || B3, SON_AN = B3 ? 'zirve3' : IKI ? 'zirve' : 'yuva', GU = DV.goruntu.u;       // 2. bölüm: gün batımında altın kenarlı, gece ince ışıltılı AY GÖKKUŞAĞI
   var Y, D, kis = DV.kis, kar = DV.kar, yum = DV.yum;
   var RENK = ['#ff4d5e', '#ff9a3c', '#ffe04a', '#5fd668', '#3fd3d0', '#4b8dff', '#a864f0'].map(function (h) { return new THREE.Color(h); });
   var MUREKKEP = new THREE.Color('#1b1420');
@@ -12,8 +12,8 @@
   var UZAK = 600, TEPE = 12.4;                        // uzaklık · dış kenarın ufuktan yüksekliği (derece)
   var GW = 52, MERKEZ = -230;                         // kalınlık · yay merkezinin göz hizasına göre yüksekliği
   var GR = UZAK * Math.tan(TEPE * Math.PI / 180) - MERKEZ - GW / 2;
-  var yuk2 = 0, YUK = { zirve: 0, dag: 46, suzulus: 14 }, vE = new THREE.Vector3(), finY = null, yakK = 1, sonAd = null, arkada = false, ONYUK = UZAK * (Math.tan(16 / 57.296) - Math.tan(TEPE / 57.296)), otur = 0, sonPoz = new THREE.Vector3();     // 2. bölüm: kuşak bu anlarda biraz yükselir
-  var darbe = [0, 0, 0, 0, 0, 0, 0];
+  var yuk2 = 0, YUK = { zirve: 0, dag: 46, suzulus: 14, sabah: 44, gayzer: 52, davul: 40, kor: 30 }, vE = new THREE.Vector3(), finY = null, yakK = 1, sonAd = null, arkada = false, ONYUK = UZAK * (Math.tan(16 / 57.296) - Math.tan(TEPE / 57.296)), otur = 0, sonPoz = new THREE.Vector3();     // 2. bölüm: kuşak bu anlarda biraz yükselir
+  var darbe = [0, 0, 0, 0, 0, 0, 0], hedefD = [0, 0, 0, 0, 0, 0, 0];   // parıltı önce hedefe yazılır, kuşak ona 0,2 sn'de yükselir: tek karede beyazlamaz
   var ortak = { uDarbe: { value: darbe }, uPal: { value: RENK }, uMur: { value: MUREKKEP }, uSenlik: { value: 0 }, uCosku: { value: 0 } };
   var gok, ikinci, bulut, serit, tane, son = false, senlik = 0, yaw = 0, sonYaw = 0, atla = 0.6, tPar = 0;
   var v1 = new THREE.Vector3(), v3 = new THREE.Vector3(), vD = new THREE.Vector3(), vU = new THREE.Vector3();
@@ -122,14 +122,14 @@
     var g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -0.5, 0, 1, -0.5, 0, 1, 0.5, 0, -1, 0.5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     g.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array([-7.5, 11.2, 30, 0.0, 12.0, 8.6, 23, 3.7]), 4)); g.instanceCount = 2;   // yön°, yükseklik°, yarı en (m), tohum
-    var m = new THREE.ShaderMaterial({ name: 'gk_bulut', uniforms: { uT: { value: 0 }, uBulA: GU.uBulA, uBulG: GU.uBulG }, transparent: true, depthWrite: false, toneMapped: false, fog: false,
+    var m = new THREE.ShaderMaterial({ name: 'gk_bulut', uniforms: { uT: { value: 0 }, uAl: { value: 1 }, uBulA: GU.uBulA, uBulG: GU.uBulG }, transparent: true, depthWrite: false, toneMapped: false, fog: false,
       vertexShader: `attribute vec4 aB; uniform float uT; varying vec2 vQ;
         void main() { float az = radians( aB.x + 4.0 * sin( uT * 0.045 + aB.w ) ), el = radians( aB.y );
           float D = ${(UZAK - 8).toFixed(1)};
           vec3 p = vec3( sin( az ) * D, tan( el ) * D, - cos( az ) * D ) + vec3( cos( az ), 0.0, sin( az ) ) * position.x * aB.z + vec3( 0.0, position.y * aB.z, 0.0 );
           vQ = position.xy * vec2( 1.0, 1.0 );
           gl_Position = projectionMatrix * modelViewMatrix * vec4( p, 1.0 ); }`,
-      fragmentShader: (IKI ? '#define DV_IKI\nuniform vec3 uBulA; uniform vec3 uBulG;\n' : '') + `varying vec2 vQ;
+      fragmentShader: (IKI ? '#define DV_IKI\nuniform vec3 uBulA; uniform vec3 uBulG;\n' : '') + `varying vec2 vQ; uniform float uAl;
         float da( vec2 p, vec2 c, float r ) { return length( p - c ) - r; }
         void main() { vec2 p = vec2( vQ.x, vQ.y * 0.62 );
           float d = min( min( da( p, vec2( -0.55, -0.06 ), 0.22 ), da( p, vec2( -0.22, 0.03 ), 0.30 ) ), min( da( p, vec2( 0.18, 0.0 ), 0.27 ), da( p, vec2( 0.55, -0.07 ), 0.20 ) ) );
@@ -139,7 +139,7 @@
           #ifdef DV_IKI
             c = mix( uBulG, uBulA, smoothstep( -0.11, -0.04, p.y - 0.035 * sin( p.x * 11.0 ) ) );
           #endif
-          gl_FragColor = vec4( c, a * 0.96 );
+          gl_FragColor = vec4( c, a * 0.96 * uAl );
           #include <colorspace_fragment>
         }` });
     bulut = new THREE.Mesh(g, m); bulut.name = 'gk_bulut'; bulut.frustumCulled = false; bulut.renderOrder = 6; return bulut;
@@ -215,8 +215,8 @@
 
   /* ---------- durum ---------- */
   function iptal() { for (var i = 0; i < 3; i++) kur[i].on = false; }
-  function sifirla() { tik = 0; coskun = 0; iptal(); for (var i = 0; i < 7; i++) darbe[i] = 0; senlik = 0; son = false; canli = 0.1; tO.fill(0); atla = 0.6; }
-  function isinla(e) { tik = 0; coskun = 0; iptal(); atla = 0.6; son = !!(e && (e.an === 'yuva' || e.an === 'zirve')); senlik = 0; }
+  function sifirla() { tik = 0; coskun = 0; iptal(); for (var i = 0; i < 7; i++) darbe[i] = hedefD[i] = 0; senlik = 0; son = false; canli = 0.1; tO.fill(0); atla = 0.6; }
+  function isinla(e) { tik = 0; coskun = 0; iptal(); atla = 0.6; son = !!(e && e.an === SON_AN) && !B3; senlik = 0; }
   function tasAl(e) {
     var no = (e.no | 0) % 7, k = null; for (var i = 0; i < 3; i++) if (!kur[i].on) { k = kur[i]; break; }
     if (!k) k = kur[0];
@@ -224,13 +224,13 @@
     var o = D.oyuncu; (k.ofs || (k.ofs = new THREE.Vector3())).set(k.a.x - o.x, k.a.y - o.y, k.a.z - o.z);
     patla(k.a, no, 10, 2, 0.2);
   }
-  function parla(no) { for (var i = 0; i < 7; i++) darbe[i] = Math.max(darbe[i], i === no ? 1 : 0.3); }
+  function parla(no) { for (var i = 0; i < 7; i++) hedefD[i] = Math.max(hedefD[i], i === no ? (selB ? 0.6 : 1) : selB ? 0 : 0.3); }
   function tamam() { son = true; }
   /* finalde hep birlikte kükreme: her dokunuşta kuşak biraz daha parlar, dördüncüde şenlik */
   var tik = 0, coskun = 0, pv = new THREE.Vector3();
   function kukreTik(e) {
     var no = e && e.no !== undefined ? e.no : ++tik, i; tik = Math.max(tik, no);
-    for (i = 0; i < 7; i++) darbe[i] = Math.max(darbe[i], no >= 4 ? 0.6 : 0.15 + 0.08 * no);
+    for (i = 0; i < 7; i++) hedefD[i] = Math.max(hedefD[i], no >= 4 ? 0.6 : 0.15 + 0.08 * no);
     if (no >= 4) { coskun = 1; son = true; var o = D.oyuncu; pv.set(o.x, o.y + 4.5, o.z); patla(pv, 2, 16, 3.5, 0.4); patla(pv, 4, 16, 4.5, 0.35); patla(pv, 0, 16, 5.5, 0.3); }
   }
 
@@ -301,6 +301,19 @@
     ikinci.position.copy(gok.position); ikinci.scale.setScalar(k); ikinci.rotation.y = 0; u2.uYukari.value = u.uYukari.value;
   }
 
+  /* Kamera dönüp kuşak öbür yana geçince tek karede belirmesin: yeni yerinde 0,8 sn'de açılır. Ay ve güneşin halesi (goruntu.js) önce 0,4 sn söner, sonra geçer. Yalnız görüntü kesilince ani geçilir. */
+  var rA = 1, oncYaw = null, gA = 1, gY = null;
+  function yumusakGecis(dt, kesti) {
+    var G = DV.goruntu, ani = kesti || atla > 0 || dt === 0;
+    if (oncYaw !== null && Math.abs(DV.aciFark(oncYaw, yaw)) > 0.12 && !ani) rA = 0; oncYaw = yaw;
+    rA = ani || selB ? 1 : Math.min(1, rA + dt / 0.8);                 // şelaledeki kuşak yerinden oynamaz, kendi sönmesi var (selaleKusagi)
+    if (B3) { G.gokYaw = 0; G.gokA = 1; return rA; }                // 3. bölümde güneş dünyada sabit: hep yanardağın solunda
+    if (gY === null || ani) { gY = yaw; gA = 1; }
+    else if (Math.abs(DV.aciFark(gY, yaw)) > 0.12) { gA = Math.max(0, gA - dt / 0.4); if (gA <= 0) gY += kis(DV.aciFark(gY, yaw), -2.4 * dt, 2.4 * dt); }   // ay ve hale görünmezken yön döner: uzak dağların pembesi de yumuşak geçer
+    else { gY = yaw; gA = Math.min(1, gA + dt / 0.8); }
+    G.gokYaw = gY * 57.296; G.gokA = gA; return rA;
+  }
+
   DV.modul('gokkusagi', {
     kur: function (ctx) {
       Y = DV.yol; D = DV.durum;
@@ -310,28 +323,31 @@
       ikinci.material.uniforms.uT = gok.material.uniforms.uT; ikinci.material.uniforms.uYukari = gok.material.uniforms.uYukari;
       ctx.sahne.add(ikinci, gok, bulutKur(), seritKur(), taneKur());
       DV.on('tasAl', tasAl); DV.on('kukreTik', kukreTik);
-      if (IKI) DV.on('ayGokkusagi', function () { coskun = 1; for (var i = 0; i < 7; i++) darbe[i] = 1; });   // ay gökkuşağı anı: bir kez parlayıp coşar
+      if (IKI) DV.on('ayGokkusagi', function () { coskun = 1; for (var i = 0; i < 7; i++) hedefD[i] = 1; });   // ay gökkuşağı anı: bir kez parlayıp coşar
       DV.on('sifirla', sifirla); DV.on('yeniden', sifirla); DV.on('isinla', isinla);
       DV.on('bitti', tamam); DV.on('yildiz', tamam);
-      DV.on('an', function (e) { if (e.id === 'yuva' || e.id === 'zirve') tamam(); });
+      DV.on('an', function (e) { if (e.id === SON_AN && !B3) tamam(); });
+      if (B3) DV.on('patlama', function (e) { if (e.faz === 'zirve') { tamam(); coskun = 1; for (var i = 0; i < 7; i++) hedefD[i] = 1; } else if (e.faz === 'yagmur' || e.faz === 'bitti') { tamam(); coskun = Math.max(coskun, 0.8); } });   // 3. bölüm: patlamayla birlikte parlar, sonra hep şenlikli kalır
     },
     durum: function () { return { darbe: darbe.slice(), yaw: yaw, son: son }; },
     /* sahnede kamera kesince (kamera bizden sonra güncellenir) çizimden hemen önce yerine otursun: bir kare bile yanlış yerde görünmesin */
     kesmeBak: function (ctx) {
-      if (D.kontrol || D.an !== (IKI ? 'zirve' : 'yuva') || !gok) return;
-      ctx.kamera.getWorldDirection(vD); if (Math.abs(DV.aciFark(sonYaw, Math.atan2(vD.x, -vD.z))) > 0.3 || sonPoz.distanceTo(ctx.kamera.position) > 1.2) this.guncelle(0, 0, ctx);
+      if (!gok || !DV.hazir) return false;
+      ctx.kamera.getWorldDirection(vD); var kf = Math.abs(DV.aciFark(sonYaw, Math.atan2(vD.x, -vD.z))), ku = sonPoz.distanceTo(ctx.kamera.position);
+      if (!(kf > 0.3 || ku > 1.2) || !(D.kamera && D.kamera.kesim || !D.kontrol && D.an === SON_AN)) return false;
+      this.guncelle(0, 0, ctx); return true;
     },
     guncelle: function (dt, t, ctx) {
       var kam = ctx.kamera, i;
       tPar += dt;
-      for (i = 0; i < 7; i++) darbe[i] = Math.max(0, darbe[i] - dt * 0.8);
+      for (i = 0; i < 7; i++) { hedefD[i] = Math.max(0, hedefD[i] - dt * 0.8); darbe[i] = Math.min(hedefD[i], darbe[i] + dt * 5); }
       coskun = Math.max(0, coskun - dt * 0.18);
       senlik = DV.yaklas(senlik, son ? 1 : 0, 1.5, dt); ortak.uSenlik.value = senlik; ortak.uCosku.value = coskun;
       gok.material.uniforms.uAlfa.value = 0.80 + 0.2 * coskun; if (IKI) gok.material.uniforms.uAlfa.value += 0.12 * GU.uGece.value * (1 - coskun); ikinci.material.uniforms.uAlfa.value = 0.22 + 0.4 * coskun;
       /* dünyada sabit: kadrajın ortasına düşsün diye kameranın genel yönünü yalnız çok yavaş izler (viraj alınca yerinde kalır).
          Yuvadaki sinema çekimlerinde, kesme anında, yeni çekimin ufkuna alınır */
       kam.getWorldDirection(vD);
-      var yh = Math.atan2(vD.x, -vD.z), ileri = kis(yh, -0.55, 0.55), fin = D.an === (IKI ? 'zirve' : 'yuva') && !D.kontrol;
+      var yh = Math.atan2(vD.x, -vD.z), ileri = kis(yh, -0.55, 0.55), fin = D.an === SON_AN && !D.kontrol;
       if (IKI || fin) {   /* her yana bakışta gökte: kamera geriye dönünce (kovalayan önden görünürken) kuşak da o yanda. Yalnız kadraj dışındayken yer değiştirir */
         if (vD.z > 0) ileri = Math.PI + kis(DV.aciFark(Math.PI, yh), -0.55, 0.55);
         else if (D.an === 'dag') ileri = kis(yh - 0.12, -0.7, 0.5);     // dağ yolunda sağ yan kayalık: kuşak ve ay sol yandaki açık gökte dursun
@@ -354,8 +370,9 @@
         if (fin && (finY === null || kes || uc || otur > 0)) { var gk = Math.asin(kis(vD.y, -1, 1)) * 57.296 + kam.fov / 2, yr = Math.atan(Math.tan(kam.fov / 114.59) * kam.aspect) * 57.296;
           finY = kis(UZAK * (Math.tan(kis(uc ? gk - 4.5 : gk * (IKI ? 0.82 : 0.9), uc ? -14 : 6, 24) / 57.296) - Math.tan(TEPE / 57.296)), uc ? -300 : -70, 150); G.gokK = kis(yr / 32, 0.5, 1); var ge = kis(gk - 5.2, 5, 26) - 12; if (!kes && (uc || otur > 0)) G.gokEl = DV.yaklas(G.gokEl, ge, uc ? 1.2 : 6, dt); else { G.gokEl = ge; yuk2 = finY; } }
         if (!fin) { finY = null; G.gokK = 1; G.gokEl = DV.yaklas(G.gokEl, 0, 0.6, dt); }
-        yuk2 = DV.yaklas(yuk2, fin ? finY : IKI ? YUK[D.an] || 0 : arkada && D.an === 'kacis2' ? ONYUK : 0, dt > 0 && atla <= 0 ? (fin && otur > 0 ? 6 : 0.6) : 99, dt || 1); yakK = kes && !uc ? 1 : DV.yaklas(yakK, uc ? 0.2 : 1, 1.4, dt); yukari = yuk2; G.gokYaw = yaw * 57.296;
+        yuk2 = DV.yaklas(yuk2, fin ? finY : IKI ? YUK[D.an] || 0 : arkada && D.an === 'kacis2' ? ONYUK : 0, dt > 0 && atla <= 0 ? (fin && otur > 0 ? 6 : 0.6) : 99, dt || 1); yakK = kes && !uc ? 1 : DV.yaklas(yakK, uc ? 0.2 : 1, 1.4, dt); yukari = yuk2;
         if (IKI) ikinci.material.uniforms.uAlfa.value *= 1 - 0.5 * GU.uGece.value; }
+      var ks = !!(D.kamera && D.kamera.kesim) || (fin && kes), al = yumusakGecis(dt, ks); al = al * al * (3 - 2 * al); gok.material.uniforms.uAlfa.value *= al; ikinci.material.uniforms.uAlfa.value *= al; bulut.material.uniforms.uAl.value = al;
       gok.material.uniforms.uYukari.value = yukari;
       gok.position.set(kam.position.x + sn * UZAK, kam.position.y + MERKEZ + yukari, kam.position.z - c * UZAK);
       if (IKI) {   /* anneyle uçuşta kuşak yakına gelir (aynı açısal boy): vadinin önünde durur, üstünden uçulur */
@@ -364,7 +381,7 @@
       }
       ikinci.position.copy(gok.position); gok.rotation.y = ikinci.rotation.y = -yaw;
       bulut.position.copy(kam.position); bulut.position.y += yukari; bulut.rotation.y = -yaw;
-      if (IKI) selaleKusagi(dt, kesti);
+      if (IKI && !B3) selaleKusagi(dt, kesti);
       gok.material.uniforms.uT.value = tPar; bulut.material.uniforms.uT.value = tPar;
       serit.material.uniforms.uT.value = tPar;
       kurdele(dt, kam);

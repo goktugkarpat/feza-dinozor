@@ -5,9 +5,9 @@
 /* ---------- yükleme ---------- */
 #acilis { position: absolute; inset: 0; z-index: 9; background: radial-gradient(rgba(255,255,255,.35) 2.6px, transparent 3.2px) 0 0 / 18px 18px, radial-gradient(95vmax 75vmax at 50% 52%, #ffe9b0 0%, #9fe0dc 38%, #58c7ea 78%); transition: opacity .8s ease; pointer-events: auto; --o: 0; }
 #acilis.git { opacity: 0; pointer-events: none; }
-#acilis > svg { position: absolute; left: 50%; top: 50%; width: min(96vw, 120vh); transform: translate(-50%, -52%); overflow: visible; }
+#acilis > svg { position: absolute; left: 50%; top: 50%; width: min(92vw, 104vh); transform: translate(-50%, -56%); overflow: visible; }
 #acilis .gok { opacity: calc(.25 + var(--o) * .75); transition: opacity .5s; }
-#acilis .cat { stroke-dasharray: 1.02 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset .45s ease-out; }
+#acilis .cat { stroke-dasharray: 1.02 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset var(--sure, .45s) cubic-bezier(.15, .5, .45, 1); }
 #acilis .yumurta { transform-origin: 400px 470px; animation: yum-sallan 1.8s ease-in-out infinite; }
 #acilis .yavru { opacity: 0; transform: translateY(70px); transition: transform .5s .12s cubic-bezier(.2, 1.7, .5, 1), opacity .1s .1s; }
 #acilis .kapak { transform-origin: 500px 320px; transition: transform .55s cubic-bezier(.2, 1.7, .5, 1); }
@@ -217,7 +217,7 @@
 
 /* ================= 5. TUR: ana menü kartları, ayarlar, 2. bölüm işaretleri ================= */
 #baslik .logo { width: min(58vw, 64vh); }
-#baslik .kartlar { --kb: max(min(27vw, 43vh), 216px); --oyn: max(76px, calc(var(--kb) * .27)); --bst: max(70px, calc(var(--kb) * .17)); position: absolute; left: 0; right: 0; bottom: max(calc(env(safe-area-inset-bottom) + 34px), 10vh); display: flex; justify-content: center; gap: clamp(24px, 4vw, 64px); }
+#baslik .kartlar { --kb: max(min(23.5vw, 35vh), 204px); --oyn: max(74px, calc(var(--kb) * .26)); --bst: max(70px, calc(var(--kb) * .17)); position: absolute; left: 0; right: 0; bottom: max(calc(env(safe-area-inset-bottom) + 34px), 10vh); display: flex; justify-content: center; gap: clamp(36px, 4.2vw, 72px); }
 .kart { position: relative; width: var(--kb); height: calc(var(--kb) * .7); cursor: pointer; touch-action: none; transition: transform .28s cubic-bezier(.2, 1.9, .5, 1); outline: none; }
 .kat.acik .kart { pointer-events: auto; }
 .kart.bas { transform: scale(.955); transition-duration: .07s; }
@@ -226,7 +226,7 @@
 .kart .no { position: absolute; left: -14px; top: -17px; width: 54px; height: 54px; display: grid; place-items: center; font: 900 31px/1 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; color: #1b1420; background: #ffe04a; border: 5px solid #1b1420; border-radius: 48% 52% 50% 46%; transform: rotate(-7deg); }
 .kart .oyn { position: absolute; right: -14px; bottom: -20px; width: var(--oyn); transition: opacity .2s; }
 .kart:not(.kapali) .oyn { animation: cagir 2.8s ease-in-out infinite; }
-.kart:nth-child(2) .oyn { animation-delay: -1.4s; }
+.kart:nth-child(2) .oyn { animation-delay: -1.8s; } .kart:nth-child(3) .oyn { animation-delay: -.9s; }
 .kart .bastan { position: absolute !important; left: -16px; bottom: -20px; width: var(--bst); display: none; }
 .kart.yarim .bastan { display: block; }
 .kart .serit { position: absolute; left: calc(var(--bst) - 8px); right: calc(var(--oyn) - 10px); bottom: -8px; z-index: 1; height: 21px; border: 4px solid #1b1420; border-radius: 14px; background: #fff; display: none; }
@@ -238,7 +238,7 @@
 .kart.kapali .resim::after { content: ""; position: absolute; inset: 0; background: rgba(74, 63, 150, .58); }
 .kart.salla .kilitli { animation: kilit .55s ease-in-out; }
 @keyframes kilit { 0%, 100% { transform: translate(-50%, -52%); } 20% { transform: translate(-50%, -52%) rotate(-12deg); } 45% { transform: translate(-50%, -56%) rotate(10deg); } 70% { transform: translate(-50%, -52%) rotate(-6deg); } }
-#baslik.acik .kart { animation: kart-gel .7s .15s cubic-bezier(.2, 1.4, .4, 1) backwards; } #baslik.acik .kart:nth-child(2) { animation-delay: .28s; }
+#baslik.acik .kart { animation: kart-gel .7s .15s cubic-bezier(.2, 1.4, .4, 1) backwards; } #baslik.acik .kart:nth-child(2) { animation-delay: .28s; } #baslik.acik .kart:nth-child(3) { animation-delay: .41s; }
 @keyframes kart-gel { from { transform: translateY(70%) rotate(5deg) scale(.7); opacity: 0; } }
 #baslik .disli { position: absolute; right: max(env(safe-area-inset-right), 22px); top: max(calc(env(safe-area-inset-top) + 8px), 20px); width: clamp(84px, 12vmin, 104px); }
 #ust.gidiyor::after { content: ""; position: absolute; inset: 0; background: #58c7ea; animation: kapan .25s ease-in both; z-index: 9; }
@@ -330,7 +330,7 @@
 #acilis.iki { background: radial-gradient(rgba(255,255,255,.28) 2.6px, transparent 3.2px) 0 0 / 18px 18px, radial-gradient(95vmax 75vmax at 50% 58%, #ffd9a0 0%, #ff9f8a 34%, #a864f0 66%, #4a3fc4 100%); }
 #ust #acilis > svg.golge { left: 0; top: 4%; width: 74vw; opacity: .3; transform: translateX(-80vw) rotate(8deg); animation: golge-gec 5s 1s ease-in-out infinite; }
 @keyframes golge-gec { to { transform: translateX(110vw) rotate(-6deg); } }
-#ust.b2 #bitis .tac { margin-left: 9vw; }
+#ust.b3 #bitis .tac { margin-left: 9vw; }
 .kart.aciliyor .kilitli { display: block; animation: firla 1.5s .9s cubic-bezier(.4, 0, .7, 1) both; }
 .kart.aciliyor .resim::after { content: ""; position: absolute; inset: 0; background: rgba(74, 63, 150, .58); animation: sol 1s 1.3s ease-out both; }
 @keyframes firla { 0%, 45% { transform: translate(-50%, -52%); } 10%, 30% { transform: translate(-50%, -52%) rotate(-13deg); } 20%, 40% { transform: translate(-50%, -52%) rotate(13deg); } 60% { transform: translate(-50%, -62%) scale(1.25); opacity: 1; } 100% { transform: translate(-50%, -260%) rotate(200deg) scale(.6); opacity: 0; } }
@@ -347,3 +347,53 @@
 #kukre .rozet { bottom: max(calc(env(safe-area-inset-bottom) + 34px), 4.5vh); }
 @media (max-height: 480px) { #baslik .logo { width: 48vh; } }
 #kukre .kim.feza { left: calc(50% + max(23vmin, 168px)); }
+/* ================= 3. bölüm: yanardağ, kuyruk rozeti, davul rozeti, fışkıran su oku ================= */
+#ust.b3 #hud .yuva > svg { width: 66px; left: -26px; top: -60px; }
+#hud .dhalka { transform-box: fill-box; transform-origin: 50% 100%; animation: hik 3.4s ease-out infinite; }
+@keyframes hik { 0%, 30% { transform: translateY(26px) scale(.3); opacity: 0; } 42% { transform: translateY(2px) scale(1.05); opacity: 1; } 80% { transform: translateY(-3px) scale(1.12); opacity: 1; } 100% { transform: translateY(-12px) scale(1.4); opacity: 0; } }
+#kuyrukR .rozet { position: absolute; left: 60%; bottom: max(calc(env(safe-area-inset-bottom) + 34px), 4.5vh); width: clamp(104px, 14vmin, 146px); margin-left: calc(clamp(104px, 14vmin, 146px) / -2); animation: nabiz 1s ease-in-out infinite; }
+#kuyrukR .rozet.vur { animation: vur .5s cubic-bezier(.3, 1.6, .5, 1); }
+.rz .bonc { display: flex; justify-content: center; gap: 9px; margin-top: 4px; }
+.rz .bonc i { width: 20px; height: 20px; border-radius: 50%; border: 4px solid #1b1420; background: #fff; } .rz .bonc i.dolu { background: #ffe04a; }
+/* durdurma düğmesinin altında: davul taşları ve dokunan el aşağıda serbest kalır */
+#davulR > div { position: absolute; right: var(--sags); top: calc(var(--usts) + 118px); width: clamp(100px, 16vmin, 160px); opacity: 0; transform: scale(.3); transform-origin: 100% 0; transition: transform .3s cubic-bezier(.3, 1.8, .5, 1), opacity .15s; }
+#davulR.dinliyor .dinle, #davulR.caliyor .cal { opacity: 1; transform: none; }
+#davulR.dinliyor .dinle > svg { animation: nabiz .8s ease-in-out infinite; }
+#davulR .vuran { animation: davul-vur .8s ease-in-out infinite; }
+@keyframes davul-vur { 0%, 100% { transform: translateY(-10px); } 45%, 55% { transform: translateY(22px); } }
+#suok .yer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#suok .ok { position: absolute; left: -33px; top: -84px; width: 66px; animation: ok-in .6s ease-in-out infinite alternate; }
+@keyframes ok-in { from { transform: translateY(-20px); } to { transform: translateY(0); } }
+#dokun .el.davul .elk { width: 96px; left: -36px; }
+
+/* 3. bölümün yükleme ekranı: sabah göğü, yanardağ, halka duman */
+#acilis.uc { background: radial-gradient(rgba(255,255,255,.3) 2.6px, transparent 3.2px) 0 0 / 18px 18px, radial-gradient(100vmax 80vmax at 50% 74%, #fff0b8 0%, #ffd08a 24%, #ffb0a0 46%, #8fd0ee 78%); }
+#ust #acilis > svg.dag { top: auto; bottom: 0; width: min(150vw, 122vh); height: auto; transform: translateX(-50%); }
+#acilis.uc > svg:not(.dag) { width: min(56vw, 62vh); top: 65%; }
+#acilis.uc .gok { display: none; }
+#acilis .hlk { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: hlk 3s ease-out infinite; } #acilis .h1 { animation-delay: 1.5s; }
+@keyframes hlk { 0% { transform: translateY(80px) scale(.25); opacity: 0; } 14% { opacity: 1; } 65% { opacity: 1; } 100% { transform: translateY(-70px) scale(1.5); opacity: 0; } }
+#acilis .hop { transform-origin: 400px 520px; animation: daghop 1.5s ease-in-out infinite; }
+@keyframes daghop { 0%, 78%, 100% { transform: none; } 88% { transform: scale(1.02, .975); } 95% { transform: scale(.985, 1.03); } }
+@media (max-height: 480px) { #ust.b3 #hud .yuva > svg { width: 44px; left: -17px; top: -38px; } }
+@media (max-height: 480px) { #davulR > div { width: 80px; top: calc(var(--usts) + 6px); right: calc(var(--sags) + 104px); } }
+@media (max-height: 480px) { #kuyrukR .rozet { left: 82%; width: 84px; margin-left: -42px; bottom: 16px; } #dokun .elk { width: 78px; left: -29px; top: -4px; } #dokun .patla { left: -28px; top: -28px; width: 56px; height: 56px; } }
+/* 3. bölümün son karesinde Stegosaurus sağda uyur: düğmeler küçük ve köşede, yüzüne değmez */
+#ust.b3 #bitis .sira { bottom: max(calc(env(safe-area-inset-bottom) + 22px), 3.5vh); right: var(--sags); gap: 16px; align-items: flex-end; }
+#ust.b3 #bitis .dg.buyuk { width: clamp(100px, 20vmin, 210px); } #ust.b3 #bitis .dg.orta { width: clamp(76px, 12.5vmin, 140px); }
+
+/* açılıştaki yükleme çubuğu: yalnız transform oynar ki dosyalar okunurken de akıcı kalsın */
+#acilis .ycubuk { position: absolute; left: 50%; bottom: calc(max(3.2vh, 12px) + env(safe-area-inset-bottom)); --b: clamp(22px, 5.4vh, 54px); width: min(66vw, 100vh); height: var(--b); transform: translateX(-50%); }
+#acilis .yoluk { position: absolute; inset: 0; border: calc(var(--b) * .13) solid #1b1420; border-radius: 99px; background: #fff8e6; overflow: hidden; box-shadow: 0 calc(var(--b) * .14) 0 rgba(27, 20, 32, .28); }
+#acilis .ydolgu { position: absolute; inset: 0; border-radius: 99px; overflow: hidden; transform: translateX(calc((var(--o) - 1) * 100%)); transition: transform var(--sure, .5s) cubic-bezier(.15, .5, .45, 1); }
+#acilis .ydolgu u { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(90deg, #ff4d5e, #ff9a3c 18%, #ffe04a 36%, #5fd668 54%, #3fd3d0 68%, #4b8dff 84%, #a864f0); transform: translateX(calc((1 - var(--o)) * 100%)); transition: transform var(--sure, .5s) cubic-bezier(.15, .5, .45, 1); }
+#acilis .ydolgu i { position: absolute; top: 0; bottom: 0; left: -80px; right: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.34) 0 16px, transparent 16px 40px); animation: ycizgi 1s linear infinite; }
+#acilis .yyol { position: absolute; inset: 0 calc(var(--b) * .35); transform: translateX(calc(var(--o) * 100%)); transition: transform var(--sure, .5s) cubic-bezier(.15, .5, .45, 1); }
+#acilis .yyum { position: absolute; left: 0; bottom: 8%; width: calc(var(--b) * 1.7); height: calc(var(--b) * 2); margin-left: calc(var(--b) * -.85); animation: yhop .5s ease-in-out infinite alternate; }
+#acilis .yyum b { display: block; width: 100%; height: 100%; transform: rotate(calc(var(--o) * 1080deg)); transition: transform var(--sure, .5s) cubic-bezier(.15, .5, .45, 1); }
+#acilis .yyum svg, #acilis .yhedef svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#acilis .yhedef { position: absolute; right: calc(var(--b) * -1.15); bottom: -14%; width: calc(var(--b) * 2.7); height: calc(var(--b) * 1.9); }
+#acilis.acil .ycubuk { animation: yson .5s ease-out; } #acilis.acil .yyum { animation: none; }
+@keyframes ycizgi { to { transform: translateX(44.1px); } }
+@keyframes yhop { from { transform: translateY(0); } to { transform: translateY(-14%); } }
+@keyframes yson { 40% { transform: translateX(-50%) scale(1.07); } }

@@ -71,9 +71,12 @@
     else if (a === 'hapsirik') ekle('hapsirik', .8 + .2 * Math.sin(t * 14));
     else if (a === 'yuva_son') { if (B.st % 5 < 2) ekle('kahkaha', .75); else { ekle('gururlu', .45); ekle('gulme', .55); } }
     else if (a === 'veda' && B.st > 2.2) { ekle('gururlu', .35); ekle('rahat', .65); H[NO.kas_ic] += .25; H[NO.kas_yukari] += .25; } // küçük dostuna sevgiyle bakar
-    else if (h === 'kay' || h === 'suzul') ekle('kahkaha', 1);
+    else if (h === 'kay' || h === 'suzul' || h === 'gidik') ekle('kahkaha', 1);
+    else if (h === 'gayzer') { if (B.keyif > 0) ekle('kahkaha', 1); else ekle('sasirma', 1); }
     else if (B.keyif > 0) { ekle('kahkaha', .85); ekle('gulme', .1); }
     else if (a === 'halka') ekle('hayran', .8);
+    else if (a === 'tikac_bak' || a === 'patlama' || a === 'kavusma') ekle('hayran', 1);
+    else if (a === 'plaka' || a === 'kopru') { ekle('sasirma', .6); ekle('hayran', .4); }
     else if (a === 'yumurta_catla') ekle('hayran', 1);
     else if (a === 'trex_cikis' || B.tek === 'sasir') ekle('sasirma', 1);
     else if (a === 'kutuk_goz' || a === 'yuva_varis' || a === 'yuva_gerilim') { ekle('tedirgin', .4); ekle('gizli', .6); }
@@ -144,7 +147,7 @@
   }
   /* yavru annesine kavuşunca: yarı kameraya döner; önce şaşırır (eller yanakta), sonra kahkaha, alkış ve hoplama */
   function kavusma(dt, B, t) {
-    var a = B.sahne, o = DR.oyuncu, ac = !o.kucakta && B.hal !== 'uzan' && ((a === 'yuva_kavusma' && B.st > 1.7) || a === 'yuva_besle' || (a === 'zirve_ucus' && B.st > 1) || a === 'zirve_kavusma');
+    var a = B.sahne, o = DR.oyuncu, ac = !o.kucakta && B.hal !== 'uzan' && ((a === 'yuva_kavusma' && B.st > 1.7) || a === 'yuva_besle' || (a === 'kavusma' && B.st > 4) || (a === 'aileler' && B.st > 4) || (a === 'zirve_ucus' && B.st > 1) || a === 'zirve_kavusma');
     KV.w = yaklas(KV.w, ac ? 1 : 0, ac ? 3.2 : 4.5, dt); if (KV.w < .01) { KV.w = KV.t = KV.yon = KV.kam = KV.al = KV.yn = 0; return; }
     if (ac) KV.t += dt; var k = DV.ctx.kamera.position, aci = DV.aciFark(o.yon, Math.atan2(k.x - o.x, k.z - o.z)); if (!KV.yon) KV.don = 0; if (!KV.yon || abs(aci) < 2.9) KV.yon = aci < 0 ? -1 : 1; else if (aci * KV.yon < 0) aci += KV.yon * 2 * PI;
     var don = kis(abs(aci) - .62, 0, 1.75) * (aci < 0 ? -1 : 1), ku = B.tek === 'raaar', dv = KV.t % 4.6, serb = !B.tek && !B.ust;

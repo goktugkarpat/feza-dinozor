@@ -26,12 +26,14 @@
 /* Bölüm seçimi: ?bolum=2 (deneme) ya da ana menünün yazdığı sessionStorage. Her bölüm yalnız kendi dosyalarını yükler (bellek ve hız). */
 (function () {
   var b = new URLSearchParams(location.search).get('bolum'); try { b = b || sessionStorage.getItem('feza-dinozor-bolum'); } catch (e) { }
-  var B = window.DV_BOLUM = b === '2' ? 2 : 1, iki = B === 2;
-  var L = ['src/acilis', 'lib/three', 'model/arazi', 'model/trex', 'model/trex_klip', 'model/feza', 'model/feza_klip'];
-  L = L.concat(iki ? ['model/ptero', 'model/ptero_klip', 'model/ptero_yavru', 'model/kaplumbaga', 'model/dunya2', 'model/yavru', 'model/yavru_klip'] : ['model/yavru', 'model/yavru_klip', 'model/dostlar'], ['model/bitki', 'model/dekor',
-    'src/cekirdek', iki ? 'src/b2/yol2' : 'src/yol', 'src/goruntu', 'src/arazi', 'src/su', 'src/bitki', 'src/dekor'],
-    iki ? ['src/b2/dunya2', 'src/yuz', 'src/oyuncu', 'src/b2/yavru2', 'src/b2/ptero', 'src/b2/dostlar2'] : ['src/dostlar', 'src/yuz', 'src/oyuncu', 'src/yavru', 'src/trex'],
-    ['src/meyve', 'src/gokkusagi', 'src/atmosfer', iki ? 'src/b2/senaryo2' : 'src/senaryo', 'src/kamera', 'src/pencere', 'src/efekt', 'sesler/sureler', 'src/ses', 'src/arayuz']);
+  var B = window.DV_BOLUM = b === '3' ? 3 : b === '2' ? 2 : 1, x = function (p, i, u) { return B === 1 ? p : B === 2 ? i : u; };
+  var L = ['src/acilis', 'lib/three', 'model/arazi', 'model/trex', 'model/trex_klip', 'model/feza', 'model/feza_klip'].concat(
+    x(['model/yavru', 'model/yavru_klip', 'model/dostlar'], ['model/ptero', 'model/ptero_klip', 'model/ptero_yavru', 'model/kaplumbaga', 'model/dunya2', 'model/yavru', 'model/yavru_klip'],
+      ['model/stego', 'model/stego_klip', 'model/stego_yavru', 'model/ptero', 'model/ptero_klip', 'model/ptero_yavru', 'model/yavru', 'model/yavru_klip', 'model/dunya3']),
+    ['model/cevre', 'model/bitki', 'model/dekor', 'src/cekirdek', x('src/yol', 'src/b2/yol2', 'src/b3/yol3'), 'src/goruntu', 'src/arazi', 'src/su', 'src/bitki', 'src/dekor'],
+    x(['src/dostlar', 'src/yuz', 'src/oyuncu', 'src/yavru', 'src/trex'], ['src/b2/dunya2', 'src/yuz', 'src/oyuncu', 'src/b2/yavru2', 'src/b2/ptero', 'src/b2/dostlar2'],
+      ['src/b3/dunya3', 'src/yuz', 'src/oyuncu', 'src/b3/yavru3', 'src/b3/stego', 'src/b3/dostlar3']),
+    ['src/cevre', 'src/meyve', 'src/gokkusagi', 'src/atmosfer', x('src/senaryo', 'src/b2/senaryo2', 'src/b3/senaryo3'), 'src/kamera', 'src/pencere', 'src/efekt'], x([], [], ['src/b3/patlama']), ['sesler/sureler', 'src/ses', 'src/arayuz']);
   document.write(L.map(function (a) { return '<script src="' + a + '.js"><\/script>'; }).join(''));
 })();
 </script>

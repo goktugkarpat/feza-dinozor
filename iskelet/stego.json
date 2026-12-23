@@ -1,0 +1,1077 @@
+{
+ "_": "Baba Stegosaurus (DV_MODEL.stego, klipler DV_MODEL.stego_klip). Metre, +Z ileri, +X kendi solu. Kemik: [ad, üst, model uzayında yer]. Kemiklerin duruş dönüşü birimdir.",
+ "kok": "Kök yerde (taban y=0), omuz ile kalçanın ortasında.",
+ "malzeme": "stego_govde (gövde+göz), stego_plaka (plakalar): 2 malzeme, tek iskelet",
+ "kemikler": [
+  [
+   "kok",
+   null,
+   [
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  [
+   "govde",
+   "kok",
+   [
+    0.0,
+    1.85,
+    -0.85
+   ]
+  ],
+  [
+   "gogus",
+   "govde",
+   [
+    0.0,
+    1.98,
+    0.2
+   ]
+  ],
+  [
+   "boyun1",
+   "gogus",
+   [
+    0.0,
+    1.634,
+    1.22
+   ]
+  ],
+  [
+   "boyun2",
+   "boyun1",
+   [
+    0.0,
+    1.482,
+    1.7
+   ]
+  ],
+  [
+   "boyun3",
+   "boyun2",
+   [
+    0.0,
+    1.42,
+    2.15
+   ]
+  ],
+  [
+   "bas",
+   "boyun3",
+   [
+    0.0,
+    1.48,
+    2.55
+   ]
+  ],
+  [
+   "cene",
+   "bas",
+   [
+    0.0,
+    1.45,
+    2.79
+   ]
+  ],
+  [
+   "kuyruk1",
+   "govde",
+   [
+    0.0,
+    1.845,
+    -1.8
+   ]
+  ],
+  [
+   "kuyruk2",
+   "kuyruk1",
+   [
+    0.0,
+    1.625,
+    -2.45
+   ]
+  ],
+  [
+   "kuyruk3",
+   "kuyruk2",
+   [
+    0.0,
+    1.545,
+    -3.0
+   ]
+  ],
+  [
+   "kuyruk4",
+   "kuyruk3",
+   [
+    0.0,
+    1.579,
+    -3.5
+   ]
+  ],
+  [
+   "kuyruk5",
+   "kuyruk4",
+   [
+    0.0,
+    1.679,
+    -3.98
+   ]
+  ],
+  [
+   "goz_L",
+   "bas",
+   [
+    0.285,
+    1.755,
+    2.98
+   ]
+  ],
+  [
+   "kapak_L",
+   "bas",
+   [
+    0.285,
+    1.755,
+    2.98
+   ]
+  ],
+  [
+   "altkapak_L",
+   "bas",
+   [
+    0.285,
+    1.755,
+    2.98
+   ]
+  ],
+  [
+   "kas_L",
+   "bas",
+   [
+    0.24,
+    1.953,
+    3.035
+   ]
+  ],
+  [
+   "gulus_L",
+   "bas",
+   [
+    0.25,
+    1.54,
+    3.01
+   ]
+  ],
+  [
+   "arkaust_L",
+   "govde",
+   [
+    0.52,
+    1.85,
+    -1.02
+   ]
+  ],
+  [
+   "arkaalt_L",
+   "arkaust_L",
+   [
+    0.66,
+    1.1,
+    -0.64
+   ]
+  ],
+  [
+   "arkaayak_L",
+   "arkaalt_L",
+   [
+    0.6,
+    0.41,
+    -1.02
+   ]
+  ],
+  [
+   "onust_L",
+   "gogus",
+   [
+    0.5,
+    1.46,
+    0.98
+   ]
+  ],
+  [
+   "onalt_L",
+   "onust_L",
+   [
+    0.69,
+    0.88,
+    0.76
+   ]
+  ],
+  [
+   "onayak_L",
+   "onalt_L",
+   [
+    0.6,
+    0.33,
+    1.0
+   ]
+  ],
+  [
+   "goz_R",
+   "bas",
+   [
+    -0.285,
+    1.755,
+    2.98
+   ]
+  ],
+  [
+   "kapak_R",
+   "bas",
+   [
+    -0.285,
+    1.755,
+    2.98
+   ]
+  ],
+  [
+   "altkapak_R",
+   "bas",
+   [
+    -0.285,
+    1.755,
+    2.98
+   ]
+  ],
+  [
+   "kas_R",
+   "bas",
+   [
+    -0.24,
+    1.953,
+    3.035
+   ]
+  ],
+  [
+   "gulus_R",
+   "bas",
+   [
+    -0.25,
+    1.54,
+    3.01
+   ]
+  ],
+  [
+   "arkaust_R",
+   "govde",
+   [
+    -0.52,
+    1.85,
+    -1.02
+   ]
+  ],
+  [
+   "arkaalt_R",
+   "arkaust_R",
+   [
+    -0.66,
+    1.1,
+    -0.64
+   ]
+  ],
+  [
+   "arkaayak_R",
+   "arkaalt_R",
+   [
+    -0.6,
+    0.41,
+    -1.02
+   ]
+  ],
+  [
+   "onust_R",
+   "gogus",
+   [
+    -0.5,
+    1.46,
+    0.98
+   ]
+  ],
+  [
+   "onalt_R",
+   "onust_R",
+   [
+    -0.69,
+    0.88,
+    0.76
+   ]
+  ],
+  [
+   "onayak_R",
+   "onalt_R",
+   [
+    -0.6,
+    0.33,
+    1.0
+   ]
+  ],
+  [
+   "plaka_01",
+   "boyun3",
+   [
+    0.062,
+    1.812,
+    2.271
+   ]
+  ],
+  [
+   "plaka_02",
+   "boyun2",
+   [
+    -0.064,
+    1.819,
+    2.104
+   ]
+  ],
+  [
+   "plaka_03",
+   "boyun2",
+   [
+    0.08,
+    1.901,
+    1.923
+   ]
+  ],
+  [
+   "plaka_04",
+   "boyun1",
+   [
+    -0.107,
+    2.026,
+    1.724
+   ]
+  ],
+  [
+   "plaka_05",
+   "boyun1",
+   [
+    0.161,
+    2.211,
+    1.496
+   ]
+  ],
+  [
+   "plaka_06",
+   "gogus",
+   [
+    -0.231,
+    2.435,
+    1.196
+   ]
+  ],
+  [
+   "plaka_07",
+   "gogus",
+   [
+    0.301,
+    2.691,
+    0.799
+   ]
+  ],
+  [
+   "plaka_08",
+   "govde",
+   [
+    -0.327,
+    2.89,
+    0.265
+   ]
+  ],
+  [
+   "plaka_09",
+   "govde",
+   [
+    0.336,
+    3.006,
+    -0.389
+   ]
+  ],
+  [
+   "plaka_10",
+   "govde",
+   [
+    -0.308,
+    2.92,
+    -1.115
+   ]
+  ],
+  [
+   "plaka_11",
+   "govde",
+   [
+    0.209,
+    2.605,
+    -1.781
+   ]
+  ],
+  [
+   "plaka_12",
+   "kuyruk1",
+   [
+    -0.1,
+    2.242,
+    -2.217
+   ]
+  ],
+  [
+   "plaka_13",
+   "kuyruk2",
+   [
+    0.063,
+    2.003,
+    -2.55
+   ]
+  ],
+  [
+   "plaka_14",
+   "kuyruk2",
+   [
+    -0.05,
+    1.872,
+    -2.829
+   ]
+  ],
+  [
+   "plaka_15",
+   "kuyruk3",
+   [
+    0.042,
+    1.807,
+    -3.083
+   ]
+  ],
+  [
+   "plaka_16",
+   "kuyruk3",
+   [
+    -0.035,
+    1.78,
+    -3.313
+   ]
+  ],
+  [
+   "plaka_17",
+   "kuyruk4",
+   [
+    0.03,
+    1.778,
+    -3.528
+   ]
+  ]
+ ],
+ "noktalar": {
+  "burun": {
+   "ust": "bas",
+   "yer": [
+    0.0,
+    1.48,
+    3.79
+   ]
+  },
+  "agiz_ici": {
+   "ust": "bas",
+   "yer": [
+    0.0,
+    1.39,
+    3.37
+   ]
+  },
+  "oturma": {
+   "ust": "gogus",
+   "yer": [
+    0.0,
+    2.655,
+    0.98
+   ]
+  },
+  "oturma2": {
+   "ust": "gogus",
+   "yer": [
+    0.0,
+    2.918,
+    0.42
+   ]
+  },
+  "kuyruk_uc": {
+   "ust": "kuyruk5",
+   "yer": [
+    0.0,
+    1.8,
+    -4.5
+   ]
+  },
+  "sirt1": {
+   "ust": "kuyruk4",
+   "yer": [
+    0.0,
+    1.785,
+    -3.6
+   ]
+  },
+  "sirt2": {
+   "ust": "kuyruk2",
+   "yer": [
+    0.0,
+    1.887,
+    -2.8
+   ]
+  },
+  "sirt3": {
+   "ust": "kuyruk1",
+   "yer": [
+    0.0,
+    2.45,
+    -2.0
+   ]
+  },
+  "sirt4": {
+   "ust": "govde",
+   "yer": [
+    0.0,
+    2.964,
+    -1.2
+   ]
+  },
+  "sirt5": {
+   "ust": "govde",
+   "yer": [
+    0.0,
+    3.081,
+    -0.4
+   ]
+  },
+  "sirt6": {
+   "ust": "gogus",
+   "yer": [
+    0.0,
+    2.924,
+    0.4
+   ]
+  },
+  "sirt7": {
+   "ust": "gogus",
+   "yer": [
+    0.0,
+    2.49,
+    1.2
+   ]
+  },
+  "sirt8": {
+   "ust": "boyun2",
+   "yer": [
+    0.0,
+    1.921,
+    1.9
+   ]
+  }
+ },
+ "plakalar": [
+  {
+   "ad": "plaka_01",
+   "yan": "L",
+   "dip": [
+    0.062,
+    1.812,
+    2.271
+   ],
+   "boy": 0.33,
+   "salinim_ekseni": [
+    -0.624,
+    0.352,
+    0.698
+   ],
+   "one_ekseni": [
+    0.715,
+    -0.103,
+    0.692
+   ]
+  },
+  {
+   "ad": "plaka_02",
+   "yan": "R",
+   "dip": [
+    -0.064,
+    1.819,
+    2.104
+   ],
+   "boy": 0.38,
+   "salinim_ekseni": [
+    0.623,
+    0.258,
+    0.738
+   ],
+   "one_ekseni": [
+    -0.714,
+    -0.196,
+    0.672
+   ]
+  },
+  {
+   "ad": "plaka_03",
+   "yan": "L",
+   "dip": [
+    0.08,
+    1.901,
+    1.923
+   ],
+   "boy": 0.45,
+   "salinim_ekseni": [
+    -0.618,
+    0.178,
+    0.765
+   ],
+   "one_ekseni": [
+    0.712,
+    -0.286,
+    0.642
+   ]
+  },
+  {
+   "ad": "plaka_04",
+   "yan": "R",
+   "dip": [
+    -0.107,
+    2.026,
+    1.724
+   ],
+   "boy": 0.53,
+   "salinim_ekseni": [
+    0.607,
+    0.12,
+    0.786
+   ],
+   "one_ekseni": [
+    -0.705,
+    -0.375,
+    0.602
+   ]
+  },
+  {
+   "ad": "plaka_05",
+   "yan": "L",
+   "dip": [
+    0.161,
+    2.211,
+    1.496
+   ],
+   "boy": 0.64,
+   "salinim_ekseni": [
+    -0.584,
+    0.104,
+    0.805
+   ],
+   "one_ekseni": [
+    0.691,
+    -0.457,
+    0.56
+   ]
+  },
+  {
+   "ad": "plaka_06",
+   "yan": "R",
+   "dip": [
+    -0.231,
+    2.435,
+    1.196
+   ],
+   "boy": 0.79,
+   "salinim_ekseni": [
+    0.555,
+    0.134,
+    0.821
+   ],
+   "one_ekseni": [
+    -0.672,
+    -0.51,
+    0.537
+   ]
+  },
+  {
+   "ad": "plaka_07",
+   "yan": "L",
+   "dip": [
+    0.301,
+    2.691,
+    0.799
+   ],
+   "boy": 0.94,
+   "salinim_ekseni": [
+    -0.533,
+    0.195,
+    0.823
+   ],
+   "one_ekseni": [
+    0.656,
+    -0.52,
+    0.548
+   ]
+  },
+  {
+   "ad": "plaka_08",
+   "yan": "R",
+   "dip": [
+    -0.327,
+    2.89,
+    0.265
+   ],
+   "boy": 1.08,
+   "salinim_ekseni": [
+    0.528,
+    0.284,
+    0.8
+   ],
+   "one_ekseni": [
+    -0.652,
+    -0.468,
+    0.596
+   ]
+  },
+  {
+   "ad": "plaka_09",
+   "yan": "L",
+   "dip": [
+    0.336,
+    3.006,
+    -0.389
+   ],
+   "boy": 1.17,
+   "salinim_ekseni": [
+    -0.528,
+    0.403,
+    0.748
+   ],
+   "one_ekseni": [
+    0.652,
+    -0.373,
+    0.661
+   ]
+  },
+  {
+   "ad": "plaka_10",
+   "yan": "R",
+   "dip": [
+    -0.308,
+    2.92,
+    -1.115
+   ],
+   "boy": 1.18,
+   "salinim_ekseni": [
+    0.531,
+    0.535,
+    0.657
+   ],
+   "one_ekseni": [
+    -0.654,
+    -0.234,
+    0.719
+   ]
+  },
+  {
+   "ad": "plaka_11",
+   "yan": "L",
+   "dip": [
+    0.209,
+    2.605,
+    -1.781
+   ],
+   "boy": 0.99,
+   "salinim_ekseni": [
+    -0.564,
+    0.607,
+    0.56
+   ],
+   "one_ekseni": [
+    0.678,
+    -0.047,
+    0.734
+   ]
+  },
+  {
+   "ad": "plaka_12",
+   "yan": "R",
+   "dip": [
+    -0.1,
+    2.242,
+    -2.217
+   ],
+   "boy": 0.81,
+   "salinim_ekseni": [
+    0.61,
+    0.553,
+    0.567
+   ],
+   "one_ekseni": [
+    -0.707,
+    0.056,
+    0.705
+   ]
+  },
+  {
+   "ad": "plaka_13",
+   "yan": "L",
+   "dip": [
+    0.063,
+    2.003,
+    -2.55
+   ],
+   "boy": 0.64,
+   "salinim_ekseni": [
+    -0.623,
+    0.473,
+    0.622
+   ],
+   "one_ekseni": [
+    0.714,
+    0.021,
+    0.699
+   ]
+  },
+  {
+   "ad": "plaka_14",
+   "yan": "R",
+   "dip": [
+    -0.05,
+    1.872,
+    -2.829
+   ],
+   "boy": 0.51,
+   "salinim_ekseni": [
+    0.625,
+    0.378,
+    0.683
+   ],
+   "one_ekseni": [
+    -0.715,
+    -0.075,
+    0.695
+   ]
+  },
+  {
+   "ad": "plaka_15",
+   "yan": "L",
+   "dip": [
+    0.042,
+    1.807,
+    -3.083
+   ],
+   "boy": 0.41,
+   "salinim_ekseni": [
+    -0.625,
+    0.294,
+    0.723
+   ],
+   "one_ekseni": [
+    0.715,
+    -0.157,
+    0.681
+   ]
+  },
+  {
+   "ad": "plaka_16",
+   "yan": "R",
+   "dip": [
+    -0.035,
+    1.78,
+    -3.313
+   ],
+   "boy": 0.35,
+   "salinim_ekseni": [
+    0.625,
+    0.221,
+    0.749
+   ],
+   "one_ekseni": [
+    -0.715,
+    -0.224,
+    0.662
+   ]
+  },
+  {
+   "ad": "plaka_17",
+   "yan": "L",
+   "dip": [
+    0.03,
+    1.778,
+    -3.528
+   ],
+   "boy": 0.29,
+   "salinim_ekseni": [
+    -0.625,
+    0.169,
+    0.762
+   ],
+   "one_ekseni": [
+    0.715,
+    -0.269,
+    0.645
+   ]
+  }
+ ],
+ "yuz": {
+  "kapak_eksen_L": [
+   -0.7201,
+   0.1219,
+   0.6831
+  ],
+  "kapak_kapali_derece": -90,
+  "altkapak_kapali_derece": 32,
+  "altkapak_gulen_derece": 41,
+  "cene_kapali_derece": -8.2,
+  "cene_acik_derece": 24,
+  "goz_yon_L": [
+   0.6936,
+   0.0991,
+   0.7135
+  ]
+ },
+ "klipler": {
+  "dur": [
+   4.0,
+   true,
+   "ayakta soluma"
+  ],
+  "yuru": [
+   1.2,
+   true,
+   "yürüyüş"
+  ],
+  "kos": [
+   0.64,
+   true,
+   "koşu (tırıs, neşeli)"
+  ],
+  "kos_binek": [
+   0.7,
+   true,
+   "sırtta yolcuyla yumuşak koşu"
+  ],
+  "ye": [
+   2.0,
+   false,
+   "uzanıp havada kapar, yutar"
+  ],
+  "cigne": [
+   3.0,
+   true,
+   "gözleri kapalı çiğner; plakalar baştan kuyruğa dalgalanır"
+  ],
+  "bak": [
+   3.6,
+   true,
+   "merakla başını yatırır"
+  ],
+  "sasir": [
+   1.6,
+   false,
+   "irkilip geri çekilir, plakalar dikilir"
+  ],
+  "davul": [
+   2.2,
+   false,
+   "kuyruğuyla iki vuruş"
+  ],
+  "otur_kay": [
+   1.4,
+   true,
+   "poposunun üstünde kayar, ön ayaklar havada"
+  ],
+  "egil": [
+   1.2,
+   false,
+   "ön tarafı çöker, son kare tutulur (binme)"
+  ],
+  "kopru": [
+   1.7,
+   false,
+   "yatar; son kare tutulur, sonra kopru_dur"
+  ],
+  "kopru_dur": [
+   3.6,
+   true,
+   "köprüyken soluma"
+  ],
+  "kalk": [
+   1.7,
+   false,
+   "yatıştan kalkar, silkinir"
+  ],
+  "kuyruk_savur": [
+   2.0,
+   false,
+   "gerilip kuyruğunu savurur"
+  ],
+  "sevin": [
+   1.3,
+   true,
+   "hoplar, kuyruk sallar"
+  ],
+  "uyu": [
+   5.0,
+   true,
+   "kıvrılıp uyur"
+  ],
+  "hapsir": [
+   2.4,
+   false,
+   "hapşırır"
+  ],
+  "durt": [
+   2.4,
+   false,
+   "burnuyla dürtüp gıdıklar"
+  ]
+ },
+ "olaylar_sn": {
+  "davul": {
+   "vurus": [
+    0.62,
+    1.12
+   ]
+  },
+  "kuyruk_savur": {
+   "vurus": 0.95
+  },
+  "hapsir": {
+   "hapsu": 1.1
+  },
+  "ye": {
+   "kap": 0.56,
+   "yut": 1.0
+  },
+  "kopru": {
+   "yerde": 1.15
+  },
+  "egil": {
+   "cokuk": 0.95
+  },
+  "durt": {
+   "dokun": 0.55,
+   "birak": 1.75
+  },
+  "kalk": {
+   "silkin": 1.05
+  },
+  "yuru": {
+   "adim_yol": 1.52
+  },
+  "kos": {
+   "adim_yol": 2.95
+  },
+  "kos_binek": {
+   "adim_yol": 2.95
+  }
+ }
+}
