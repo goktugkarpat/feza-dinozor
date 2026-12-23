@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#9ab}</style><script src="../../lib/three.js"></script><script>document.write('<script src="'+(window.KLIP_YOL||"../../model/trex_klip.js")+'"><\/script>')</script><script src="../../model/trex.js"></script>
+<body><script>
+/* Klip önizleme: tablo({klip, anlar, yan, sutun, hiz, en, boy, ag}) → tek tuvale poz tablosu. kaplama: basit kapsüller ya da model/trex.js */
+var R = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); document.body.appendChild(R.domElement); R.autoClear=false; R.shadowMap.enabled=true;
+var S = new THREE.Scene(); S.background=new THREE.Color(0xb9c7cf); S.add(new THREE.HemisphereLight(0xffffff,0x667755,1.6)); var G=new THREE.DirectionalLight(0xfff0d8,2.6); G.position.set(5,12,6); G.castShadow=true; G.shadow.mapSize.set(2048,2048); var gc=G.shadow.camera; gc.left=gc.bottom=-10; gc.right=gc.top=10; S.add(G); S.add(G.target);
+var yer=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x8a9a78})); yer.rotation.x=-Math.PI/2; yer.receiveShadow=true; S.add(yer);
+var cz=new THREE.GridHelper(200,200,0x445544,0x6d7c60); cz.position.y=.004; S.add(cz);
+function b64(s){var a=atob(s),u=new Uint8Array(a.length);for(var i=0;i<u.length;i++)u[i]=a.charCodeAt(i);return u.buffer;}
+var yuk=new (THREE.GLTFLoader||GLTFLoader)(), kok, mix, klip={}, kemik={}, V=new THREE.Vector3();
+function kapsul(o){ // kemik boyunca yumuşak gövde
+  var J=window.ISKELET,m=new THREE.MeshStandardMaterial({color:0x9a7650,roughness:.8}),koyu=new THREE.MeshStandardMaterial({color:0x6d4f36,roughness:.8}),goz=new THREE.MeshStandardMaterial({color:0xffc030}),ac=new THREE.MeshStandardMaterial({color:0xd8b48c});
+  var Y={kalca:[.62,.72,.9],govde1:[.75,.78,1.1],govde2:[.75,.55,1.05],boyun1:[.5,.42,1.1],boyun2:[.42,.42,1.05],kuyruk1:[.6,.48,1.05],kuyruk2:[.48,.38,1],kuyruk3:[.38,.29,1],kuyruk4:[.29,.21,1],kuyruk5:[.21,.13,1],kuyruk6:[.13,.04,1],uyluk:[.46,.28,1.15],baldir:[.27,.15,1.1],tarak:[.15,.15,1],kol:[.13,.09,1],onkol:[.09,.06,1],el:[.06,.03,1]};
+  J.forEach(function(k){var n=k[0],a=n.replace(/_[LR]$/,''),b=o[n],L=new THREE.Vector3().fromArray(k[3]).distanceTo(V.fromArray(k[2])),g,me;
+    function ek(g,mt){me=new THREE.Mesh(g,mt);me.castShadow=true;b.add(me);return me;}
+    if(Y[a]){var y=Y[a];g=new THREE.CylinderGeometry(y[1],y[0],L,14,1,true);g.translate(0,L/2,0);ek(g,m).scale.z=y[2];g=new THREE.SphereGeometry(y[0],14,10);ek(g,m).scale.z=y[2];g=new THREE.SphereGeometry(y[1],14,10);g.translate(0,L,0);ek(g,m);}
+    else if(a==='bas'){g=new THREE.BoxGeometry(.62,1.0,.62,1,3,1);g.translate(0,.35,-.05);ek(g,m);g=new THREE.BoxGeometry(.42,.95,.42);g.translate(0,1.05,.0);ek(g,m);}
+    else if(a==='cene'){g=new THREE.BoxGeometry(.4,1.25,.2);g.translate(0,.55,.0);ek(g,koyu);}
+    else if(a==='goz'){g=new THREE.SphereGeometry(.1,12,8);ek(g,goz);}
+    else if(a==='kapak'){g=new THREE.SphereGeometry(.14,12,8,0,Math.PI*2,0,1.3);ek(g,koyu);}
+    else if(a==='burun'){g=new THREE.SphereGeometry(.13,10,8);ek(g,koyu);}
+    else if(a==='gerdan'){g=new THREE.SphereGeometry(.38,12,8);g.scale(.7,1.2,.7);g.translate(0,.3,0);ek(g,ac);}
+    else if(a==='karin'){g=new THREE.SphereGeometry(.62,14,10);g.scale(1,1.4,.7);g.translate(0,.2,0);ek(g,ac);}
+    else if(a==='parmak'){[-.3,0,.3].forEach(function(d){g=new THREE.CylinderGeometry(.03,.085,.6,8);g.translate(0,.3,0);g.rotateZ(-d);ek(g,ac);});}else if(a==='ayak'){g=new THREE.CylinderGeometry(.09,.15,.42,8);g.translate(0,.2,0);ek(g,koyu);g=new THREE.SphereGeometry(.2,10,8);ek(g,koyu);}
+  });}
+window.HAZIR=new Promise(function(ok){yuk.parse(b64(DV_MODEL.trex_klip),'',function(k){k.animations.forEach(function(a){klip[a.name]=a;});
+  function bitir(sah,mesh){kok=sah;S.add(kok);kok.traverse(function(x){kemik[x.name]=x;if(x.isMesh){x.castShadow=true;x.frustumCulled=false;}});if(!mesh)kapsul(kemik);mix=new THREE.AnimationMixer(kok);ok(!!mesh);}
+  if(window.DV_MODEL.trex&&!window.KAPSUL)yuk.parse(b64(DV_MODEL.trex),'',function(m){bitir(m.scene,true);});else bitir(k.scene,false);});});
+var simdi;function poz(ad,t){if(simdi!==ad){mix.stopAllAction();mix.clipAction(klip[ad]).play();simdi=ad;}mix.setTime(Math.min(t,klip[ad].duration-1e-4));kok.updateMatrixWorld(true);}
+var KAM={yan:[[20,3.6,-.6],[0,2.75,-.6],20],sag:[[-20,3.6,-.6],[0,2.75,-.6],20],on:[[1.2,2.2,14],[0,3,0],30],caprazon:[[7,3.6,10],[0,2.8,.6],36],arka:[[-3,4,-14],[0,2.8,0],34],ust:[[0,22,-.49],[0,0,-.5],40],bas:[[5.5,4.2,11],[0,3.9,3.6],36],basyan:[[7,3.2,4.4],[0,3.0,3.6],40],algoz:[[1.2,1.1,12],[0,2.6,3],34],bacak:[[7,1.6,0],[0,1.5,0],36]};
+function tablo(o){var n=o.anlar.length,su=o.sutun||4,sa=Math.ceil(n/su),w=o.en||480,h=o.boy||300;R.setSize(w*su,h*sa);R.setScissorTest(true);var k=KAM[o.yan||'yan'],c=new THREE.PerspectiveCamera(k[2],w/h,.1,300);
+  o.anlar.forEach(function(t,i){poz(o.klip,t);var z=(o.hiz||0)*t,ya=o.don?o.don[i]:0;kok.rotation.y=ya;kok.position.z=z;kok.updateMatrixWorld(true);c.position.set(k[0][0],k[0][1],k[0][2]+z);c.lookAt(k[1][0],k[1][1],k[1][2]+z);G.position.set(5,12,6+z);G.target.position.set(0,0,z);G.target.updateMatrixWorld();
+    var X=(i%su)*w,Y=(sa-1-Math.floor(i/su))*h;R.setViewport(X,Y,w,h);R.setScissor(X,Y,w,h);R.clear();R.render(S,c);});kok.position.z=0;kok.rotation.y=0;}
+/* Dünyada nokta izi: her kemik için ayak tabanı noktaları */
+function iz(ad,hz,noktalar){var d=klip[ad].duration,n=Math.round(d*hz),out=[];for(var i=0;i<=n;i++){poz(ad,i/hz);out.push(noktalar.map(function(q){V.fromArray(q[1]);kemik[q[0]].localToWorld(V);return [V.x,V.y,V.z];}));}return out;}
+</script>

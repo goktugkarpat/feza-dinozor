@@ -1,0 +1,22 @@
+{"_": "Yavru T. rex: boy 0.42 m, kocaman basli, tuylu. +Z ileri, +X solu.",
+"kemikler": [
+["kok", null, [0,0,0],[0,0,0.08]],
+["kalca","kok",[0,0.2,-0.03],[0,0.215,0.05]],
+["govde","kalca",[0,0.215,0.05],[0,0.26,0.1]],
+["boyun","govde",[0,0.26,0.1],[0,0.32,0.13]],
+["bas","boyun",[0,0.32,0.13],[0,0.34,0.27]],
+["cene","bas",[0,0.29,0.15],[0,0.28,0.25]],
+["kapak_L","bas",[0.05,0.37,0.18],[0.08,0.375,0.18]],
+["kuyruk1","kalca",[0,0.2,-0.05],[0,0.19,-0.14]],
+["kuyruk2","kuyruk1",[0,0.19,-0.14],[0,0.19,-0.22]],
+["kuyruk3","kuyruk2",[0,0.19,-0.22],[0,0.2,-0.3]],
+["uyluk_L","kalca",[0.05,0.18,-0.01],[0.055,0.11,0.035]],
+["baldir_L","uyluk_L",[0.055,0.11,0.035],[0.055,0.05,-0.02]],
+["ayak_L","baldir_L",[0.055,0.05,-0.02],[0.055,0.01,0.05]],
+["kol_L","govde",[0.045,0.21,0.1],[0.06,0.17,0.12]]
+],
+"klipler": {
+"bekle": [2.4, true, "merakli bakinma, kuyruk sallama"], "yuru": [0.5, true, "paytak"], "kos": [0.3, true, "telasli"],
+"kucakta": [1.6, true, "bacaklar toplu, disari bakar"], "kork": [1.0, true, "titreyip sokulma"], "sevin": [0.9, true, "ziplama"],
+"civilda": [0.7, false, "bas yukari agiz acik"], "isaret": [1.2, false, "one bakip burnuyla yolu gosterme"], "dogus": [2.5, false, "yumurtadan kafa cikarma, silkinme"]
+}}

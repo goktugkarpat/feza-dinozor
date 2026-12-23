@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#222}#tuval{display:block;position:fixed;inset:0;width:100%;height:100%}</style>
+<canvas id="tuval"></canvas><div id="ust"></div>
+<script src="../../lib/three.js"></script><script src="../../src/cekirdek.js"></script><script src="../../src/yol.js"></script><script src="../../src/goruntu.js"></script>
+<script>
+/* Efekt deneme düzeneği: dünya modülleri ?dunya=1 ile gerçek, yoksa düz zemin + birikinti diski. Feza ve T. rex yalnız ölçü kuklası. */
+var gercek = /dunya=1/.test(location.search);
+['arazi', 'su', 'bitki', 'dekor'].forEach(function (a) { if (gercek) document.write('<script src="../../model/' + a + '.js"><\/script><script src="../../src/' + a + '.js"><\/script>'); });
+</script>
+<script src="../../src/efekt.js"></script>
+<script>
+if (!gercek) DV.modul('arazi', { kur: function (c) { var Y = DV.yol, M = new THREE.MeshStandardMaterial({ color: 0x5f7038, roughness: 1 }), S = new THREE.MeshStandardMaterial({ color: 0x33403a, roughness: 0.06 });
+  for (var b = -60; b < 830; b += 50) { var g = new THREE.PlaneGeometry(1, 1, 60, 50), p = g.attributes.position; for (var i = 0; i < p.count; i++) { var u = p.getX(i) * 2, m = b + (p.getY(i) + 0.5) * 50, d = Math.sign(u) * Math.pow(Math.abs(u), 1.8) * 90, x = Y.egri(m) + d; p.setXYZ(i, x, Y.yukseklik(x, -m), -m); } g.computeVertexNormals(); var h = new THREE.Mesh(g, M); h.receiveShadow = true; c.sahne.add(h); }
+  Y.engel('birikinti').forEach(function (e) { var a = new THREE.Mesh(new THREE.CircleGeometry(e.r, 40).rotateX(-Math.PI / 2), S); a.position.set(e.x, e.y + 0.03, e.z); c.sahne.add(a); });
+  var N = Y.NEHIR, w = new THREE.Mesh(new THREE.PlaneGeometry(80, N.m1 - N.m0).rotateX(-Math.PI / 2), S); w.position.set(Y.egri(532), N.y, -(N.m0 + N.m1) / 2); c.sahne.add(w);
+  Y.engel('agac').forEach(function (e) { var a = new THREE.Mesh(new THREE.CylinderGeometry(e.r * 0.8, e.r, 26, 14), new THREE.MeshStandardMaterial({ color: 0x6b4a30 })); a.position.set(e.x, e.y + 13, e.z); a.castShadow = true; c.sahne.add(a); }); } });
+DV.modul('kukla', { kur: function (c) { var f = window.feza = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.7), new THREE.MeshStandardMaterial({ color: 0xff7a2a })), t = window.rex = new THREE.Group(), M = new THREE.MeshStandardMaterial({ color: 0x6a4c35 });
+    function k(a, b, d, x, y, z) { var q = new THREE.Mesh(new THREE.CapsuleGeometry(a, b), M); q.rotation.x = d; q.position.set(x, y, z); q.castShadow = true; t.add(q); } k(0.95, 3, 1.57, 0, 3.6, 0.6); k(0.45, 6, 1.57, 0, 3.5, -4); k(0.5, 1.2, 1.4, 0, 4.7, 4.1); k(0.55, 1, 0.7, 0, 4.2, 2.8); k(0.3, 2.6, 0, 0.68, 1.6, 0); k(0.3, 2.6, 0, -0.68, 1.6, 0); f.castShadow = true; c.sahne.add(f, t); },
+  guncelle: function () { var o = DV.durum.oyuncu, r = DV.durum.trex; feza.position.set(o.x, o.y + 0.55, o.z); rex.position.set(r.x, r.y, r.z); rex.rotation.y = r.yon; rex.visible = r.hal !== 'yok'; } });
+/* yardımcılar: yer(m,d) koy; rexk(m,d,yonM); kam(m,d,y, bm,bd,by) */
+function koy(m, d) { var o = DV.durum.oyuncu, v = DV.yol.dunya(m, d); o.m = m; o.d = d; o.x = v.x; o.y = v.y; o.z = v.z; o.yon = DV.yol.yon(m); }
+function rexk(m, d, yon) { var r = DV.durum.trex, v = DV.yol.dunya(m, d); r.m = m; r.d = d; r.x = v.x; r.y = v.y; r.z = v.z; r.yon = yon === undefined ? DV.yol.yon(m) : yon; r.hal = 'kos'; }
+function kam(m, d, y, bm, bd, by, fov) { var k = DV.ctx.kamera, v = DV.yol.dunya(m, d), b = DV.yol.dunya(bm, bd); k.position.set(v.x, v.y + y, v.z); if (fov) { k.fov = fov; k.updateProjectionMatrix(); } k.lookAt(b.x, b.y + by, b.z); k.updateMatrixWorld(); }
+DV.elle = true; DV.basla();
+</script>

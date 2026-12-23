@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>T. rex bakış</title><style>html,body{margin:0;height:100%;background:#9fb4bd;overflow:hidden}canvas{display:block}</style><body>
+<script src="../lib/three.js"></script><script src="../model/trex.js"></script><script src="../model/trex_klip.js"></script>
+<script>
+/* Adres: ?k=x,y,z&h=x,y,z&f=35&poz=cene:x:35;boyun1:y:20&klip=yuru&t=0.4&gun=1&don (dönen) */
+const q=new URLSearchParams(location.search),v=(s,d)=>(q.get(s)||d).split(',').map(Number);
+const ci=new THREE.WebGLRenderer({antialias:true});ci.setPixelRatio(Math.min(devicePixelRatio,2));ci.setSize(innerWidth,innerHeight);document.body.appendChild(ci.domElement);
+ci.toneMapping=THREE.ACESFilmicToneMapping;ci.toneMappingExposure=1.05;ci.shadowMap.enabled=true;ci.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();s.background=new THREE.Color('#a9bfc4');const kam=new THREE.PerspectiveCamera(+(q.get('f')||35),innerWidth/innerHeight,.05,200);
+const gun=q.get('gun')||'1',yon={1:[7,8,6],2:[-8,6,-6],3:[9,3,3]}[gun],g=new THREE.DirectionalLight(gun=='3'?'#ffb878':'#fff0d8',3.4);g.position.set(...yon);g.castShadow=true;g.shadow.mapSize.set(2048,2048);const c=g.shadow.camera;c.left=c.bottom=-8;c.right=c.top=8;g.shadow.normalBias=.03;s.add(g,g.target);
+s.add(new THREE.HemisphereLight('#cfe4f2','#6b5a3a',1.25));
+/* basit gökyüzü yansıması */
+{const e=new THREE.Scene();e.background=new THREE.Color('#8fa9b5');const t=new THREE.Mesh(new THREE.SphereGeometry(2,16,8),new THREE.MeshBasicMaterial({color:'#fff6e0'}));t.position.set(6,9,5);e.add(t);const z=new THREE.Mesh(new THREE.CircleGeometry(30,24),new THREE.MeshBasicMaterial({color:'#5b5236'}));z.rotation.x=-Math.PI/2;z.position.y=-3;e.add(z);s.environment=new THREE.PMREMGenerator(ci).fromScene(e,.03).texture;s.environmentIntensity=.35;}
+const z=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshStandardMaterial({color:'#7d7a52',roughness:1}));z.rotation.x=-Math.PI/2;z.receiveShadow=true;s.add(z);
+const coz=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,yuk=new THREE.GLTFLoader();if(THREE.MeshoptDecoder)yuk.setMeshoptDecoder(THREE.MeshoptDecoder);
+yuk.parse(coz(DV_MODEL.trex),'',async m=>{const k=m.scene;window.K={};k.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;if(o.material.map)o.material.map.anisotropy=8}K[o.name]=o});s.add(k);window.bilgi=ci.info;
+ const poz=()=>{for(const p of (q.get('poz')||'').split(';').filter(Boolean)){const[a,e,d]=p.split(':');const o=K[a];if(!o){console.error('kemik yok',a);continue}o.updateWorldMatrix(true,false);if(a.startsWith('kapak')){const sg=a.endsWith('_R')?-1:1,cc=new THREE.Vector3(.3*sg,4.98,4.15),ax=new THREE.Vector3(.6,0,-.8*sg).normalize(),bas=K.bas;bas.updateWorldMatrix(true,true);const Rr=new THREE.Matrix4().makeTranslation(cc.x,cc.y,cc.z).multiply(new THREE.Matrix4().makeRotationAxis(ax,THREE.MathUtils.degToRad(+d))).multiply(new THREE.Matrix4().makeTranslation(-cc.x,-cc.y,-cc.z)),w0=o.userData.w0,b0=bas.userData.w0;const w=Rr.multiply(w0);const l=b0.clone().invert().multiply(w);l.decompose(o.position,o.quaternion,o.scale);continue}
+  const W=o.getWorldQuaternion(new THREE.Quaternion()),ax=new THREE.Vector3(e=='x'?1:0,e=='y'?1:0,e=='z'?1:0).applyQuaternion(W.invert());o.rotateOnAxis(ax,THREE.MathUtils.degToRad(+d))}};
+ k.updateMatrixWorld(true);k.traverse(o=>{if(o.isBone)o.userData.w0=o.matrixWorld.clone()});
+ if(q.get('klip')&&window.DV_MODEL.trex_klip){const a=await new Promise(r=>yuk.parse(coz(DV_MODEL.trex_klip),'',r));const mx=new THREE.AnimationMixer(k),kl=a.animations.find(x=>x.name==q.get('klip'));mx.clipAction(kl).play();mx.setTime(+(q.get('t')||0));window.klipler=a.animations.map(x=>x.name)}
+ poz();const kp=v('k','7.5,3,9.5'),h=v('h','0,3,.8');let a=0;const ciz=()=>{kam.position.set(...kp);if(q.has('don')){a+=.01;kam.position.set(Math.sin(a)*12,3,Math.cos(a)*12)}kam.lookAt(...h);ci.render(s,kam);if(q.has('don'))requestAnimationFrame(ciz)};ciz();ciz();window.hazir=true},e=>{console.error(e)});
+</script>

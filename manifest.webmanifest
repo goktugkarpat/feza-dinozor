@@ -1,0 +1,17 @@
+{
+  "name": "Feza ve Dinozor Vadisi",
+  "short_name": "Dinozor Vadisi",
+  "description": "Feza, dev bir T. rex'ten kaçarak yavru dinozoru yuvasına götürür: tek parmakla oynanan, yumuşak heyecanlı bir macera.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1d2b22",
+  "theme_color": "#1d2b22",
+  "icons": [
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
