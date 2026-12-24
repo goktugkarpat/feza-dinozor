@@ -86,19 +86,44 @@ Oyun yüklenirken yumurta çatlar, altındaki gökkuşağı çubuk dolar; çubuk
 ana menü, ayarlar. Yarım kalan bölüm kaldığı yerden sürer. Ayarlarda ses, görüntü ve kontrol seçenekleri vardır; seçimler
 hatırlanır, tek düğmeyle ilk hâline döner.
 
-**Kontrol tek parmak:** parmak ne yandaysa Feza o yana koşar. Parmak Feza'nın gerisine çekilirse yavaşlar, durur, geri yürür.
-Yıldızlara yaklaşınca oyun biraz yardım eder. Ekrana kısa dokununca Feza neşeyle zıplar; zıplamak hiçbir yerde şart değildir, engellerde zıplama, tırmanma ve eğilme kendiliğinden olur.
-Kemik, balık ya da yaprak atmak için sağ alttaki tek düğmeye dokunulur. Bilgisayarda fare ya da klavye de kullanılabilir: ok tuşları yürütür, boşluk atar ya da zıplatır, Esc durdurur.
-
 ## Nasıl açılır
 
-- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez. Bilgisayarda görüntü hep en yüksek kalitededir;
-  güçlü bir ekran kartı ister.
-- **iPad'de:** Safari'de https://goktugkarpat.github.io/feza-dinozor/ adresini aç, **Paylaş › Ana Ekrana Ekle**'yi seç. İlk açılıştan sonra internetsiz de çalışır.
-  Görüntü ayrıntısı, akıcı kalmak için kendini ayarlar.
+- **İnternette:** https://goktugkarpat.github.io/feza-dinozor/
+- **iPad'de uygulama gibi (önerilen):**
+  1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
+  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
+  3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
+  4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
+  5. İlk açılışta internet gerekir; dosyalar indikten sonra **internetsiz de çalışır**.
+- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
+- **Sessiz açma:** adresin sonuna `?sessiz` ekle.
+- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
+- Bilgisayarda görüntü hep en yüksek kalitededir; güçlü bir ekran kartı ister. iPad'de görüntü ayrıntısı, akıcı kalmak için kendini ayarlar.
+
+## Nasıl oynanır
+
+- **Koşmak:** parmak ne yandaysa Feza o yana koşar. Parmak Feza'nın gerisine çekilirse yavaşlar, durur, geri yürür.
+  Yıldızlara yaklaşınca oyun biraz yardım eder.
+- **Zıplamak:** ekrana kısa dokununca Feza neşeyle zıplar; hiçbir yerde şart değildir. Engellerde zıplama, tırmanma ve eğilme kendiliğinden olur.
+- **Atmak:** kemik, balık ya da yaprak atmak için sağ alttaki tek düğmeye dokunulur.
+- **Durdurmak:** sağ üstteki düğmeye yarım saniye basılı tut.
+- **Bilgisayarda:** fare ya da klavye de kullanılabilir: ok tuşları yürütür, boşluk atar ya da zıplatır, Esc durdurur.
+
+## Ebeveyn için notlar
+
+- Her bölüm 4-6 dakika sürer. Kaybetmek, süre ve ceza yoktur.
+- Üç bölüm baştan açıktır; istersen ayarlardan sırayla açılacak biçimde kilitlenebilir.
+- **Kayıt:** yarım kalan bölüm, biten bölümler ve ayarlar cihazda saklanır.
+- **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.
+
+## Kaynaklar
+
+T. rex'in sesi gerçek timsah ve bizon, Stegosaurus'unki bizon kayıtlarından yapıldı; doğa sesleri ve çalgı örnekleri serbest lisanslı
+kaynaklardan. Oyun three.js kullanır. Tam liste: [KAYNAKLAR.md](KAYNAKLAR.md).
 
 ## Yapım
 
-**Claude Code** (Anthropic) ve **Codex** (OpenAI) ile yapıldı. Modeller, dokular ve ezgiler bu oyun için bilgisayarda
-üretildi. T. rex'in sesi gerçek timsah ve bizon, Stegosaurus'unki bizon kayıtlarından yapıldı; doğa sesleri ve çalgı örnekleri serbest lisanslı kaynaklardan.
-Tam liste: [KAYNAKLAR.md](KAYNAKLAR.md). Oyun three.js kullanır.
+Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic) ve **Codex** (OpenAI) birlikte çalışarak yapılmıştır.
+Fikirler, hikâye ve kararlar ailenindir; kod, 3B modeller, dokular, ezgiler ve seslendirme düzenlemeleri bu yardımcılarla birlikte yapılmıştır.
+GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
+Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
