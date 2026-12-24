@@ -28,9 +28,14 @@
   if (window.DV_BOLUM === 2) { k.className = 'iki'; svg += '<svg class="golge" viewBox="-280 -130 560 240" xmlns="http://www.w3.org/2000/svg"><g fill="#2b2350"><path d="' + KN + '"/><path transform="scale(-1 1)" d="' + KN + '"/><path d="M-34 -16 C-40 40 -20 86 0 92 C20 86 40 40 34 -16 L14 -70 L-60 -96 L-10 -60Z"/></g></svg>'; }
   /* 3. bölüm: sabah; yumurtanın arkasında ağzı kor gibi parlayan yanardağ, ara ara "hık" deyip halka duman üfler */
   if (window.DV_BOLUM === 3) { k.className = 'uc';
-    svg = '<svg class="dag" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">' + [0, 1].map(function (h) { return '<g class="hlk h' + h + '"><ellipse cx="400" cy="70" rx="92" ry="30" fill="none" stroke="' + M + '" stroke-width="44"/><ellipse cx="400" cy="70" rx="92" ry="30" fill="none" stroke="#fff" stroke-width="29"/><path d="M322 84 Q400 118 478 84" fill="none" stroke="#c9d9f4" stroke-width="8" stroke-linecap="round"/></g>'; }).join('') +
-      '<g class="hop">' + P('M-60 540 C120 470 210 330 290 150 Q400 112 510 150 C590 330 680 470 860 540Z', '#9a6cc8', 8) + '<path d="M400 134 Q470 134 506 154 C584 330 672 466 836 534 L520 534 C560 400 440 300 400 134Z" fill="#7a52b0"/>' +
-      P('M284 162 Q400 98 516 162 C540 226 512 262 488 222 C470 250 476 330 444 326 C414 322 430 246 404 238 C378 246 384 288 356 284 C332 280 340 236 318 238 C284 244 270 208 284 162Z', '#ff8a2a', 7) + E(400, 152, 113, 27, "#ffe04a", 6) + '</g></svg>' + svg; }
+/* yüzü oyundaki dağa benzer: kor saç, yeşil kaş, turuncu göz, iki dişli gülüş; yumurta önünde dururken yüzü hep görünür */
+    var dh = function (renk, k, ek) { return '<ellipse cx="400" cy="-6" rx="92" ry="36" fill="none" stroke="' + renk + '" stroke-width="' + k + '" stroke-linecap="round" ' + (ek || '') + '/>'; };
+    var dg = function (x, s) { return E(x, 158, 37, 27, '#fff', 8) + E(x + s, 161, 19, 19, '#ff9a2a', 4) + E(x + s, 161, 9, 9, M) + E(x + s + 6, 153, 5, 5, '#fff') + '<path d="M' + (x - 40) + ' ' + (120 + s) + ' L' + (x + 40) + ' ' + (120 - s) + '" fill="none" stroke="' + M + '" stroke-width="27" stroke-linecap="round"/><path d="M' + (x - 40) + ' ' + (120 + s) + ' L' + (x + 40) + ' ' + (120 - s) + '" fill="none" stroke="#2f7a62" stroke-width="13" stroke-linecap="round"/>'; };
+    svg = '<svg class="dag" viewBox="0 -60 800 580" xmlns="http://www.w3.org/2000/svg">' + [0, 1].map(function (h) { return '<g class="hlk h' + h + '">' + dh(M, 26) + dh(M, 48, 'pathLength="96" stroke-dasharray=".1 7.9"') + dh('#fff', 12) + dh('#fff', 32, 'pathLength="96" stroke-dasharray=".1 7.9"') + '</g>'; }).join('') +
+      '<g class="hop">' + P('M-60 540 C0 470 70 420 96 330 C112 250 210 262 250 190 C262 140 282 104 318 84 H482 C518 104 538 140 550 190 C590 262 688 250 704 330 C730 420 800 470 860 540Z', '#a273d0', 9) + '<path d="M556 200 C592 266 686 256 700 332 C724 420 790 470 838 534 H610 C680 450 650 300 556 200Z" fill="#7148a6"/>' +
+      P('M120 500 L170 420 L140 370 M170 420 L240 452 M640 480 L610 420 M236 300 L262 340', null, 5, 'opacity=".5"') + E(222, 252, 38, 25, '#ff6f8f') + E(578, 252, 38, 25, '#ff6f8f') + E(400, 192, 22, 14, '#8a5ec0', 6) +
+      P('M270 206 Q400 268 530 206 M258 214 Q264 200 278 202 M542 214 Q536 200 522 202', null, 10) +
+      '<g transform="translate(0 -26)">' + P('M290 118 C254 70 312 22 356 40 C380 0 462 14 470 52 C530 48 552 108 508 132 C480 152 456 114 426 134 C396 152 382 116 350 132 C322 146 302 138 290 118Z', '#ff9a2a', 9) + '<path d="M322 92 C318 58 356 48 382 64 C410 34 456 50 452 76 C484 80 484 104 466 108 C440 90 420 104 400 116 C376 98 350 104 336 112Z" fill="#ffe04a"/></g>' + dg(336, 7) + dg(464, -7) + '</g></svg>' + svg; }
   /* yükleme çubuğu (ebeveyn isteği, 23 Aralık 2026): gökkuşağı doldukça üstünde minik yumurta yuvarlanır, yuvaya varınca büyük yumurta açılır */
   var mini = '<svg viewBox="-34 -40 68 80" xmlns="http://www.w3.org/2000/svg">' + P('M0 -34 C17 -34 28 -8 28 8 C28 24 16 34 0 34 C-16 34 -28 24 -28 8 C-28 -8 -17 -34 0 -34Z', '#fff3cf', 6) + E(-9, -8, 6, 7, '#ff9a3c') + E(11, 4, 7, 8, '#5fd668') + E(-6, 18, 5, 5, '#4b8dff') + '</svg>';
   var hedef = '<svg viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">' + P('M8 26 C22 38 78 38 92 26 C90 52 74 64 50 64 C26 64 10 52 8 26Z', '#c8743a', 6) + P('M14 38 Q50 58 88 34 M24 52 Q52 64 78 50', null, 4) + '</svg>';
@@ -44,7 +49,7 @@
     k.style.setProperty('--o', oran);
   }
   /* ilk %30: dosyalar geldikçe; kalanı: dünya kurulurken ('yukleme' olayı, arayuz.js); en uzun adım 'isitma' */
-  var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.3 * Math.min(1, ++gelen / [0, 36, 41, 44][window.DV_BOLUM || 1])); }, true);
+  var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.3 * Math.min(1, ++gelen / Math.max(36, document.scripts.length - 3))); }, true);
   window.DV_ACILIS = { ilerle: ilerle, bitir: function (f) {
     if (bitti) return; bitti = true; ilerle(1);
     setTimeout(function () { k.classList.add('acil'); }, 550); setTimeout(function () { k.classList.add('git'); if (f) f(); }, 2000); setTimeout(function () { k.remove(); }, 2900); } };

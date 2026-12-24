@@ -47,7 +47,7 @@
   window.addEventListener('error', function (e) { DV.hatalar.push('window: ' + e.message + ' ' + e.filename + ':' + e.lineno); });
 
   /* Kurulum sırası; listede olmayan modül sona eklenir */
-  var SIRA = ['goruntu', 'yol', 'arazi', 'su', 'bitki', 'dekor', 'dunya2', 'dunya3', 'oyuncu', 'yavru', 'trex', 'dostlar', 'cevre', 'meyve', 'gokkusagi', 'atmosfer', 'senaryo', 'kamera', 'pencere', 'efekt', 'patlama', 'ses', 'arayuz'];
+  var SIRA = ['goruntu', 'yol', 'arazi', 'su', 'bitki', 'dekor', 'yanardag', 'dunya2', 'dunya3', 'oyuncu', 'yavru', 'trex', 'dostlar', 'cevre', 'meyve', 'gokkusagi', 'atmosfer', 'senaryo', 'kamera', 'pencere', 'efekt', 'patlama', 'ses', 'arayuz'];
   DV.basla = async function () {
     DV.sira.sort(function (a, b) { var i = SIRA.indexOf(a), j = SIRA.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     var n = 0;

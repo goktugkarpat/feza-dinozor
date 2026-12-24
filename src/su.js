@@ -188,7 +188,7 @@
   function dereY(m) { var D = Y.DERE; return yer(Y.egri(m) + D.d, -m) + 0.30; }
   function dereKur(M) {
     var G = new Orgu(), D = Y.DERE, S = 598, NS = 118, e = [-1.5, -1.1, -0.7, -0.3, 0.1, 0.5, 0.9, 1.3, 1.6];
-    G.izgara(NS, e.length, function (j, i) { var m = kar(D.m0 + 2, D.m1 + 7, j / (NS - 1)), x = Y.egri(m) + D.d + e[i], y = dereY(m), der = y - yer(x, -m), yk = 1 - yum(2.2, 7, Math.abs(m - S + 0.8)); return [x, y, -m, m * 1.09 * 0.095, e[i] * 0.16, der * 1.6, 0.50 + 0.42 * yk + 0.16 * Math.sin(m * 1.3) + 0.12 * Math.sin(m * 2.9), 0.34 + 0.12 * Math.sin(m * 0.8), yum(D.m0 + 2, D.m0 + 7, m) * (1 - yum(D.m1 + 1, D.m1 + 7, m))]; });
+    G.izgara(NS, e.length, function (j, i) { var m = kar(D.m0 + 2, D.m1 + 7, j / (NS - 1)), x = Y.egri(m) + D.d + e[i], y = dereY(m), der = y - yer(x, -m), yk = 1 - yum(2.2, 7, Math.abs(m - S + 0.8)); return [x, y, -m, m * 1.09 * 0.095, e[i] * 0.16, der * 1.6, 0.50 + 0.42 * yk + 0.16 * Math.sin(m * 1.3) + 0.12 * Math.sin(m * 2.9), 0.34 + 0.12 * Math.sin(m * 0.8), yum(D.m0 + 2, D.m0 + 7, m) * (1 - yum(D.m1 + 1, D.m1 + 7, m)) * (1 - 0.9 * yum(D.m1 - 5, D.m1 - 1, m) * yum(0.5, 1, Math.abs(e[i] - 0.05) / 1.55))]; });
     G.izgara(17, 9, function (j, i) { // yandaki büyük şelale: kaya duvarının üstünden serbest düşer
       var v = j / 16, w = i / 8 * 2 - 1, m = S + w * 2.7 * (1 + 0.25 * v), u = v * 1.12, d = u < 0.12 ? 19 - u / 0.12 * 3.2 : 15.8 - Math.sqrt(u - 0.12) * 9.6, x = Y.egri(m) + d;
       var ust = yer(Y.egri(m) + 15.8, -m) + 0.35, alt = dereY(m) + 0.05, y = u < 0.12 ? Math.max(ust, yer(x, -m) + 0.35) : kar(ust, alt, u - 0.12); return [x, y, -m, v * 18 * SK(1), w * 0.95, 1, 0.75, yum(0.05, 0.2, u), 1.04 - Math.abs(w)]; });
@@ -196,9 +196,10 @@
   }
   function birikintiKur(M) {
     var G = new Orgu();
-    BIR.forEach(function (e, k) { var R = e.r * 0.56; G.izgara(8, 33, function (j, i) { var a = i / 32 * 6.28318, rr = j / 7 * 1.14, r = R * rr * (1.12 + 0.20 * Math.sin(a * 2 + k) + 0.15 * Math.sin(a * 3 + k * 2.1) + 0.09 * Math.sin(a * 5 + k * 1.3)), ox = Math.cos(a) * r, oz = Math.sin(a) * r;
+    var gm = Y.DERE && !IKI ? Y.DERE.m1 + 6.6 : 0, gx = Y.egri(gm) + 6; // derenin sonu: su çayırda bitmesin, küçük bir gölette dinlensin (yalnız görüntü; sıçrama yok)
+    BIR.concat(gm ? [{ x: gx, z: -gm, r: 4.3 }] : []).forEach(function (e, k) { var R = e.r * 0.56; G.izgara(8, 33, function (j, i) { var a = i / 32 * 6.28318, rr = j / 7 * 1.14, r = R * rr * (1.12 + 0.20 * Math.sin(a * 2 + k) + 0.15 * Math.sin(a * 3 + k * 2.1) + 0.09 * Math.sin(a * 5 + k * 1.3)), ox = Math.cos(a) * r, oz = Math.sin(a) * r;
       return [e.x + ox, yer(e.x + ox, e.z + oz) + 0.012, e.z + oz, ox, oz, 1.2 - rr, 0, -1, 1]; }, true); });
-    var h = G.nesne('su_birikinti', M), n = h.geometry.attributes.normal; for (var i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return h;
+    var h = G.nesne('su_birikinti', M), n = h.geometry.attributes.normal; for (var i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); h.renderOrder = 4; return h;   // dereden önce çizilir: sönen köpüğün altından gölet görünür
   }
   /* şelale dibinde yumuşak pus: birkaç kameraya dönük bulut */
   function pusKur() {

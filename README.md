@@ -4,6 +4,9 @@
 Birincisinde Feza, yumurtadan yeni çıkan minik bir dinozoru yuvasına götürüyor. Peki arkasından koşan kocaman T. rex ne istiyor?
 İkincisinde yola gökten dev bir gölge düşüyor. Üçüncüsünde kocaman bir yanardağı hıçkırık tutuyor.
 
+Üç bölüm tek bir hikâyedir: uykucu yanardağ ilk bölümden beri ufukta durur, her bölümün sonu bir sonrakini sezdirir,
+tanışılan dinozorlar sonraki bölümlerde yol kenarından selam verir.
+
 Anlatıcı her dinozorun adını söyler: T. rex, Brachiosaurus, Triceratops, pterodaktil, Stegosaurus.
 
 Heyecanlı ama korkutmaz: ısırma, karanlık, ceza, süre ve kaybetmek yok. T. rex yetişirse Feza'yı çantasından nazikçe tutar, yalar,
@@ -59,25 +62,27 @@ dağın tepesine varmak. Bölüm 4-5 dakika sürer:
 
 ## Üçüncü bölüm: Hıçkıran Yanardağ
 
-Yanardağ "hık!" dedikçe halka halka duman üflüyor, yer hopluyor. Yolda minicik ayak izleri var,
-arkadan da kocaman bir Stegosaurus geliyor. Bu bölüm yaklaşık 5 dakika sürer:
+Yolun sonunda gözlü, yanaklı, kocaman bir yanardağ var. Boğazına bir kaya takılmış, zavallıyı hıçkırık tutmuş:
+o "hık!" dedikçe taşlar hopluyor, yapraklar uçuşuyor. Yolda minicik ayak izleri var, arkadan da kocaman bir Stegosaurus geliyor.
+Bu bölüm 5-6 dakika sürer:
 
-1. **Yola çıkış:** pterodaktil Feza'yı yanardağın yanına bırakır; dev eğreltilerin üstünden sırt plakaları geçiyor.
+1. **Yola çıkış:** pterodaktil Feza'yı yanardağın karşısına bırakır; minik bir Stegosaurus yaprağın üstünde kayıp gider.
 2. **Yaprak demeti:** Stegosaurus ot yer. Yaprakları at, o çiğnerken koş.
 3. **Fışkıran sular:** taşa bas, su seni havaya kaldırsın.
-4. **Davul taşları:** ezgiyi dinle, sonra renkli taşlarda sen çal.
-5. **Kara kum kaydırağı:** dev bir yaprağa otur, parıltılı kumda kay.
-6. **Parlayan nehir:** karşıya nasıl geçilecek?
+4. **Davul taşları:** Stegosaurus'un ezgisini dinle, sonra renkli taşlarda sen çal.
+5. **Yaprak balonları ve kara kum:** hıçkırıkla hoplayan toplar, sonra dev bir yaprağın üstünde kaydırak.
+6. **Parlayan nehir:** minik Stegosaurus karşı kıyıda. Oraya nasıl geçilecek?
 7. **Zirve:** yanardağın hıçkırığını geçir ve rengârenk patlamayı izle; ekrana dokundukça havai fişek açar.
 
 | | |
 |---|---|
-| ![Stegosaurus Feza'yı burnuyla gıdıklıyor](ekran/b3_stego.jpg) | ![Davul taşları](ekran/b3_davul.jpg) |
-| ![Stegosaurus da kara kumda kayıyor](ekran/b3_kum.jpg) | ![Büyük patlama](ekran/b3_patlama.jpg) |
+| ![Yanardağ hıçkırıyor](ekran/b3_yanardag.jpg) | ![Kocaman Stegosaurus](ekran/b3_stego.jpg) |
+| ![Davul taşları](ekran/b3_davul.jpg) | ![Kara kumda kaydırak](ekran/b3_kum.jpg) |
+| ![Büyük patlama](ekran/b3_patlama.jpg) | |
 
 ## Menü ve ayarlar
 
-Oyun yüklenirken yumurta çatlar, altındaki gökkuşağı çubuk dolar; çubuk dolunca yavru çıkar. Açılışta bölümler resimli üç karttır ve istenen bölümden başlanabilir; ayarlardan sırayla açılacak biçimde kilitlenebilir. Oyunda sağ üstteki düğme yarım saniye basılı tutulunca oyun durur: devam et, baştan başla,
+Oyun yüklenirken yumurta çatlar, altındaki gökkuşağı çubuk dolar; çubuk dolunca yavru çıkar. Açılışta vadinin haritası vardır: üç durak, aralarında yol, ufukta yanardağ. İstenen duraktan başlanabilir; ayarlardan sırayla açılacak biçimde kilitlenebilir. Bölüm bitince tek dokunuşla sıradakine geçilir. Oyunda sağ üstteki düğme yarım saniye basılı tutulunca oyun durur: devam et, baştan başla,
 ana menü, ayarlar. Yarım kalan bölüm kaldığı yerden sürer. Ayarlarda ses, görüntü ve kontrol seçenekleri vardır; seçimler
 hatırlanır, tek düğmeyle ilk hâline döner.
 

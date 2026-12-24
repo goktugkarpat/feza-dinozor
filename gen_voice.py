@@ -47,12 +47,17 @@ OUT = os.path.join(ROOT, "sesler")
 METIN = os.path.join(OUT, "metinler.json")
 PAKET = os.path.join(OUT, "anlatici.js")   # file:// altında da çalışsın diye bütün cümleler tek pakette
 PAKET2 = os.path.join(OUT, "anlatici2.js")  # yalnız 2. bölümde yüklenir (bellek): BOLUM2 sözleri + iki bölümde de geçenler (ORTAK)
-BOLUM2 = ("veda golge ptero golge_kac golge_kisa balik_al balik_at at_balik balik_yedi agac agac_kos agac_bekle kopru kaplumbaga nehir magara gaga "
-          "yaprak halka anne_geldi ay canta yavru_cik anne2 ilk_ucus uctu oksa2 gokyuzu bitti2").split()
+BOLUM2 = ("veda golge ptero golge_kac golge_kisa balik_al balik_at at_balik balik_yedi agac agac_kos agac_bekle kopru kaplumbaga nehir magara "
+          "gaga yaprak halka anne_geldi ay canta yavru_cik anne2 ilk_ucus uctu oksa2 gokyuzu bitti2 tikirti hik1 hik_son ptero_bilgi "
+          "ptero_kanat ptero_suzul agac_dev kopru_alt kap_ev kap_yuzer balik_zipla magara2 magara_cikis ucus1 gunbatim trex_ust yildizlar "
+          "zirve_yakin dost_selam canta_kipir agac_kos2 agac_kos3 agac_gaga hik_yine").split()
 PAKET3 = os.path.join(OUT, "anlatici3.js")  # yalnız 3. bölümde yüklenir: BOLUM3 sözleri + ORTAK
-BOLUM3 = ("sabah3 hik iz3 plaka stego yaprak_al yaprak_at at_yaprak yaprak_yedi gayzer davul davul_sen davul_iyi kum "
-          "kum_baba kor yavru3 kopru3 baba sirt tikac kuyruk kuyruk2 kuyruk3 patlama aile3 bitti3").split()
-ORTAK = "tas gokkusagi ovgu1 ovgu2 ovgu3 parmak kos yaklasti acikti mantar".split()
+BOLUM3 = ("sabah3 hik iz3 plaka stego yaprak_al yaprak_at at_yaprak yaprak_yedi gayzer davul davul_sen davul_iyi kum kum_baba kor yavru3 "
+          "kopru3 baba sirt tikac kuyruk kuyruk2 kuyruk3 patlama aile3 bitti3 minik yaprak_kay bekle3 plakalar kokla ariyor islandi "
+          "davul_cevap dinle3 yaklas3 kivilcim manzara3 dag_buyuk karsida uzandi kucak3 kavustu sirt2 sirt3 az_kaldi gidik sisti rahat "
+          "yardim3 geldi3 uzgun3 hik2 hik3 hik4 egrelti_boy ot_yer agir3 iz_yol kuyruk_gor kutuk3 havuz3 ucus3 ruzgar3 kay3 kivril3 sesi3 "
+          "tutun3 gunbatimi3 oyun3 hadi3 bizimle3 zavalli3 bulunca3 balon3 yagdir3 taslar3 dagitti3 hepsi3 kaydirdi3 kopru_oldu3 korkmus3 islandi3 orada3 yanina3 caldi3 sarildi3 kavustular3 tesekkur3 gec3 ileride3").split()
+ORTAK = "tas gokkusagi ovgu1 ovgu2 ovgu3 parmak kos yaklasti acikti mantar hadi".split()
 KAYIT = os.path.join(OUT, ".metinler.json")
 SURELER = os.path.join(OUT, "sureler.js")
 VOICE = "tr-TR-EmelNeural"
@@ -168,8 +173,8 @@ def kes(x, sr, esik=-42, bas=0.04, son=0.12):
     return x[max(0, int((s[0] * 0.01 - bas) * sr)):min(len(x), int(((s[-1] + 1) * 0.01 + son) * sr))].copy()
 
 
-def duzey(x, sr, hedef=-18.0):
-    """ses düzeyi hep aynı (-18 LUFS: oyunun müzik/efekt dengesi buna göre), tepe en çok -1,5 dB, yumuşak giriş/çıkış"""
+def duzey(x, sr, hedef=-16.0):
+    """ses düzeyi hep aynı (-16 LUFS: ses.js dengesi buna göre), tepe en çok -1,5 dB, yumuşak giriş/çıkış"""
     import numpy as np
     import pyloudnorm as pyln
     from scipy.ndimage import minimum_filter1d, uniform_filter1d

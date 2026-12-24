@@ -14,18 +14,21 @@
       return (2 * t3 - 3 * t2 + 1) * V[i - 1] + (t3 - 2 * t2 + t) * h * E[i - 1] + (-2 * t3 + 3 * t2) * V[i] + (t3 - t2) * h * E[i];
     };
   }
-  var egri = anahtar([[-80, 0], [0, 0], [44, 2], [90, -9], [140, 7], [196, -5], [240, 5], [290, 0], [356, 0], [400, 14], [446, 4], [470, 2], [520, -14], [570, 6], [604, 0], [668, 0], [700, 10], [740, -8], [786, 0], [800, 0], [1060, 0]]);
+  var egri = anahtar([[-80, 0], [0, 0], [44, 2], [90, -9], [140, 7], [196, -5], [240, 5], [290, 0], [356, 0], [400, 14], [446, 4], [470, 2], [520, -9], [570, 4], [604, 0], [668, 0], [702, 6], [742, -5], [786, 0], [800, 0], [1060, 0]]);
   var OVA = 2;
-  var taban = anahtar([[-80, 21], [0, 20], [44, 20], [120, 24], [200, 28], [212, 30], [290, 34], [356, 36], [400, 46], [445, 60], [456, 60.6], [470, 57], [590, 31], [604, 30], [668, 31], [700, 38], [740, 54], [786, 76], [800, 79], [846, 80], [918, 80], [960, 58], [1060, 8]]);
-  var yariEn = anahtar([[-80, 14], [30, 14], [50, 8.5], [196, 8.5], [212, 12], [284, 12], [296, 11], [350, 11], [364, 6], [444, 6], [456, 8], [470, 6], [588, 6], [604, 9], [668, 9], [690, 6.5], [784, 6.5], [804, 17], [1060, 17]]);
+  var taban = anahtar([[-80, 21], [0, 20], [44, 20], [120, 24], [200, 28], [212, 30], [290, 34], [356, 36], [400, 43.4], [445, 52.4], [456, 53], [470, 50.6], [590, 31], [604, 30], [648, 30], [664, 34.4], [700, 47.6], [750, 66.6], [774, 74.8], [788, 78.4], [800, 80], [862, 80], [918, 80], [960, 58], [1060, 8]]);
+  var yariEn = anahtar([[-80, 14], [30, 14], [50, 8.5], [196, 8.5], [212, 12], [284, 12], [296, 11], [350, 11], [364, 6], [444, 6], [456, 8], [470, 6], [588, 6], [604, 9], [668, 9], [690, 6.5], [784, 6.5], [799, 18], [1060, 18]]);
   /* yanların yükselişi (m). Eksi = uçurum / manzara */
-  var sol = anahtar([[-80, 8], [45, 7], [190, 8], [214, -4], [284, -4], [298, 9], [350, 9], [368, -18], [444, -20], [458, -6], [474, 5], [588, 6], [606, 8], [668, 9], [690, 16], [784, 16], [806, -22], [1060, -22]]);
-  var sag = anahtar([[-80, 8], [45, 9], [190, 9], [214, 11], [284, 11], [298, 9], [350, 9], [368, 14], [444, 14], [458, -4], [474, 5], [588, 6], [606, 8], [668, 9], [690, -18], [784, -20], [806, -22], [1060, -22]]);
+  var sol = anahtar([[-80, 8], [45, 7], [190, 8], [214, -4], [284, -4], [298, 9], [350, 9], [368, -18], [444, -20], [458, -6], [474, 4], [588, 5], [606, 8], [668, 9], [690, 8], [770, 8], [806, -22], [1060, -22]]);
+  var sag = anahtar([[-80, 8], [45, 9], [190, 9], [214, 11], [284, 11], [298, 9], [350, 9], [368, 14], [444, 14], [458, -4], [474, 4], [588, 5], [606, 8], [668, 9], [690, -18], [784, -20], [806, -22], [1060, -22]]);
   function g(x, z) { return Math.sin(x * 0.11 + z * 0.07) * 0.5 + Math.sin(x * 0.043 - z * 0.091 + 1.7) * 0.8 + Math.sin(x * 0.23 + z * 0.19 + 4) * 0.22; }
-  /* parlayan (kor) nehir: yolu dik keser; dm(d) = ortası, y = yüzeyi, en = yarı eni */
-  var KOR = { m0: 627, m1: 641, y: 28.5, en: 3.7, dm: function (d) { return 634 + 2.6 * Math.sin(d * 0.07); } };
-  /* zirvedeki krater: merkez (m, d=0); r = ağzın kenarı, ic = ağzın iç yarıçapı, dip = tabanı; tikac = ağza sıkışan kaya */
-  var KRATER = { m: 884, d: 0, r: 33, ic: 13, dip: 66, tikac: { m: 884, d: 0, r: 7.5, y: 71 } };
+  /* parlayan (kor) nehir: yolu dik keser. Yolda (|d| < 4) 3 m'lik yarık (m 632.5–635.5; kor kıyının 0,5 m altında: kıyıdan görünür), yana doğru geniş nehir.
+     dm(d) = ortası, enF(d) = yarı eni, y = yüzeyi, kiyi = iki düz kıyının yüksekliği; en = geniş yerin yarı eni (sayı bekleyen eski kod) */
+  var KOR = { m0: 627, m1: 641, y: 29.5, en: 3.7, kiyi: 30, enF: function (d) { return 1.5 + 2.2 * yum(4, 9, Math.abs(d)); }, dm: function (d) { return 634 + 2.6 * Math.sin(d * 0.07) * yum(5, 14, Math.abs(d)); } };
+  var KOPRU = { m: 634, d: 0, g0: 632.2, g1: 635.8 };                          // babanın köprü olduğu yer; g0/g1 = yarığın sağlam ağızları
+  var TERAS = { m0: 800, m1: 862, y: 80 };                                     // zirvedeki geniş düzlük
+  var DAG = { m: 905, d: 0, taban: 80, r0: 42, tepe: 138, agizR: 12 };         // yanardağın gerçek yeri (çizen: yanardag.js)
+  var KRATER = { m: 905, d: 0, r: 12, y: 138, tikac: { m: 905, d: 0, r: 8, y: 141 } };
   function pencere(a, b, c, d, x) { return yum(a, b, x) * (1 - yum(c, d, x)); }
   /* traverten basamakları: düz havuz + dik kenar. ham = basamaksız yükseklik (arazi.js havuzları bununla boyar) */
   var BAS = 1.5, ham = new Float64Array(1); // dizi: her çağrıda sayı nesnesi (çöp) doğmasın
@@ -39,12 +42,15 @@
     h += yan * (as > 0 ? yum(wk + 2.5, wk + 17, a) * as : 0) + yan * (as < 1 ? yum(w * 1.02, w + 26, a) * (1 - as) : 0) + DV.kar(-0.6, 1.1, yum(-2, 2, yan)) * yum(wk, wk + 3.2 + 2 * as, a);
     if (yan < 0) h -= ck * 0.5 * Math.min(1, -yan / 10);
     var tr = m > 200 && m < 296 ? pencere(204, 216, 280, 292, m) * yum(w - 1.5, w + 2.5, a) : 0; if (tr > 0 || (m > 198 && m < 298)) ham[0] = h; if (tr > 0) h += (basamak(h) - h) * tr;
-    if (m > 836) { // krater: kenar, iç çanak, dışarı doğru koni
-      var qz = m - KRATER.m, q = Math.sqrt(d * d + qz * qz), dis = yum(12, 36, a) , ust = 80 + G * 0.3 * (1 + dis) + dis * (1.8 + 1.7 * Math.sin(Math.atan2(d, qz) * 5));
-      var hk = q < KRATER.r + 2 ? KRATER.dip + (ust - KRATER.dip) * yum(KRATER.ic - 1, KRATER.r, q) : ust - 20 * yum(KRATER.r + 5, 62, q) - 0.62 * Math.max(0, q - 50) + G * 1.6 * yum(42, 60, q);
-      h += (hk - h) * yum(838, 853, m); }
+    if (m > 780) { // teras düzlüğü ve dağın omzu: koninin (yanardag.js) altında zemin 80'de, çevresi eteğe doğru iner
+      if (m < 880) h += (TERAS.y + G * 0.03 - h) * yum(795, 800, m) * (1 - yum(w - 0.5, w + 3.5, a));
+      var qz = m - DAG.m, q = Math.sqrt(d * d + qz * qz), hk = DAG.taban - 3 * (1 - yum(33, 40, q)) + G * 0.5 * yum(44, 60, q) - 20 * yum(48, 90, q) - 0.62 * Math.max(0, q - 62) + G * 1.5 * yum(54, 74, q);
+      h = DV.kar(Math.max(h, hk), hk, yum(864, 872, m));
+      if (m < 808) h += yum(783, 792, m) * (1 - yum(799, 807, m)) * yum(4.5, 9.5, a) * (0.85 + 1.05 * Math.sin(d * 0.40 + 1.2 + 0.12 * (m - 795)) + 0.5 * Math.sin(d * 0.93 + 0.4)); } // zirvenin eşiği: yolun iki yanında yumuşak tümsekler, düz çizgi yok
     if (h < OVA) h = OVA + (h - OVA) * 0.12;
-    if (m > KOR.m0 - 16 && m < KOR.m1 + 16) { var dd = Math.abs(m - KOR.dm(d)); h += (Math.min(h, KOR.y - 1.3) - h) * (1 - yum(KOR.en - 0.9, KOR.en + 1.4 + Math.min(6, Math.max(0, h - KOR.y - 2) * 0.5), dd)); }
+    if (m > KOR.m0 - 20 && m < KOR.m1 + 20) {
+      var dz = (1 - yum(5, 9, a)) * yum(612, 623, m) * (1 - yum(648, 658, m)); if (dz > 0) h += (KOR.kiyi - h) * dz; // yolda iki kıyı dümdüz ve sağlam
+      var ge = yum(4, 9, a), ke = KOR.enF(d), dd = Math.abs(m - KOR.dm(d)); h += (Math.min(h, KOR.y - 1.7) - h) * (1 - yum(ke - 0.15 - 0.75 * ge, ke + 0.3 + (1.1 + Math.min(6, Math.max(0, h - KOR.y - 2) * 0.5)) * ge, dd)); }
     return h;
   }
   var ANLAR = [
@@ -66,9 +72,9 @@
   [[70, -4.6, 1.2], [112, 4.6, 1.2], [146, -4.6, 1.2], [184, 4.4, 1.2]].forEach(function (a) { ek('agac', a[0], a[1], { r: a[2] }); });
   ek('kutuk', 104, 0, { en: 7, r: 0.4 }); ek('kutuk', 168, 0, { en: 7, r: 0.4 });
   [[214, 0], [226, -4], [238, 3.5], [250, -2.5], [262, 2], [275, 0]].forEach(function (a, i) { ek('gayzer', a[0], a[1], { r: 1.7, no: i }); });
-  [[312, -6], [316, -3.2], [318.5, 0], [316, 3.2], [312, 6]].forEach(function (a, i) { ek('davul', a[0], a[1], { r: 1.35, no: i, nota: i }); });
+  [[313, -4.7], [315.6, -2.8], [317.4, 0], [315.6, 2.8], [313, 4.7]].forEach(function (a, i) { ek('davul', a[0], a[1], { r: 1.35, no: i, nota: i }); });
   [[380, 3.4, 1.1], [428, -3.4, 1.1]].forEach(function (a) { ek('kaya', a[0], a[1], { r: a[2] }); });
-  ek('kortas', 634, 3.4, { r: 1.5 });                            // yavrunun kaldığı taş
+  ek('kortas', 640, -2.1, { r: 0.8 });                           // yavrunun kaldığı taş: KARŞI kıyıda
   var MV = [];
   function itele(m, d) {
     for (var k = 0; k < 4; k++) E.forEach(function (e) {
@@ -83,8 +89,8 @@
   /* 7 yıldız = 7 macera; ver: senaryo verir (tasVer{no}) */
   var RT = [{ m: 92, d: 0 }, { m: 180, d: 0 }, { m: 262, d: 2, ver: true }, { m: 350, d: 0, ver: true }, { m: 530, d: 0 }, { m: 660, d: 0, ver: true }, { m: 756, d: 0 }]
     .map(function (p, i) { p.no = i; if (!p.ver) p.d = itele(p.m, p.d); return p; });
-  var ONDEN = [[62, 102], [148, 188], [240, 276], [372, 412]];               // kamera Feza'nın önünde, Stegosaurus arkada
-  var Y = DV.yol = { BOLUM: 3, OVA: OVA, ONDEN: ONDEN, DOSTLAR: {}, KOR: KOR, KRATER: KRATER,
+  var ONDEN = [[66, 84], [156, 174], [246, 262], [384, 400]];               // kamera Feza'nın önünde, Stegosaurus arkada
+  var Y = DV.yol = { BOLUM: 3, OVA: OVA, ONDEN: ONDEN, DOSTLAR: {}, KOR: KOR, KRATER: KRATER, KOPRU: KOPRU, TERAS: TERAS, DAG: DAG,
     BAS: -60, SON: 1000, egri: egri, taban: taban, yariEn: yariEn, sol: sol, sag: sag, yukseklik: yukseklik, ham: function () { return ham[0]; }, BASAMAK: BAS,
     NEHIR: { yok: true, m0: -9999, m1: -9998, y: -99, su: function () { return 0; }, selale: { m: -9999, d: 0, en: 0 } }, DERE: null, ANLAR: ANLAR, ENGEL: E, MEYVE: MV, RENKTAS: RT,
     /* gün akışı: 0 altın sabah · 0.4 gündüz · 0.8 gün batımı · 1 mor-turuncu alacakaranlık (patlama gösterisi); goruntu.js kullanır */

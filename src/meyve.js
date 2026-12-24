@@ -233,7 +233,7 @@
   function agiz() { // T. rex'in ağzı (yoksa yerdeki hedef)
     var T = DV.trex; if (T && T.agiz) return T.agiz(av) || av; if (T && T.burun) return T.burun(av); return av.set(S.hedef.x, S.hedef.y + 2, S.hedef.z);
   }
-  var UC = { x: 0, y: 0, z: 0 }; // uçan kemiğin yeri: DV.meyve.ucan (T. rex bakışıyla izler), uçmuyorsa null
+  var ucB = new THREE.Vector3(), UC = { x: 0, y: 0, z: 0 }; // uçan kemiğin yeri: DV.meyve.ucan (T. rex bakışıyla izler), uçmuyorsa null
   function at() {
     if (yasakMi() || M.sayi < 1 || ucan.length || !D.basladi || D.mod === 'sahne' || D.mod === 'son') return;
     var o = D.oyuncu, T = D.trex, burunM = T.m + 5;
@@ -247,10 +247,17 @@
   }
 
   /* ---------- çizim ---------- */
+  /* mercekle Feza'nın arasındaki toplanacak Feza'yı örtmesin: ekranda Feza'nın gövdesine değmeyecek kadar küçülür (en az %34'ü kalır). r: 1 ölçekteki yarıçap */
+  function ortme(x, y, z, r, olcek) {
+    var C = DV.ctx.kamera, e = C.matrixWorld.elements, k = C.position, o = D.oyuncu, ax = x - k.x, ay = y - k.y, az = z - k.z, bx = o.x - k.x, by = o.y - k.y, bz = o.z - k.z;
+    var ad = -(ax * e[8] + ay * e[9] + az * e[10]), fd = -(bx * e[8] + by * e[9] + bz * e[10]); if (ad < 0.3 || fd < 0.6) return olcek; var y_ = DV.yum(0, 0.9, fd - ad); if (y_ <= 0) return olcek;
+    var u = (ax * e[0] + ay * e[1] + az * e[2]) / ad, w = (ax * e[4] + ay * e[5] + az * e[6]) / ad, p = (bx * e[0] + by * e[1] + bz * e[2]) / fd, q = (bx * e[4] + by * e[5] + bz * e[6]) / fd, ust = q + 1.3 * e[5] / fd; // u,w: nesne; p, q..ust: Feza'nın ayağından başına
+    var dx = Math.max(0, Math.abs(u - p) - 0.3 / fd), dy = Math.max(0, q - w, w - ust), en = Math.sqrt(dx * dx + dy * dy) * ad / r; return en >= olcek ? olcek : DV.kar(olcek, Math.max(en, olcek * 0.34), y_);
+  }
   function koy(x, y, z, yana, one, takla, olcek) {
     if (say >= YUVA) return;
     var kp = DV.ctx.kamera.position, ax = x - kp.x, ay = y - kp.y, az = z - kp.z, u = Math.sqrt(ax * ax + ay * ay + az * az); if (u < 1.4) return; var ke = DV.ctx.kamera.matrixWorld.elements; if (ax * ke[8] + ay * ke[9] + az * ke[10] > olcek) return; // merceğin arkasında: çizme
-    olcek = Math.min(olcek, u * 0.19) * DV.yum(1.4, 2.6, u); // merceğin önünde dev görünmesin: ekrandaki boyu sınırlı
+    olcek = ortme(x, y, z, B3 ? 0.62 : 0.6, Math.min(olcek, u * (0.19 - 0.07 * onden())) * DV.yum(1.4, 2.6, u)); // merceğin önünde dev görünmesin: ekrandaki boyu sınırlı
     bos.position.set(x, y, z); bos.rotation.set(one, Math.atan2(-ax, -az) + yana, takla, 'YXZ'); bos.scale.setScalar(olcek); bos.updateMatrix(); cins.setMatrixAt(say++, bos.matrix); // yüzü hep kameraya dönük + salınım
   }
   /* çantadan çıkan kemik ucu: çanta kemiğinin duruş (bind) uzayındaki kutusundan yer bulunur, model değişse de oturur */
@@ -278,7 +285,7 @@
   /* T. rex'in ağzındaki kemik: gözlerin eksenine yatık, başla birlikte oynar */
   var gx = new THREE.Vector3(), gy = new THREE.Vector3(), gz = new THREE.Vector3(), g2 = new THREE.Vector3(), ZE = new THREE.Vector3(0, 0, 1);
   function agizdaCiz(t, olcek) {
-    if (B3) { var e3 = DV.ctx.kamera.matrixWorld.elements, q3 = agiz(), w3 = 1.95 + 0.1 * Math.sin(t * 9), c3 = 0.42 * olcek; koy(q3.x + e3[0] * c3, q3.y - 0.3 * olcek, q3.z + e3[2] * c3, 0, 0, -w3, olcek); return; } // demet: sapı ağızda, yaprakları yana sarkar
+    if (B3) { olcek *= 0.68; /* babanın yüzünü örtmesin */ var e3 = DV.ctx.kamera.matrixWorld.elements, q3 = agiz(), w3 = 1.95 + 0.1 * Math.sin(t * 9), c3 = 0.62 * olcek; koy(q3.x + e3[0] * c3, q3.y - 0.3 * olcek, q3.z + e3[2] * c3, 0, 0, -w3, olcek); return; } // demet: sapı ağızda, yaprakları yana sarkar
     var T = DV.trex, L = T && T.kemik && T.kemik('goz_L'), R_ = T && T.kemik && T.kemik('goz_R'), p = agiz(); if (say >= YUVA) return;
     if (!L || !R_ || !T.burun) { koy(p.x, p.y, p.z, 0, 0, 0.1, olcek); return; }
     L.getWorldPosition(gx); R_.getWorldPosition(g2); gy.addVectors(gx, g2).multiplyScalar(0.5); gx.sub(g2).normalize();
@@ -291,7 +298,7 @@
     if (!yerde.length) return; var f = yerde[0], T = DV.trex; if (S.yeT >= 0) S.yeT += dt;
     if (S.bitT < 0 && (D.t - S.atT > 11 || (S.yeT < 0 && D.t - S.atT > 5))) S.bitT = 0;
     if (S.bitT >= 0 && (S.bitT += dt) > 0.5) { yerde.length = 0; S.yeT = S.bitT = -1; return; }
-    var b = (S.bitT >= 0 ? 1 - DV.yum(0, 0.5, S.bitT) : 1) * (B3 ? 0.85 - 0.5 * DV.yum(0.6, 4.6, Math.max(0, S.yeT)) + 0.05 * Math.sin(Math.max(0, S.yeT) * 9) : 1.15), yer = T && T.kemikYer, p = T && T.kemikP; if (b < 0.02) return;
+    var b = (S.bitT >= 0 ? 1 - DV.yum(0, 0.5, S.bitT) : 1) * (B3 ? 0.85 - 0.5 * DV.yum(0.6, 4.6, Math.max(0, S.yeT)) + 0.05 * Math.sin(Math.max(0, S.yeT) * 9) : B2 ? 0.75 : 1.15), yer = T && T.kemikYer, p = T && T.kemikP; if (b < 0.02) return;
     if (S.bitT < 0) { yer = yer === 'yer' || !f.on ? 'yer' : 'agiz'; if (yer === 'yer') { p = p && p.x !== undefined ? p : f; yp.set(p.x, p.y + 0.12, p.z); } S.yer = yer; } // sönerken yeri değişmesin
     if (S.yer === 'yer') { S.dusT = Math.min(1, S.dusT + dt / 0.28); var q = S.dusT * S.dusT; koy(DV.kar(ag.x, yp.x, q), DV.kar(ag.y, yp.y, q) + Math.abs(Math.sin(Math.min(1, (D.t - S.yerT) * 2.2) * Math.PI)) * 0.25 * q, DV.kar(ag.z, yp.z, q), 0.5, 0, 0.12 + (S.yeT >= 0 ? 0.05 * Math.sin(t * 13) : 0), b); }
     else { ag.copy(agiz()); S.dusT = 0; S.yerT = D.t; agizdaCiz(t, b); } // ağızdan yere yumuşakça düşer
@@ -438,9 +445,9 @@
       }
       dx = K.x - f.x; dz = K.z - f.z; var u = Math.hypot(dx, dz, K.y - f.y); f.grup.visible = u > 1.6 && b > 0.01; if (!f.grup.visible) continue;
       var ke = DV.ctx.kamera.matrixWorld.elements; b = Math.min(b, 0.55 * (dx * ke[8] + (K.y - f.y) * ke[9] + dz * ke[10] - DV.ctx.kamera.near)); if (b < 0.01) { f.grup.visible = false; continue; } /* merceğin yakın sınırında yarısı kesilip içi (siyah kabuk) görünmesin: sınırı geçince büyür */
-      b = Math.min(b, u * 0.13); k = Math.atan2(dx, dz); // ekrandaki boyu sınırlı, yüzü hep bize dönük
+      b = Math.min(b, u * (0.13 - 0.03 * on)); if (yolda) b = ortme(f.x, f.y, f.z, 0.66, b); k = Math.atan2(dx, dz); // ekrandaki boyu sınırlı, yüzü hep bize dönük
       f.grup.position.set(f.x, f.y + (yolda ? Math.sin(t * 2.4) * 0.14 : 0), f.z);
-      f.yil.rotation.set(0, k + Math.sin(t * 1.6) * 0.5 + (f.verT >= 0 ? Math.sin(f.verT * 5.5) * 0.7 : f.popT >= 0 ? f.popT * 20 : 0), Math.sin(t * 1.1) * 0.12, 'YXZ'); f.yil.scale.setScalar(b);
+      f.yil.rotation.set(0, k + Math.sin(t * 1.6) * 0.2, Math.sin(t * 1.1) * 0.12, 'YXZ'); f.yil.scale.setScalar(b);
       f.hale.position.set(-Math.sin(k) * b * 0.75, 0, -Math.cos(k) * b * 0.75); f.hale.scale.setScalar(b * (2.7 + 0.2 * Math.sin(t * 2.7)));
       dx = f.x - o.x; dz = f.z - o.z; var sa = yolda && f.ucT < 0 && on < 0.3 ? DV.yum(12, 22, Math.hypot(dx, dz)) * f.gor : 0; // sütun yalnız uzaktan işaret: 12 m'de tümüyle söner
       f.sutun.visible = sa > 0.01; f.sutun.material.opacity = sa; f.sutun.rotation.y = k; f.sutun.scale.x = Math.min(1.3, 0.036 * u);
@@ -452,7 +459,7 @@
     var su = nehirde(f.m), T_ = su ? 1.9 : 1.25, faz = (t / T_ + f.no * 0.37) % 1, yn = f.no & 1 ? 1 : -1, y0 = su ? Y.NEHIR.y : f.y0 - 0.45, h, a, dx = 0;
     if (su) { var k = faz / 0.72; if (k > 1) { h = -0.35; a = 0; } else { h = 4 * k * (1 - k) * 1.75 - 0.25; a = (0.5 - k) * 2.0; dx = (k - 0.5) * 1.7; } }
     else { h = 0.5 + Math.abs(Math.sin(faz * Math.PI)) * 0.55; a = Math.cos(faz * Math.PI) * 0.55; }
-    var ust = h > (su ? 0.15 : 0.62), o = D.oyuncu; if (DV.efekt && f.su !== undefined && ust !== f.su && Math.abs(f.m - o.m) < 30) DV.efekt.patlat('su', f.x0 + dx * yn * 0.7, y0 + 0.02, f.z0, { guc: su ? 0.95 : 0.45 }); f.su = ust;
+    var ust = h > (su ? 0.15 : 0.62), o = D.oyuncu; if (DV.efekt && f.yb === undefined && f.su !== undefined && ust !== f.su && Math.abs(f.m - o.m) < 30) DV.efekt.patlat('su', f.x0 + dx * yn * 0.7, y0 + 0.02, f.z0, { guc: su ? 0.95 : 0.45 }); f.su = ust;
     if (su && h < -0.2) return;
     balikKoy(f.x0 + dx * yn * 0.7, y0 + h + (f.zipT >= 0 ? z : 0), f.z0, yn, a, BOY * (su ? 1.15 : 1.05) * f.gor, t + f.no);
   }
@@ -460,7 +467,7 @@
   function balikKoy(x, y, z, yn, egim, olcek, t) {
     if (say >= YUVA) return; var kp = DV.ctx.kamera.position, ax = x - kp.x, az = z - kp.z, u = Math.sqrt(ax * ax + az * az + (y - kp.y) * (y - kp.y)); if (u < 1.4) return; var on_ = onden(); olcek = Math.min(olcek, u * (0.19 - 0.09 * on_));
     /* önden görünüşte mercekle Feza'nın arasındaki balık yüzünü kapatmasın: yana yaklaşırken küçülür */
-    if (on_ > 0.3) { var fo = DV.durum.oyuncu, fx = fo.x - kp.x, fz = fo.z - kp.z, fu = Math.sqrt(fx * fx + fz * fz) || 1, ile = (ax * fx + az * fz) / fu; if (ile > 0 && ile < fu - 0.6) { var ya = Math.abs(ax * fz - az * fx) / fu * fu / Math.max(ile, 0.5); olcek *= 1 - on_ * (1 - Math.min(1, Math.max(0.3, (ya - 0.3) / 1.2))); } }
+    olcek = ortme(x, y, z, 0.6, olcek);
     bos.position.set(x, y, z); bos.rotation.set(0, Math.atan2(-ax, -az) + (yn < 0 ? Math.PI : 0) + Math.sin(t * 9) * 0.28, egim, 'YXZ'); bos.scale.setScalar(olcek); bos.updateMatrix(); cins.setMatrixAt(say++, bos.matrix);
   }
   DV.meyve = {
@@ -506,8 +513,14 @@
         var ist = f.m > o.m - GERI_ && f.m < o.m + ILERI; if (ist && !B2) { if (gosterildi) ist = false; else if (f.m > o.m - 2) gosterildi = true; } // ekranda en çok bir kemik
         f.gor = DV.kis((f.gor || 0) + (ist ? dt : -dt) / 0.7, 0, 1); if (f.gor <= 0) continue; var gb = f.gor * f.gor * (3 - 2 * f.gor); // birden belirmez: 0,7 sn'de büyür, giderken küçülür
         if (B2 && acik && sudaMi() && nehirde(f.m) && f.m > o.m - 0.5 && f.m < o.m + 9 && (f.kay || 0) < 1.8) { k = o.d - (f.x0 - Y.egri(f.m)); var kd = Math.min(Math.abs(k), 2 * dt); f.x0 += k < 0 ? -kd : kd; f.kay = (f.kay || 0) + kd; } // meraklı balık kaplumbağaya biraz yanaşır
+        var an_ = B2 && D.binekAd === 'anne' && D.binekFaz === 'ust' && DV.dostlar && DV.dostlar.binek; // annenin sırtında: balık yolda (gövdenin içinde) değil, yanında ve Feza'nın boyunda bekler
+        if (an_ && f.m > o.m - 2 && f.m < o.m + 45) {
+          if (f.yb === undefined) { f.xb = f.x0; f.yb = f.y0; }
+          if (!f.yan || f.m > o.m + 14) f.yan = DV.ctx.kamera.position.x - o.x < -1 ? -1 : DV.ctx.kamera.position.x - o.x > 1 ? 1 : f.yan || 1;
+          var kx = o.x + f.yan * 2.3 - f.x0, ky = an_.y + 0.1 - f.y0, ks = 5 * dt; f.x0 += DV.kis(kx, -ks, ks); f.y0 += DV.kis(ky, -ks, ks);
+        } else if (f.yb !== undefined && !an_) { f.x0 = f.xb; f.y0 = f.yb; f.yb = undefined; f.yan = 0; }
         dx = f.x0 - o.x; dz = f.z0 - o.z;
-        if (acik && dx * dx + dz * dz < (on > 0.3 ? 5.3 : B2 && sudaMi() ? 6.2 : 3.6) && Math.abs(f.y0 - oy) < 2.7) {
+        if (acik && dx * dx + dz * dz < (on > 0.3 ? 5.3 : B2 && sudaMi() ? 6.2 : an_ ? 7.5 : 3.6) && Math.abs(f.y0 - oy) < 2.7) {
           if (M.sayi < EN_COK) { f.ucT = 0; topla(f); } else if (f.zipT < 0) f.zipT = 0; // çanta dolu: yalnız zıplar
         }
         var z = Math.pow(Math.abs(Math.sin(t * 2.1 + f.no)), 0.8) * 0.2; if (f.zipT >= 0) { f.zipT += dt; z += Math.abs(Math.sin(f.zipT * 7)) * 0.9 * Math.exp(-f.zipT * 2.5); }
@@ -520,11 +533,12 @@
       for (i = ucan.length - 1; i >= 0; i--) {
         f = ucan[i]; f.t += dt; k = DV.kis(f.t / f.sur, 0, 1);
         if (f.n++ === 1) f.on = f.on || !!(DV.kamera && DV.kamera.onde); // atınca kamera öne dönüyorsa T. rex'in ağzına, yoksa köşe penceresine
-        var p = f.on ? agiz() : pencereYeri(), u = f.on ? k : k * k * (3 - 2 * k), bx = f.on ? f.x0 : o.x + f.bx, by = f.on ? f.y0 : o.y + f.by, bz = f.on ? f.z0 : o.z + f.bz;
-        f.x = DV.kar(bx, p.x, u); f.y = DV.kar(by, p.y, u) + Math.sin(k * Math.PI) * (f.on ? 3.3 : 1.5); f.z = DV.kar(bz, p.z, u); UC.x = f.x; UC.y = f.y; UC.z = f.z;
+        var p = f.on ? agiz() : pencereYeri(); if (B2 && f.on && DV.trex && DV.trex.burun) { DV.trex.burun(ucB); p.lerp(ucB, 0.95 * (1 - DV.yum(0.86, 1, k))); } // gaganın ucundan girer
+        var u = f.on ? k : k * k * (3 - 2 * k), bx = f.on ? f.x0 : o.x + f.bx, by = f.on ? f.y0 : o.y + f.by, bz = f.on ? f.z0 : o.z + f.bz;
+        f.x = DV.kar(bx, p.x, u); f.y = DV.kar(by, p.y, u) + Math.sin(k * Math.PI) * (B2 && f.on ? 0.7 : f.on ? 3.3 : 1.5); /* balık gagaya alttan girer: başın ve gözlerin önünden geçmez */ f.z = DV.kar(bz, p.z, u); UC.x = f.x; UC.y = f.y; UC.z = f.z;
         if (k >= 1) { f.x = S.hedef.x; f.y = S.hedef.y; f.z = S.hedef.z; yerde.push(f); ucan.splice(i, 1); DV.meyve.ucan = null; S.dusT = 1; S.yerT = D.t; ag.set(f.x, f.y, f.z); DV.olay('meyveYer', { x: f.x, y: f.y, z: f.z }); continue; }
         var kq = DV.ctx.kamera.position; var ku = DV.yum(2.2, 3.6, Math.hypot(f.x - kq.x, f.y - kq.y, f.z - kq.z)); if (ku < 0.02) continue; // merceğin dibinden geçerken içi görünmesin
-        koy(f.x, f.y, f.z, 0, 0, 0.5 + f.t * 13, f.on ? DV.kar(CBOY, 1.15, DV.yum(0, 0.4, k)) * (B3 ? 1 - 0.26 * DV.yum(0.6, 1, k) : 1) : DV.kar(CBOY, 0.75, Math.sin(k * Math.PI)) * ku);
+        koy(f.x, f.y, f.z, 0, 0, 0.5 + f.t * 13, f.on ? DV.kar(CBOY, 1.15, DV.yum(0, 0.4, k)) * (B3 ? 1 - 0.26 * DV.yum(0.6, 1, k) : B2 ? 1 - 0.35 * DV.yum(0.2, 0.6, k) : 1) : DV.kar(CBOY, 0.75, Math.sin(k * Math.PI)) * ku);
       }
       yerdeCiz(dt, t); cantaCiz(dt);
       surprizler(dt, t, o); kalpCiz(dt);

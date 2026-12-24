@@ -696,7 +696,7 @@ float dvTaraK = 1.0;
       float W( vec2 p ) { float d = texture2D( tD, min( p * uO.xy, uO.zw ) ).r; return ( uK.w - d * ( uK.w - uK.z ) ) / ( uK.z * uK.w ); }   // 1 / uzaklık: düzlemde ekran boyunca doğrusal
       vec3 K( vec2 p, float w ) { vec4 a = uTers * vec4( p * 2.0 - 1.0, 0.0, 1.0 ); vec3 r = a.xyz / a.w; return r * ( 1.0 / ( uK.z * w ) ); }  // görüş uzayı konumu
       /* alfa maskesi: 0 kahraman, 1/3 toplanan, 2/3 çizgisiz (ot), 1 olağan */
-      float parIl; vec3 dunya;
+      float parIl; vec3 dunya; uniform vec4 uDag; // koca yanardağ: x, taban y, z, ölçek
       vec4 murekkep( float wc, float maske ) {
         float z = 1.0 / wc, kah = maske < 0.17 ? 1.0 : 0.0, top = maske > 0.17 && maske < 0.5 ? 1.0 : 0.0, olagan = maske > 0.83 ? 1.0 : 0.0;
         vec3 pg = K( vU, wc );
@@ -786,7 +786,10 @@ float dvTaraK = 1.0;
       }
       void main(){
         vec4 t0 = T( vU );
-        float wc = W( vU ), zm = 1.0 / wc, kahr = step( t0.a, 0.17 ), uzak = smoothstep( 11.0, 30.0, zm ) * ( 1.0 - kahr ) * uUzak, ya = 1.0 + 1.6 * uzak;
+        float wc = W( vU ), zm = 1.0 / wc, kahr = step( t0.a, 0.17 ), uzk = uUzak * ( 1.0 - 0.85 * smoothstep( 170.0, 230.0, zm ) );
+        if ( uDag.w > 0.0 && zm > 24.0 ) { vec3 pd = K( vU, wc ); pd = ( cameraPosition + pd * ( zm / max( - pd.z, 1e-4 ) ) * mat3( viewMatrix ) - uDag.xyz ) / uDag.w; // yanardağın yüzü hangi uzaklıkta olursa olsun net
+          uzk *= 1.0 - ( 1.0 - smoothstep( 46.0, 50.0, length( pd.xz ) ) ) * smoothstep( 1.0, 4.0, pd.y ); }
+        float uzak = smoothstep( 11.0, 30.0, zm ) * ( 1.0 - kahr ) * uzk, ya = 1.0 + 1.6 * uzak;
         vec3 c = t0.rgb, k1 = o( ya, 0. ), k2 = o( - ya, 0. ), k3 = o( 0., ya ), k4 = o( 0., - ya );
         vec3 az = min( c, min( min( k1, k2 ), min( k3, k4 ) ) ), cok = max( c, max( max( k1, k2 ), max( k3, k4 ) ) );
         c = clamp( c + ( c * 4.0 - k1 - k2 - k3 - k4 ) * uA.z, max( az - 0.012, 0.0 ), min( cok + 0.012, 1.0 ) ); // komşuların dışına çıkmaz: hale olmaz
@@ -798,7 +801,7 @@ float dvTaraK = 1.0;
         }
         c *= mix( vec3( 1.035, 1.0, 0.95 ), vec3( 0.97, 1.01, 1.035 ), smoothstep( 7.0, 36.0, zm ) );   // yakın sıcak, uzak serin
         /* derinlik havası: arka plan açılır, göz yola ve karakterlere gider */
-        c = mix( c, sRGBTransferOETF( vec4( dvSisR, 1.0 ) ).rgb, 0.16 * uUzak * smoothstep( 14.0, 60.0, zm ) * ( 1.0 - smoothstep( 250.0, 500.0, zm ) ) * ( 1.0 - kahr ) );
+        c = mix( c, sRGBTransferOETF( vec4( dvSisR, 1.0 ) ).rgb, 0.16 * uzk * smoothstep( 14.0, 60.0, zm ) * ( 1.0 - smoothstep( 170.0, 230.0, zm ) ) * ( 1.0 - kahr ) );
         vec4 m = murekkep( wc, t0.a );
         /* temas gölgesi: Feza, yavru, T. rex yere otursun */
         if ( kahr < 0.5 && zm < 60.0 && !( t0.a > 0.25 && t0.a < 0.42 ) ) {
@@ -819,7 +822,7 @@ float dvTaraK = 1.0;
         float g = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
         if ( uPar != 1.0 ) c = pow( max( c, 0.0 ), vec3( uPar ) );      // ayarlardaki parlaklık (1 = dokunulmaz)
         gl_FragColor = vec4( c + ( g - 0.5 ) / 255.0, 1.0 );
-      }`, { uPar: PAR, uUzak: UZK, tG: { value: null }, tP: { value: null }, tI: { value: null }, tD: { value: null }, uK: { value: new THREE.Vector4( 0.001, 0.001, 0.12, 700 ) }, uTers: { value: new THREE.Matrix4() }, uA2: { value: 0.94 }, uM: { value: new THREE.Vector4(2, 2, -2, -2) }, uG: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uDV: u.uDV, uDVDoku: u.uDVDoku, uO: { value: new THREE.Vector4( 1, 1, 1, 1 ) }, uT: { value: new THREE.Vector2() }, uA: { value: new THREE.Vector4(0.25, 0.08, 0.12, 0) } });
+      }`, { uDag: { value: new THREE.Vector4() }, uPar: PAR, uUzak: UZK, tG: { value: null }, tP: { value: null }, tI: { value: null }, tD: { value: null }, uK: { value: new THREE.Vector4( 0.001, 0.001, 0.12, 700 ) }, uTers: { value: new THREE.Matrix4() }, uA2: { value: 0.94 }, uM: { value: new THREE.Vector4(2, 2, -2, -2) }, uG: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uDV: u.uDV, uDVDoku: u.uDVDoku, uO: { value: new THREE.Vector4( 1, 1, 1, 1 ) }, uT: { value: new THREE.Vector2() }, uA: { value: new THREE.Vector4(0.25, 0.08, 0.12, 0) } });
     if (DV.pc) mSon.defines = { DV_SEKIZ: 1 }; // köşegen derinlik örnekleri yalnız bilgisayarda
     [mAyir, mIn, mCik, mSon, mIsin].forEach(function (m) { m.blending = THREE.NoBlending; });
   }
@@ -938,14 +941,14 @@ float dvTaraK = 1.0;
     golgeK(0, o.x, o.y, o.z, 0.44);
     if (y && y.hal !== 'yumurta' && !o.kucakta) golgeK(1, y.x, y.y, y.z, B3 ? 0.6 : 0.40); else G3[1].w = 0;
     if (b && b.ad === 'ucboynuz') { golgeK(0, o.x, DV.yol.yukseklik(o.x, o.z), o.z, 1.7); G3[1].w = 0; }
-    if (IKI && b && (b.ad === 'anne' || b.ad === 'baba')) golgeK(0, o.x, DV.yol.yukseklik(o.x, o.z), o.z, 2.6);
-    if (IKI && DV.yol) { if (o.y - DV.yol.yukseklik(o.x, o.z) > 3.5) G3[0].w = 0; if (!t || t.hal === 'yok' || t.y - DV.yol.yukseklik(t.x, t.z) > 1.5) G3[2].w = 0; else golgeK(2, t.x, t.y, t.z, B3 ? 2.6 : 1.8); } else
+    if (IKI && b && b.ad === 'anne') golgeK(0, o.x, DV.yol.yukseklik(o.x, o.z), o.z, 2.6);
+    if (IKI && DV.yol) { if (o.y - DV.yol.yukseklik(o.x, o.z) > (b && b.ad === 'baba' ? 0.9 : 3.5)) G3[0].w = 0; /* baba kendi gölgesini çizer: Feza sırttayken yerde lekesi yok */ if (!t || t.hal === 'yok' || t.y - DV.yol.yukseklik(t.x, t.z) > 1.5) G3[2].w = 0; else golgeK(2, t.x, t.y, t.z, B3 ? 2.6 : 1.8); } else
     if (t && t.hal !== 'yok' && t.hal !== 'siluet') golgeK(2, t.x, t.y, t.z, 2.3); else G3[2].w = 0;
     if (gizliMi()) G3[2].w = 0;
     /* leke gölgeler birden açılmaz: gücü yarım saniyede büyür, sönerken son yerinde küçülür */
     var kt = DV.durum.t, kd = kis(kt - lekeT, 0, 0.1), kk = d.kamera && d.kamera.kesim; lekeT = kt;
     for (var j = 0; j < 3; j++) {
-      var q = G3[j], v = q.w > 0; if (v) { var lr = kk || lekeG[j] < 0.02 ? q.w : lekeY[j].w + (q.w - lekeY[j].w) * (1 - Math.exp(-7 * kd)); lekeY[j].copy(q); lekeY[j].w = lr; } else q.copy(lekeY[j]);
+      var q = G3[j], v = q.w > 0; if (v) { var lr = kk || lekeG[j] < 0.02 ? q.w : lekeY[j].w + (q.w - lekeY[j].w) * (1 - Math.exp(-7 * kd)); lekeY[j].copy(q); lekeY[j].w = lr; } else { if (j === 1 && o.kucakta && y && !kk) { lekeY[1].x = y.x; lekeY[1].z = y.z; lekeG[1] = Math.max(0, lekeG[1] - kd * 5); } /* kucağa alınırken gölgesi yerde sahipsiz kalmaz: onunla gelir, hemen söner */ q.copy(lekeY[j]); }
       lekeG[j] = kk ? (v ? 1 : 0) : kis(lekeG[j] + (v ? kd : -kd) * 2, 0, 1); q.w = lekeG[j] > 0.01 ? lekeY[j].w * lekeG[j] : 0;
     }
     var M = DV.meyve, x0 = 2, y0 = 2, x1 = -2, y1 = -2;
@@ -1014,6 +1017,7 @@ float dvTaraK = 1.0;
     guncelle: function (dt) { isigiKur(DV.durum.oyuncu.m, dt); },
     ciz: function () {
       if (kayip) return;
+      if (!DV.pc && !DV.durum.t) { cizici.info.reset(); return; } // iPad: ilk adımdan önce ısıtma için bütün bölüm açık durur (530-795 bin üçgen); o kare çizilmez
       var simdi = performance.now();
       if (!DV.elle) { // 120 Hz ekranda iki karede bir çiz: ısınmasın, düzgün 60
         var g = simdi - (G.son || 0); G.son = simdi; hzT.push(g); if (hzT.length >= 60) { hzT.sort(function (a, b) { return a - b; }); hz120 = hzT[30] < 10.5; hzT.length = 0; }
@@ -1024,6 +1028,7 @@ float dvTaraK = 1.0;
       var kesti = DV.moduller.gokkusagi && DV.moduller.gokkusagi.kesmeBak && DV.moduller.gokkusagi.kesmeBak(DV.ctx), ad = DV.kamera && DV.kamera.ad;
       if (DV.hazir && (kesti || ad !== sonAd && DV.durum.kamera && DV.durum.kamera.kesim)) isigiKur(DV.durum.oyuncu.m, 1e-6); sonAd = ad;
       if (DV.moduller.atmosfer && DV.moduller.atmosfer.kameraya) DV.moduller.atmosfer.kameraya(DV.ctx);
+      if (DV.yanardag && DV.yanardag.grup) { var dg = DV.yanardag.grup; mSon.uniforms.uDag.value.set(dg.position.x, dg.position.y, dg.position.z, dg.visible ? dg.scale.x : 0); }
       golgeYerles();
       cizici.setRenderTarget(hedef); cizici.render(sahne, kamera);
       var i; mAyir.uniforms.tG.value = hedef.texture; gec(mAyir, P[0].a);

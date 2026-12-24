@@ -66,7 +66,7 @@
     DV.ctx.sahne.traverse(function (o) { if (o.isLight) o.layers.enable(KATMAN); });
   }
   /* karpuz dilimi: T. rex yerken ağzında, pencerede apaçık görünsün; ısırdıkça küçülür */
-  var dilim = null, yeT = 0, yeSon = -9, yeB = 0, yeOnce = false;
+  var dilim = null, yeT = 0, yeSon = -9, yeB = 0, yeOnce = false, dar = 200;
   /* küçük parçalar tek ağa birleşir: pencerede tek çizim */
   function birlestir(g) {
     var P = [], C = [];
@@ -121,7 +121,8 @@
     var gz = K && K.gizli, golge = cz.shadowMap.autoUpdate, sb = S.background;
     var yiyor = D.trex.hal === 'ye'; yeT = yiyor ? yeT + dt : 0;
     if (yiyor) { if (!dilim) dilimKur(); var zip = 1 - yum(0.15, 0.6, yeT), salla = Math.sin(D.t * 11) * yum(0.7, 1.1, yeT) * (1 - yum(2.4, 2.8, yeT)); // havadan kapar, ağzında sallar, keyifle kemirir
-      dilim.position.set(burun.x + ex * 0.5 - ez * salla * 0.12, burun.y - 0.2 + zip * 1.3, burun.z + ez * 0.5 + ex * salla * 0.12); dilim.scale.setScalar(0.95); dilim.lookAt(kam.position); dilim.rotateZ(zip * 5 + salla * 0.35); dilim.visible = true; }
+      dilim.position.set(burun.x + ex * 0.5 - ez * salla * 0.12, burun.y - 0.2 + zip * 1.3, burun.z + ez * 0.5 + ex * salla * 0.12); dilim.scale.setScalar(0.95); dilim.lookAt(kam.position); dilim.rotateZ(zip * 5 + salla * 0.35); dilim.visible = true;
+      if (B3) { var ky = kam.matrixWorld.elements, in_ = -0.62 + zip * 1.1; dilim.scale.setScalar(0.52); dilim.position.set(burun.x + ex * 0.5 + ky[4] * in_ + ky[0] * salla * 0.1, burun.y + 0.1 + ky[5] * in_, burun.z + ez * 0.5 + ky[6] * in_ + ky[2] * salla * 0.1); } } // yaprak ağzın altında: göz ve ağız açık kalır
     if (gz) K.gizle(false);
     if (nb > 0.3 && !yiyor) { if (!canta) cantaKur(); var kok = Math.abs(Math.sin(D.t * 6)); var yk2 = Math.tan(kam.fov * Math.PI / 360) * 7, me = kam.matrixWorld.elements; // pencerenin alt ortasında, burnun hemen altında
       canta.position.set(kam.position.x - me[8] * 7 - me[4] * yk2 * (0.6 - kok * 0.07) + me[0] * yk2 * -0.2, kam.position.y - me[9] * 7 - me[5] * yk2 * (0.6 - kok * 0.07) + me[1] * yk2 * -0.2, kam.position.z - me[10] * 7 - me[6] * yk2 * (0.6 - kok * 0.07) + me[2] * yk2 * -0.2); canta.scale.setScalar(Math.min(1, nb) * yk2 * 0.38); canta.lookAt(kam.position); canta.rotateZ(Math.sin(D.t * 3) * 0.12); canta.visible = true; }
@@ -147,10 +148,11 @@
       if (!hedef) kur();
       var dt = kis(D.t - tSon, 0, 0.1); tSon = D.t;
       if (!D.basladi || D.mod === 'son' || D.mod === 'baslik') { ac = 0; hiz = 0; ilk = true; goruldu = false; DV.pencere.acik = false; return; } // başlıkta ve bitişte pencere yok
-      if (anaGorunur()) { goruldu = true; kayipT = 0; } else if (goruldu && (kayipT += dt) >= 0.6) goruldu = false; // kadrajdan çıkınca 0,6 sn sonra geri gelir
+      var h_ = D.trex.hal; /* yaprağı kaparken pencere hemen açılır, ısırık kaçmaz */
+      if (B3 && h_ === 'ye' && yeOnce === false) { goruldu = false; kayipT = 0; } if (anaGorunur() && !(B3 && h_ === 'ye' && yeT < 2.6)) { goruldu = true; kayipT = 0; } else if (goruldu && (kayipT += dt) >= 0.6) goruldu = false; // kadrajdan çıkınca 0,6 sn sonra geri gelir
       var h = D.trex.hal, mes = D.trex.mesafe, ara = typeof D.trex.ara === 'number' ? D.trex.ara : mes - 5, yiyor = h === 'ye';
-      var iste = D.basladi && D.kontrol && D.mod !== 'son' && D.an !== 'kutuk' && (!B2 || D.mod === 'kovalamaca' && h !== 'kap' && h !== 'dal') && (!B3 || (D.mod === 'kovalamaca' || D.mod === 'kayma') && /^(kovala|ye|ara|kay)$/.test(h)) && g.visible && h !== 'yok' && h !== 'siluet' && h !== 'uzaklas' && h !== 'asagida' &&
-        mes < 45 && mes > 0 && DV.kamera && !(DV.kamera.on > 0.12 && (B2 || DV.kamera.trexKadrajda)) && !goruldu; // ana görüntüde açıkça görünürken portre gereksiz
+      var iste = D.basladi && D.kontrol && DV.kamera.ad !== 'anne_in' && !D.eslik /* baba dost olduktan sonra kovalama penceresi yok */ && D.mod !== 'son' && D.an !== 'kutuk' && (!B2 || D.mod === 'kovalamaca' && h !== 'kap' && h !== 'dal') && (!B3 || (D.mod === 'kovalamaca' || D.mod === 'kayma') && /^(kovala|ye|ara|kay)$/.test(h)) && g.visible && h !== 'yok' && h !== 'siluet' && h !== 'uzaklas' && h !== 'asagida' &&
+        mes < 45 && mes > 0 && DV.kamera && !(DV.kamera.on > 0.12 && (B2 || DV.kamera.trexKadrajda) && !(B3 && yiyor && yeT < 2.6)) && !goruldu; // ana görüntüde açıkça görünürken portre gereksiz
       DV.pencere.acik = !!iste;
       /* 0,25 sn'de açılıp kapanır; ekranda ya hiç yoktur ya da çapı en az 110 px (5 yaş denetimi: nokta kadar kalmasın) */
       ac = kis(ac + (iste ? dt : -dt) / 0.25, 0, 1);
@@ -165,6 +167,9 @@
       if (yiyor && !yeOnce) yeSon = D.t + 1.9; yeOnce = yiyor; if (D.t < yeSon - 3) yeSon = -9;
       yeB = kar(yeB, D.t < yeSon || yiyor && yeT < 3.4 ? 1 : 0, 1 - Math.exp(-7 * dt));
       var rb = kar(r, Math.max(r, Math.min(r * 1.8, taban * 0.18)), yeB);
+      /* büyüyen pencere Feza'nın üstüne binmesin: kenarı ona varmadan durur */
+      var fb = 1e4; anaV.set(D.oyuncu.x, D.oyuncu.y + 0.65, D.oyuncu.z).project(DV.ctx.kamera); if (anaV.z < 1 && (anaV.y + 1) / 2 * H < 80 + rb * 2.36) { var fx_ = (anaV.x + 1) / 2 * W; if (DV.tercih && DV.tercih.al('atYan') === 'sol') fx_ = W - fx_; fb = Math.max(55, (fx_ - 24 - H * 0.07) / 2.36); }
+      dar = kar(dar, Math.min(fb, taban * 0.18), 1 - Math.exp(-9 * dt)); rb = Math.min(rb, dar);
       var R = Math.max(55, kar(55, rb, ac * ac * (3 - 2 * ac)) * nabiz), yari = R * 1.18, x = DV.tercih && DV.tercih.al('atYan') === 'sol' ? W - 24 - Math.max(rb, 55) * 1.18 : 24 + Math.max(rb, 55) * 1.18, y = 52 + Math.max(rb, 55) * 1.18 + Math.sin(D.t * 9) * r * 0.025;
       mat.uniforms.uT.value = D.t; mat.uniforms.uPx.value = 1.1 / Math.max(20, R * cz.getPixelRatio());
       var oto = cz.autoClear; cz.autoClear = false;

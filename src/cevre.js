@@ -20,6 +20,7 @@
     [0, 763, 9, 1.1, 0, 1], [0, 765.4, 9.8, 0.6, 0, 1], [0, 760.8, 10, 0.55, 0, 1], [1, 772, -8.6, 1.1, 0, 1], [1, 774.4, -9.5, 0.6, 0, 1], [1, 770.2, -9.7, 0.65, 0, 1]
   ];
   if (!DV.pc && DV.bolum === 3) YER = YER.filter(function (a) { return !(a[1] > 45 && a[1] < 165 && a[3] < 0.9 && a[1] !== 134.2); }); // tablet bütçesi: sık bitkili yerde bir-iki yavru eksik (baştan hiç yok, belirme olmaz)
+  API.YER = YER; // bitki.js bu yerleri boş bırakır
   /* tür ayarı: ol: modelden oyuna boy; ot: otlarken boyun, baş, gövde eğimi; sag: baş dönüş payı; adim: bir tam adım (m); sal: bacak açısı; kuy: kuyruk; hiz: koşu hızı */
   var AYAR = [
     { ol: 1.12, ot: [0.26, 0.40, 0.10], bas: 0.75, adim: 1.05, sal: 0.62, kuy: 0.22, hiz: 4.2 }, { ol: 0.95, ot: [0.88, 0.02, 0.16], bas: 1.05, adim: 1.25, sal: 0.62, kuy: 0.16, hiz: 4.6 },
@@ -56,6 +57,19 @@
   function yazKemik(sat) { for (var k = 0, o = sat * NK * 12; k < NK; k++, o += 12) { var e = K[k].elements; veri[o] = e[0]; veri[o + 1] = e[4]; veri[o + 2] = e[8]; veri[o + 3] = e[12]; veri[o + 4] = e[1]; veri[o + 5] = e[5]; veri[o + 6] = e[9]; veri[o + 7] = e[13]; veri[o + 8] = e[2]; veri[o + 9] = e[6]; veri[o + 10] = e[10]; veri[o + 11] = e[14]; } }
   function yer(x, z) { return Y.yukseklik(x, z); }
   function eve(e) { e.m = e.m0; e.d = e.d0; e.x = Y.egri(e.m) + e.d; e.z = -e.m; e.yon = e.yon0; e.hiz = 0; e.mod = 'ot'; e.kos = 0; e.kork = 0; e.goz = 0; }
+  /* sert şeylerin (ağaç, kaya, kütük…), birbirinin ve Feza'nın içine girmez: yumuşakça yana kayar */
+  var IV = { x: 0, y: 0, z: 0, n: 0 };
+  function ayir(e, pay) {
+    var r = 0.36 * e.b + 0.06, i, q, dx, dz, u, en, s = Math.sin(e.yon) * 0.3 * e.b, c = Math.cos(e.yon) * 0.3 * e.b, x = e.x, z = e.z;
+    if (DV.kati && DV.kati.it) for (i = -1; i < 2; i += 2) { DV.kati.it(e.x + s * i, e.y + 0.05, e.z + c * i, r, 0.9 * e.b, IV, 'cevre'); e.x = IV.x - s * i; e.z = IV.z - c * i; }
+    for (i = 0; i < L.length; i++) { q = L[i]; if (q === e || Math.abs(q.z - e.z) > 2) continue; dx = e.x - q.x; dz = e.z - q.z; u = Math.sqrt(dx * dx + dz * dz); en = 0.62 * (e.b + q.b); if (u < en) { if (u < 0.01) { dx = 1; u = 1; } u = (en - u) / u * (pay || 0.5); e.x += dx * u; e.z += dz * u; } }
+    if (x !== e.x || z !== e.z) { e.m = -e.z; e.d = e.x - Y.egri(e.m); }
+  }
+  function yerlesik() { // ilk yer: hiçbir şeyin içinde değil
+    for (var k = 0; k < 6; k++) L.forEach(function (e) { ayir(e, 0.6); }); L.forEach(function (e) { e.m0 = e.m; e.d0 = e.d; e.y = yer(e.x, e.z); }); }
+  function kapsuller(yaz) { // Feza da onların içinden geçemez
+    var o = DV.durum.oyuncu; for (var i = 0; i < L.length; i++) { var e = L[i]; if (Math.abs(e.z - o.z) > 9) continue; var T = TUR[e.tur], b = e.b * T.ol, s = Math.sin(e.yon), c = Math.cos(e.yon), g = (T.iki ? 0.22 : 0.34) * b, h = e.y + (T.iki ? 0.5 : 0.42) * b; yaz(e.x - s * g, h, e.z - c * g, e.x + s * g, h, e.z + c * g, (T.iki ? 0.2 : 0.27) * b); }
+  }
   function iris(e) { return e.f - Math.floor(e.f); }
 
   function kur(c) {
@@ -82,7 +96,7 @@
         fragmentShader: '#include <common>\nvarying vec2 vU; varying float vG;\nvoid main() { float r = length( vU ), a = 1.0 - smoothstep( 0.15, 1.0, r ); gl_FragColor = vec4( 0.10, 0.09, 0.24, a * a * vG ); }' });
       leke = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), lm, N); leke.setColorAt(0, ren.setRGB(1, 1, 1)); leke.instanceColor.setUsage(THREE.DynamicDrawUsage); leke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); leke.frustumCulled = false; leke.renderOrder = 1; leke.name = 'cevre_leke'; S.add(leke);
       DV.on('davul', function () { davulT = 0; }); DV.on('sifirla', function () { L.forEach(eve); });
-      hazir = API.hazir = true; for (i = 0; i < N; i++) { L[i].gr = 1; } guncelle(0.016, 0, c, true);
+      hazir = API.hazir = true; if (DV.kati) DV.kati.canli('cevre', kapsuller); DV.on('hazir', yerlesik); for (i = 0; i < N; i++) { L[i].gr = 1; } guncelle(0.016, 0, c, true);
     });
   }
 
@@ -100,6 +114,7 @@
     }
     e.hiz = yak(e.hiz, hizY, hizY > e.hiz ? 7 : 5, dt);
     if (e.hiz > 0.05) { e.x += Math.sin(e.yon) * e.hiz * dt; e.z += Math.cos(e.yon) * e.hiz * dt; e.m = -e.z; e.d = e.x - Y.egri(e.m); }
+    if (uz < 60) { ayir(e); if (e.hiz > 0.6 && uz < 30 && DV.bitki) DV.bitki.it(e.x, e.z, 0.55 + 0.5 * e.b, 0.75); }
     var gordu = uz < 19 || e.sey, bakA = fark(e.yon, Math.atan2(dx, dz)), dur = e.hiz < 0.3;
     if (dur && e.goz > 0) { e.goz -= dt; hy = Math.atan2(dx, dz); hed = 1; } // koşup durunca dönüp Feza'ya bakar
     else if (dur && gordu && Math.abs(bakA) > 1.5 && uz < 12) { hy = e.yon + bakA * 0.6; hed = 0.5; }

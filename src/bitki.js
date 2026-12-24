@@ -47,9 +47,10 @@
     if (PC) { var n = T.lod.length, S0 = T.lod.map(function (x, i) { return /^uzak/.test(x[0]) ? x[2] * 1.5 : i < n - 1 && i === 0 ? x[2] * (T.govde ? 4 : 3.4) : x[2] * 2.5; });
       T.lod.forEach(function (x, i) { x[1] = i ? S0[i - 1] : 0; x[2] = S0[i]; }); if (T.golge) { if (!alcak) T.golge = T.golge.replace(/1$/, '0'); T.gm = T.govde ? 135 : alcak ? 60 : 85; } }
     else { if (/^(egrelti|uzun|genisA|genisB)$/.test(t)) T.golge = null;
-      if (/^(cicek[ABCV]|manoagac|devlale|saz)$/.test(t)) { var bit = T.lod[0][2]; T.lod = [[t, 0, 10], [t + 'U', 10, bit]]; }
+      if (/^(cicek[ABCVI]|manoagac|devlale|saz)$/.test(t)) { var bit = T.lod[0][2]; T.lod = [[t, 0, 10], [t + 'U', 10, bit]]; }
       if (t === 'egrelti') { T.lod[0][2] = T.lod[1][1] = 9; }
       if (T.lod.length > 1) { var y = Math.round(T.lod[0][2] * 0.82); T.lod[0][2] = y; T.lod[1][1] = y; } // iPad: en ayrıntılı düzey biraz daha yakında biter (üçgen bütçesi)
+      var kis_ = { ot: 36, egrelti: 46, uzun: 50, genisA: 42, genisB: 42, cicekA: 32, cicekB: 32, cicekC: 32, cicekV: 48, cicekI: 36, manoagac: 44, devlale: 44, agacegr: 78, sikad: 62, devegr: 60, basak: 46 }[t]; if (kis_) T.lod[T.lod.length - 1][2] = kis_; // iPad: uzak alt bitki biraz erken biter (üçgen bütçesi)
       T.gm = T.govde ? 46 : t === 'devegr' ? 21 : 30; } });
   var ITN = 7, SILN = 5;
   var U = { // bütün bitki malzemelerinin ortak değerleri
@@ -67,8 +68,11 @@
   var TEPE = `
 attribute vec4 iA; attribute vec4 iB; attribute vec4 aRenk;   // iA: x y z dönüş | iB: en boy tohum ton
 uniform vec4 uIt[ ${ITN} ]; uniform vec4 uSil[ ${SILN} ]; uniform vec4 uSilB[ ${SILN} ]; uniform vec3 uKam; uniform vec4 uGor; uniform vec4 uAra; uniform float uEs;
-#ifdef BI_CALI
-attribute vec3 _merkez;
+#if defined( BI_CALI ) || defined( BI_KART )
+attribute vec3 _merkez;   // çalı: kümenin ortası · öbürleri: yaprağın dala bağlandığı nokta
+#endif
+#ifdef BI_KART
+attribute vec4 _uc;       // yaprağın ortası ve yarıçapı
 #endif
 varying vec4 vRk; varying float vEr;
 ${IKI ? DV.arazi.PAL2 : B3 ? PAL3 : ''}
@@ -140,6 +144,21 @@ vec3 biYer( vec3 p0 ) {
 		kalin *= mix( 0.28, 1.0, smoothstep( 0.8, 4.0, distance( uKam.xz, iA.xz ) ) ); // kameranın dibindeki dev eğrelti çömelir: görüşü kapatmaz
 	#endif
 	vec3 p = biDon( p0 * vec3( en * kalin, iB.y * min( kalin, 1.0 ), en * kalin ) ) + iA.xyz;
+	#if defined( BI_KART ) && ! defined( BI_GOLGE )   // merceğe ya da kamera-Feza hattına giren yaprak ağ gibi saydamlaşmaz: tek tek, dalına doğru toplanır
+	{
+		vec3 ko = vec3( en * kalin, iB.y * min( kalin, 1.0 ), en * kalin ), kb = biDon( _merkez * ko ) + iA.xyz, km = biDon( _uc.xyz * ko ) + iA.xyz - uKam; float kr = _uc.w * max( ko.x, ko.y ) * 0.7, ku = length( km );
+		if ( ku < 40.0 ) {
+			#ifdef BI_TAC
+			float ks = smoothstep( 1.2, 4.2, ku - kr );
+			#else
+			float ks = smoothstep( 0.35, 1.7, ku - kr );
+			#endif
+			vec3 kf = uGor.xyz - uKam; float kt = dot( km, kf ) / max( dot( kf, kf ), 0.01 );
+			if ( kt > 0.0 && kt < 1.0 ) ks *= mix( 1.0, smoothstep( 0.15, 0.95, length( km - kf * kt ) - kr ), smoothstep( 1.0, 0.94, kt ) );
+			p = kb + ( p - kb ) * ks;
+		}
+	}
+	#endif
 	#if defined( BI_CALI ) && ! defined( BI_GOLGE )
 	if ( uv.x > 0.75 && uv.y > 0.75 ) {                            // yaprak kümesi kameraya döner: hiçbir açıdan ince ya da boru gibi görünmez
 		vec3 m0 = biDon( _merkez * vec3( iB.x, iB.y, iB.x ) ) + iA.xyz, on = normalize( uKam - m0 ), sg = normalize( cross( vec3( 0.0, 1.0, 0.0 ), on ) ), yu = cross( on, sg );
@@ -202,7 +221,10 @@ vec3 biYer( vec3 p0 ) {
 `;
   function yamaTepe(sh, golge) {
     sh.vertexShader = sh.vertexShader.replace('void main() {', (golge ? '#include <fog_pars_vertex>\n' : '') + TEPE + 'void main() {')
-      .replace('#include <beginnormal_vertex>', golge ? '#include <beginnormal_vertex>' : 'vec3 objectNormal = biDon( normal );')
+      .replace('#include <beginnormal_vertex>', golge ? '#include <beginnormal_vertex>' : `vec3 objectNormal = biDon( normal );
+	#if defined( BI_KART ) && ! defined( BI_TAC )   // uzakta minik yaprakların her biri başka ışık alıp kumlanıyordu: öbek tek, yuvarlak bir çalı gibi aydınlanır
+	{ vec3 bq = biDon( position ); float bk = smoothstep( 13.0, 34.0, distance( uKam.xz, iA.xz ) ); bq.y = max( bq.y, 0.0 ) * 0.55 + 0.35 * length( bq.xz ) + 0.05; objectNormal = normalize( mix( objectNormal, normalize( bq ), 0.9 * bk ) ); }
+	#endif`)
       .replace('#include <begin_vertex>', 'vec3 transformed = biYer( position );');
   }
   /* erimeler desensiz: örtme payı (alpha-to-coverage) ile, nokta eşiği yok. Feza'yı kapatan yerde açılan delik (senaryo_kamera: DV.kamera.delik) */
@@ -221,10 +243,8 @@ vec3 biYer( vec3 p0 ) {
       Object.assign(sh.uniforms, U, { uAra: uAra, uEs: uEs }); yamaTepe(sh, false);
       sh.fragmentShader = sh.fragmentShader.replace('void main() {', PARCA)
         .replace('#include <map_fragment>', `#include <map_fragment>
-	#ifdef BI_TAC   // kameranın dibine giren dal erir: Feza'yı ve dinozoru örtmez
-	float biO = vEr * smoothstep( 2.0, 6.0, length( vViewPosition ) );
-	#elif defined( BI_DEV )
-	float biO = vEr * smoothstep( 0.8, 2.6, length( vViewPosition ) );
+	#ifdef BI_KART
+	float biO = vEr;
 	#else
 	float biO = vEr * smoothstep( 0.45, 2.0, length( vViewPosition ) );
 	#endif
@@ -235,7 +255,7 @@ vec3 biYer( vec3 p0 ) {
 		#endif
 		vec2 tx = vMapUv * ${PC ? '2048.0' : '1024.0'}, dx = dFdx( tx ), dy = dFdy( tx ); diffuseColor.a *= 1.0 + 0.22 * clamp( 0.5 * log2( max( dot( dx, dx ), dot( dy, dy ) ) ), 0.0, 5.0 ); }   // uzakta yaprak seyrelmesin
 	#ifdef BI_DEV   // uzaktaki dev eğrelti: ince mürekkep çizgileri koyu griye karışmasın, aradaki delikler kapansın
-	{ float ud = smoothstep( 22.0, 62.0, length( vViewPosition ) ); diffuseColor.a *= 1.0 + 0.7 * ud; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.10, 0.40, 0.09 ) * ( 0.75 + 0.9 * diffuseColor.g ), 0.62 * ud ); }
+	{ float ud = smoothstep( 14.0, 38.0, length( vViewPosition ) ); diffuseColor.a *= 1.0 + 0.7 * ud; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.10, 0.40, 0.09 ) * mix( 0.75 + 0.9 * diffuseColor.g, 1.12, 0.8 * ud ), 0.94 * ud ); }
 	#endif
 	diffuseColor.rgb *= vRk.rgb;
 	#ifdef BI_BAHAR
@@ -245,7 +265,9 @@ vec3 biYer( vec3 p0 ) {
 	#endif`)
         // uzaktaki ağaç düz bir resimdir: dünyaya sabit gök delikleri (goruntu.js) onda düz çapraz kesik olur, tacı yarım bırakır → resimde kapalı
         .replace('#include <alphatest_fragment>', (uzak ? '#undef DV_BITKI\n#include <alphatest_fragment>\n#define DV_BITKI ' + (isik || 0.4).toFixed(3) : '#include <alphatest_fragment>') + '\n\t' + ERI)
-        .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
+        .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
+        // uzakta pürüz haritası piksel piksel ışık/gölge beneği yapıyordu (çalılar kumlu görünüyordu): uzaklaştıkça düzleşir
+        .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * ( 1.0 - smoothstep( 9.0, 26.0, length( vViewPosition ) ) );'));
     };
     // küçük alt bitki: mürekkebi dokusunda boyalı; son geçişin çizgisi onları kara dikene çeviriyordu
     if (cizgisiz) { m.alphaToCoverage = false; m.defines.BI_ACIK = 1; }
@@ -255,7 +277,7 @@ vec3 biYer( vec3 p0 ) {
   function kabukYama(m, uAra, uEs, yakin) {
     m.defines.BI_KABUK = 1; if (yakin) { m.defines.BI_DELIK = 1; m.alphaToCoverage = true; } // delik yalnız yakındaki gövdede (uzakta discard yok: iPad'de gizli yüz elemesi çalışsın)
     m.onBeforeCompile = function (sh) {
-      Object.assign(sh.uniforms, U, { uAra: uAra, uEs: uEs }); yamaTepe(sh, false);
+      Object.assign(sh.uniforms, U, { uAra: uAra, uEs: uEs }); yamaTepe(sh, false); if (DV.kesilmezYama) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', DV.kesilmezYama); // merceğe yakın gövde ortadan kesilip içi görünmez
       sh.fragmentShader = sh.fragmentShader.replace('void main() {', PARCA)
         .replace('#include <map_fragment>', `#include <map_fragment>
 	#ifdef BI_DELIK
@@ -362,6 +384,17 @@ vec3 biYer( vec3 p0 ) {
     return m;
   }
 
+  /* yaprak kartları: her bağlı parçanın dala bağlandığı yer (_merkez) ve ortası + yarıçapı (_uc) → gölgelendirici yaprağı tek tek toplayabilir */
+  function kartla(g) {
+    if (!g || g.attributes._uc) return; var P = g.attributes.position, E = g.attributes.aRenk, I = g.index.array, n = P.count, U = new Int32Array(n), i, k, K = {}, A = new Float32Array(n * 3), M = new Float32Array(n * 4);
+    function f(a) { while (U[a] !== a) a = U[a] = U[U[a]]; return a; }
+    for (i = 0; i < n; i++) U[i] = i; for (i = 0; i < I.length; i += 3) { U[f(I[i])] = f(I[i + 1]); U[f(I[i + 1])] = f(I[i + 2]); }
+    for (i = 0; i < n; i++) { k = f(i); var o = K[k] || (K[k] = { e: 9, n: 0, b: [0, 0, 0], x: [1e9, 1e9, 1e9], y: [-1e9, -1e9, -1e9], r: 0 }), e = E.getW(i), v = [P.getX(i), P.getY(i), P.getZ(i)];
+      if (e < o.e - 0.012) { o.e = e; o.n = 0; o.b = [0, 0, 0]; } if (e < o.e + 0.012) { o.n++; for (var j = 0; j < 3; j++) o.b[j] += v[j]; } for (j = 0; j < 3; j++) { o.x[j] = Math.min(o.x[j], v[j]); o.y[j] = Math.max(o.y[j], v[j]); } }
+    for (k in K) { o = K[k]; o.b = o.b.map(function (q) { return q / o.n; }); o.m = [0, 1, 2].map(function (j) { return (o.x[j] + o.y[j]) / 2; }); o.r = Math.hypot(o.y[0] - o.x[0], o.y[1] - o.x[1], o.y[2] - o.x[2]) / 2; }
+    for (i = 0; i < n; i++) { o = K[f(i)]; A.set(o.b, i * 3); M.set(o.m, i * 4); M[i * 4 + 3] = o.r; }
+    g.setAttribute('_merkez', new THREE.BufferAttribute(A, 3)); g.setAttribute('_uc', new THREE.BufferAttribute(M, 4));
+  }
   /* ---------- yaprak yığınları (üçboynuz dağıtır): tek çizim, örnek başına bir tepe ---------- */
   var yig = null, yigin = [], ygM = new THREE.Matrix4(), ygQ = new THREE.Quaternion(), ygP = new THREE.Vector3(), ygS = new THREE.Vector3(), YE = new THREE.Vector3(0, 1, 0);
   function yiginGeo() {
@@ -406,11 +439,13 @@ vec3 biYer( vec3 p0 ) {
     var seyrelt = SEYRELT[tur]; // sakin zemin: dikenli halı yerine az sayıda iri öbek
     if (seyrelt) { if ((tohum * 7.31) % 1 < seyrelt) return; if (tur === 'egrelti' && Math.abs(x - Y.egri(-z)) > 6) { s *= 1.5; sy *= 1.45; } }
     var gx = Math.floor(x / GOZE), gz = Math.floor(z / GOZE), k = gx + ',' + gz, g = HUC[k] || (HUC[k] = { x: (gx + 0.5) * GOZE, z: (gz + 0.5) * GOZE, y0: 1e9, y1: -1e9, t: {} });
+    if (/^(agac[ABC]|egricam|agacegr|sikad|kok)$/.test(tur) && !yuk) KT.push([tur, x, z, s, sy, yon]);
     var y = Y.yukseklik(x, z) - (tur === 'ot' || tur === 'basak' ? 0.035 : 0) + (yuk || 0); g.y0 = Math.min(g.y0, tur === 'sacak' ? y - 4 : y); g.y1 = Math.max(g.y1, y); (g.t[tur] = g.t[tur] || []).push(x, y, z, yon, s, sy, tohum, ton);
   }
   var kovaE = {};
   function kovaKur() { Y.ENGEL.forEach(function (e) { var b = Math.floor(e.m / 20); for (var j = b - 1; j <= b + 1; j++) (kovaE[j] = kovaE[j] || []).push(e); }); }
   function engelde(m, d, pay, kucuk) { // pay: bitkinin yarıçapı
+    var CY = DV.cevre && DV.cevre.YER; if (CY) for (var c = 0; c < CY.length; c++) { var cm = m - CY[c][1], cd = d - CY[c][2], cr = 0.62 * CY[c][3] + pay * 0.5; if (cm * cm + cd * cd < cr * cr) return true; } // yol kenarı dinozorunun durduğu yer
     var K = kovaE[Math.floor(m / 20)] || [];
     for (var i = 0; i < K.length; i++) {
       var e = K[i], dm = m - e.m, dd = d - e.d, r2 = dm * dm + dd * dd, t = e.tur;
@@ -428,6 +463,7 @@ vec3 biYer( vec3 p0 ) {
     if (B3) return false;
     if (IKI) return m > Y.NEHIR.m0 - 6 && m < Y.NEHIR.m1 + 6 && Math.abs(d) < Y.NEHIR.su(m, d < 0 ? -1 : 1) + 0.5 + pay * 0.3;
     if (m > Y.NEHIR.m0 - 2 && m < Y.NEHIR.m1 + 2) return true;
+    if ((m - 658.6) * (m - 658.6) + (d - 6) * (d - 6) < Math.pow(3.0 + pay * 0.5, 2)) return true; // derenin sonundaki gölet
     if (m > 575 && m < 658 && (Math.abs(d) < 3.6 + pay * 0.5 || (d > 3.9 - pay * 0.5 && d < 6.9 + pay * 0.5))) return true; // kaydırak oluğu ve dere
     return false;
   }
@@ -443,6 +479,24 @@ vec3 biYer( vec3 p0 ) {
   function agacYakin(x, z, r) { var a = Math.floor(x / 10), b = Math.floor(z / 10); for (var i = a - 1; i <= a + 1; i++) for (var j = b - 1; j <= b + 1; j++) { var K = agKova[i + ',' + j]; if (K) for (var k = 0; k < K.length; k++) { var q = K[k], u = r + q.r; if ((q.x - x) * (q.x - x) + (q.z - z) * (q.z - z) < u * u) return true; } } return false; }
   /* GÖKYÜZÜ KORİDORU (gökkuşağı): tepe boyu yoldan yana uzaklaştıkça yükselir; ileride orman V biçiminde açılır */
   var TAVAN = 4, EGIM = 0.24;
+  /* KATILAR: gövde ve kökler, gerçekten çizilen ağdan ölçülür (elle yarıçap yok). gv: {tür: ağ}. Yolun 12 m yanına kadar */
+  var KT = []; // [tür, x, z, en, boy, dönüş]
+  function katiYaz(gv) {
+    if (!DV.kati) return; var OL = {};
+    function kesit(ad, y0, y1) { // ağın y0..y1 (model birimi) arasındaki yatay kesiti: orta ve yarıçap (dışa taşan son %4 sayılmaz)
+      var k = ad + y0.toFixed(1) + '_' + y1.toFixed(1); if (OL[k]) return OL[k]; var g = gv[ad], P = g.attributes.position, I = g.index.array, Q = [], i, j;
+      for (i = 0; i < I.length; i += 3) for (j = 0; j < 3; j++) { var a = I[i + j], b = I[i + (j + 1) % 3], ya = P.getY(a), yb = P.getY(b); for (var h = 0; h <= 2; h++) { var y = y0 + (y1 - y0) * h / 2; if ((ya - y) * (yb - y) > 0 || Math.abs(ya - yb) < 1e-5) continue; var t = (y - ya) / (yb - ya); Q.push([P.getX(a) + (P.getX(b) - P.getX(a)) * t, P.getZ(a) + (P.getZ(b) - P.getZ(a)) * t]); } }
+      if (!Q.length) return OL[k] = { x: 0, z: 0, r: 0 }; var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; Q.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); });
+      var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, R = Q.map(function (q) { return Math.hypot(q[0] - cx, q[1] - cz); }).sort(function (a, b) { return a - b; }); return OL[k] = { x: cx, z: cz, r: R[Math.floor((R.length - 1) * 0.96)] }; }
+    KT.forEach(function (o) {
+      var x = o[1], z = o[2], en = o[3], sy = o[4], c = Math.cos(o[5]), s = Math.sin(o[5]), y = Y.yukseklik(x, z), t = o[0], ad = t === 'kok' ? 'kok' : t === 'egricam' ? 'egricam0_g' : t + '0_g', k, w; if (Math.abs(x - Y.egri(-z)) > Y.yariEn(-z) + 12) return;
+      if (t === 'agacegr' || t === 'sikad') { DV.kati.ekle({ ad: t, x: x, z: z, r: (t === 'sikad' ? 0.36 : 0.29) * en, y0: y - 0.5, y1: y + (t === 'sikad' ? 0.6 : 3.4) * sy }); return; }
+      if (!gv[ad]) return;
+      if (t === 'kok') { w = kesit(ad, 0.26 / sy, 0.6 / sy); if (w.r) DV.kati.ekle({ ad: 'kok', x: x, z: z, r: w.r * en, y0: y - 0.5, y1: y + 0.62 }); return; } // alçak uçların üstünden yürünür
+      var once = null; [0.3, 1.3, 2.6, 4.2].forEach(function (h) { k = kesit(ad, h / sy, (h + 0.25) / sy); if (!k.r) return; var q = { x: x + (c * k.x + s * k.z) * en, y: y + h, z: z + (-s * k.x + c * k.z) * en, r: k.r * en };
+        if (once) { if (t === 'egricam') DV.kati.ekle({ ad: t, tur: 'kapsul', x0: once.x, y0: once.y - (once.y - y < 0.5 ? 0.5 : 0), z0: once.z, x1: q.x, y1: q.y, z1: q.z, r: (once.r + q.r) / 2 }); else if (once.y - y < 0.5) DV.kati.ekle({ ad: t, x: x, z: z, r: once.r, y0: y - 0.5, y1: q.y }); else if (once.y - y < 2) DV.kati.ekle({ ad: t, x: x, z: z, r: once.r, y0: once.y, y1: y + (t === 'agacC' ? 3.2 : 14) }); } once = q; });
+    });
+  }
   function agacEkle(tur, x, z, r, sy, yon, ton, tohum, engel) {
     var H = (tur === 'agacC' ? 13.5 : 34) * sy, Hm = TAVAN + EGIM * Math.abs(x - Y.egri(-z)); if (IKI) { Hm = tavan2(-z, Math.abs(x - Y.egri(-z))); if (engel) H = 0; } else if (B3) Hm = -z < 210 ? 3.4 + 0.17 * Math.abs(x - Y.egri(-z)) : 4 + 0.22 * Math.abs(x - Y.egri(-z)); // koca yanardağ hep görünür
     if (engel && !IKI) ton = -0.01 - ton; // yol üstündeki dev gövde: tam boy (ucu ekranın üstünden çıkar), dalsız taçsız (eksi ton)
@@ -563,19 +617,19 @@ vec3 biYer( vec3 p0 ) {
     for (i = 0; i < 6; i += uzak ? 2 : 1) B.serit([0, -0.03, 0], i * 1.05 + 0.3, function (t) { return [t * 0.4, Math.sin(t * 2.2) * 0.32, 0.05 * Math.sin(Math.PI * Math.min(0.98, t * 0.9 + 0.08))]; }, i % 2 ? yesil : acik, 4, 0.5);
     return B.geo();
   }
-  function isilGeo() { // zirvenin minik ışıldayan yıldız çiçekleri
+  function isilGeo(sade) { // sade: iPad'de 10 m'den öte: aynı çiçekler, yan yaprakçık ve göbek yok // zirvenin minik ışıldayan yıldız çiçekleri
     var B = new Bic(!PC), r = DV.rasgele(101), yesil = RK('#4a8a6a'), beyaz = RK('#ffffff'), i, j;
     for (i = 0; i < 6; i++) { var a = i * 1.1 + r(), q = i ? 0.12 + 0.2 * r() : 0, x = Math.cos(a) * q, z = Math.sin(a) * q, h = 0.12 + 0.16 * r(), R = 0.075 + 0.03 * r(), bay = i % 3 === 2 ? 2 : 1;
       B.sap([x * 0.7, -0.04, z * 0.7], [x, h, z], 0.009, yesil, 0.6);
-      for (j = 0; j < 5; j++) B.serit([x, h, z], j * 1.2566 + a, function (t) { return [t * R, t * R * 0.55, R * 0.42 * Math.sin(Math.PI * Math.min(0.95, 0.18 + t * 0.78))]; }, beyaz, 2, 0.6, bay);
-      B.top([x, h + 0.015, z], 0.02, 0.016, RK('#fff2b0'), 0.6, 5, 3); B.serit([x * 0.6, 0, z * 0.6], a + 1, function (t) { return [t * 0.13, Math.sin(t * 2.4) * 0.07, 0.03 * Math.sin(Math.PI * Math.min(0.98, t * 0.9 + 0.08))]; }, yesil, 2, 0.4); }
+      for (j = 0; j < 5; j++) B.serit([x, h, z], j * 1.2566 + a, function (t) { return [t * R, t * R * 0.55, R * 0.42 * Math.sin(Math.PI * Math.min(0.95, 0.18 + t * 0.78))]; }, beyaz, sade ? 1 : 2, 0.6, sade ? 1 : bay);
+      if (!sade) B.top([x, h + 0.015, z], 0.02, 0.016, RK('#fff2b0'), 0.6, 5, 3); if (!sade) B.serit([x * 0.6, 0, z * 0.6], a + 1, function (t) { return [t * 0.13, Math.sin(t * 2.4) * 0.07, 0.03 * Math.sin(Math.PI * Math.min(0.98, t * 0.9 + 0.08))]; }, yesil, 2, 0.4); }
     return B.geo();
   }
   /* ---------- 3. BÖLÜM yerleşimi ---------- */
   function yerlestir3() {
     kovaKur(); var K = Y.KRATER, KR = Y.KOR, AZ = PC ? 1 : 0.6;
     /* bitkisiz yerler: kara kum, kor nehri, krater; traverten düzlük (200-290) ve bazalt sahne (290-356) */
-    function bos(m, d) { var a = Math.abs(d); return (m > 446 && m < 606) || (m > KR.m0 - 7 && m < KR.m1 + 7) || (m > 842 && Math.hypot(m - K.m, d) < K.r + 6) || (m > 199 && m < 291 && a < 12.3) || (m >= 291 && m < 358 && a < 11.3); }
+    function bos(m, d) { var a = Math.abs(d); return (m > 446 && m < 606) || (m > KR.m0 - 7 && m < KR.m1 + 7) || (m > 800 && Math.hypot(m - Y.DAG.m, d) < Y.DAG.r0 + 2) || (m > 199 && m < 291 && a < 12.3) || (m >= 291 && m < 358 && a < 11.3); }
     function kon(tur, m, d, s, sy, pl, tohum, yon) { var x = Y.egri(m) + d; if (bos(m, d)) return false; koy(tur, x, -m, s, sy, yon, pl, tohum); return true; }
     var P_ = 0.5 / 8, KIZIL = 2.5 / 8, ISIL = 4.5 / 8, ALTIN = 6.5 / 8;
     function manz(m, d) { return m > 206 && m < 285 && d < -12; } // vadi manzarası: seyrek ve alçak
@@ -621,13 +675,18 @@ vec3 biYer( vec3 p0 ) {
       for (m = 360; m < 446; m += 4 + 3 * r()) { obek('cicekV', m, yan * (Y.yariEn(m) + 0.5 + 1.4 * r()), PC ? 3 : 2, 1.15, 2.2, KIZIL); if (r() < 0.5 * AZ) obek('cicekV', m + 1.5, yan * (Y.yariEn(m) + 4 + 7 * r()), PC ? 4 : 2, 1.5, 4, KIZIL); }
       for (m = 607; m < 792; m += 6 + 5 * r(), k++) obek('cicekV', m, yan * (Y.yariEn(m) + 0.4 + 1.6 * r()), m > 668 ? 3 : 2, 1.05, 2.2, m > 668 && k % 3 === 0 ? 5.5 / 8 : KIZIL); // kor kıyısı ve sırt: seyrek
       /* eğri büğrü çamlar */
-      for (m = 362 + 5 * r(); m < 776; m += (m < 446 ? 11 : 19) + 9 * r()) { if (m > 440 && m < 676) { m = 676; continue; } d = yan * (Y.yariEn(m) + 3.2 + 7 * r() * r()); var x = Y.egri(m) + d; if (engelde(m, d, 1.5) || egim(x, -m) > 1.1) continue; var s = 0.3 + 0.12 * r(), sy = 0.15 + 0.07 * r(), y = (yan > 0 ? 3.14 : 0) + (r() - 0.5) * 1.6;
+      for (m = 362 + 5 * r(); m < 776; m += (m < 446 ? 11 : 19) + 9 * r()) { if (m > 440 && m < 676) { m = 676; continue; } d = yan * Math.max(14.5 + 5 * r(), Y.yariEn(m) + 3.2 + 7 * r() * r()); var x = Y.egri(m) + d; if (engelde(m, d, 1.5) || egim(x, -m) > 1.1) continue; var s = 0.3 + 0.12 * r(), sy = 0.15 + 0.07 * r(), y = (yan > 0 ? 3.14 : 0) + (r() - 0.5) * 1.6;
         koy('egricam', x, -m, s, sy, y, 0.2 + 0.6 * r(), r()); var o = { x: x, y: Y.yukseklik(x, -m), z: -m, r: 0.5, tur: 'agacA', engel: false }, kk = Math.floor(x / 10) + ',' + Math.floor(-m / 10); agaclar.push(o); (agKova[kk] = agKova[kk] || []).push(o); }
     });
     /* gayzer bahçesi: düzlüğün iki kıyısında sazlık */
     for (i = 0; i < 230; i++) { m = 201 + 87 * r(); d = (i % 2 ? 1 : -1) * (12.4 + 4 * r() * r()); if (Math.sin(m * 0.4 + d * 0.3) < -0.1 || engelde(m, d, 0.5, true) || egim(Y.egri(m) + d, -m) > 1.2) continue; var s2 = 0.75 + 0.4 * r(); kon('saz', m, d, s2, s2 * (0.8 + 0.3 * r()), r(), r(), r() * 6.28); }
     /* zirve: minik ışıldayan çiçekler; sırtın son kıvrımında başlar */
-    for (i = 0; i < 330 * AZ; i++) { m = 770 + 78 * Math.sqrt(r()); d = (r() * 2 - 1) * (Y.yariEn(m) + 3); if (Math.abs(d) < 3.6 || gurz(Y.egri(m) * 2 + d * 2.4, m * 2.4) < 0.42 || engelde(m, d, 0.4, true) || egim(Y.egri(m) + d, -m) > 1) continue; var s3 = 1.3 + 1.0 * r(); kon('cicekI', m, d, s3, s3, ISIL, r(), r() * 6.28); }
+    for (i = 0; i < 330 * AZ; i++) { m = 770 + 92 * Math.sqrt(r()); d = (r() * 2 - 1) * (Y.yariEn(m) + 3); if (Math.abs(d) < 3.6 || m > 826 && Math.abs(d) < 7 || gurz(Y.egri(m) * 2 + d * 2.4, m * 2.4) < 0.42 || engelde(m, d, 0.4, true) || egim(Y.egri(m) + d, -m) > 1) continue; var s3 = 1.3 + 1.0 * r(); kon('cicekI', m, d, s3, s3, ISIL, r(), r() * 6.28); }
+    /* terasın iki yanı: alçaktan yükselen çiçek ve eğrelti kuşağı (ortası ve dağın önü açık) */
+    for (i = 0; i < (PC ? 420 : 130); i++) { m = 798 + 62 * r(); var yn = r() < 0.5 ? -1 : 1, ka = r(), ic2 = 11.5 + 11 * ka; d = yn * ic2; var tr3 = r(), b3 = r(), to3 = r(), y3 = r() * 6.28; if (gurz(Y.egri(m) * 2 + d * 1.7, m * 1.7) < 0.4 || engelde(m, d, 0.6, true) || egim(Y.egri(m) + d, -m) > 1) continue;
+      if (ic2 < 15) kon(tr3 < 0.6 ? 'cicekV' : 'cicekA', m, d, 0.8 + 0.4 * b3, 0.8 + 0.35 * b3, tr3 < 0.3 ? KIZIL : 5.5 / 8, to3, y3); else if (tr3 < 0.55) kon('egrelti', m, d, 0.7 + 0.4 * b3, 0.65 + 0.35 * b3, 0.3 + 0.5 * tr3, to3, y3); else if (tr3 < 0.85) kon('cicekV', m, d, 1.1 + 0.4 * b3, 1.2 + 0.4 * b3, KIZIL, to3, y3); else kon('sikad', m, d, 0.7 + 0.3 * b3, 0.7 + 0.3 * b3, 0.4, to3, y3); }
+    /* korun iki kıyısı, yolun dışında (|d| > 6.5): sıcak renkli çiçek öbekleri; yarığın içi ve yolun üstü boş */
+    for (i = 0; i < 150 * AZ; i++) { m = 612 + 44 * r(); d = (r() < 0.5 ? -1 : 1) * (6.5 + 13 * r()); var b4 = r(), to4 = r(), y4 = r() * 6.28, x4 = Y.egri(m) + d; if (Math.abs(m - KR.dm(d)) < KR.enF(d) + 2.6 || Y.yukseklik(x4, -m) < KR.y + 1.2 || gurz(x4 * 1.8, m * 1.8) < 0.42 || engelde(m, d, 0.5, true) || egim(x4, -m) > 0.95) continue; koy('cicekV', x4, -m, 0.9 + 0.5 * b4, 0.9 + 0.4 * b4, y4, b4 < 0.75 ? KIZIL : 5.5 / 8, to4); }
   }
   /* dekorun su çanakları, sütunları ve kristalleri (dekor bitkiden sonra yerleşir): içinden bitki çıkmasın */
   function dekorTemizle() {
@@ -751,7 +810,7 @@ vec3 biYer( vec3 p0 ) {
   function liste(ctx, geo, malz, tur, d0, d1, gec, golge, dm) {
     var top = 0, T = TUR[tur]; gozeler.forEach(function (g) { if (g.d[tur]) top += g.d[tur].length / 8; }); if (!top || !geo) return null;
     var kap = PC ? top : Math.min(top, golge ? 900 : /^(ot|basak)/.test(tur) ? 5200 : 2600), dizi = new Float32Array(kap * 8), ib = new THREE.InstancedInterleavedBuffer(dizi, 8, 1); ib.setUsage(THREE.DynamicDrawUsage);
-    var g = new THREE.InstancedBufferGeometry(); g.index = geo.index; ['position', 'normal', 'uv', 'aRenk'].forEach(function (a) { g.setAttribute(a, geo.attributes[a]); }); if (geo.attributes._merkez) g.setAttribute('_merkez', geo.attributes._merkez);
+    var g = new THREE.InstancedBufferGeometry(); g.index = geo.index; ['position', 'normal', 'uv', 'aRenk'].forEach(function (a) { g.setAttribute(a, geo.attributes[a]); }); if (geo.attributes._merkez) g.setAttribute('_merkez', geo.attributes._merkez); if (geo.attributes._uc) g.setAttribute('_uc', geo.attributes._uc);
     g.setAttribute('iA', new THREE.InterleavedBufferAttribute(ib, 4, 0)); g.setAttribute('iB', new THREE.InterleavedBufferAttribute(ib, 4, 4)); g.instanceCount = 0;
     var me = new THREE.Mesh(g, malz); me.frustumCulled = false; me.matrixAutoUpdate = false; me.name = 'bitki_' + tur + (golge ? '_golge' : '_' + d0); me.receiveShadow = !golge && d0 < 60; if (!golge && !malz.defines.BI_KABUK) me.renderOrder = 1 + d0 / 1000; // yapraklar gövde, zemin ve kahramanlardan sonra, yakındaki önce: örtülen yaprak boyanmaz
     var l = { m: me, g: g, ib: ib, dizi: dizi, kap: kap, tur: tur, T: T, d0: d0, d1: d1, gec: gec, golge: !!golge, n: 0, iz: 0, ucg: geo.index.count / 3, ara: malz._ara || null, z0: malz._ara ? malz._ara.value.z : d1, tasti: false,
@@ -803,7 +862,7 @@ vec3 biYer( vec3 p0 ) {
   function it(x, z, r, guc) { var a = U.uIt.value, i, en = -1; for (i = 2; i < ITN; i++) if (a[i].w > 0.02 && Math.hypot(a[i].x - x, a[i].y - z) < 1.2) { en = i; break; } if (en < 0) { en = itS; itS = itS + 1 >= ITN ? 2 : itS + 1; } a[en].set(x, z, r || 1, guc == null ? 1 : guc); }
   function silk(x, z, r, guc) { U.uSil.value[silS].set(x, z, 0, guc); U.uSilB.value[silS].x = r; silS = (silS + 1) % SILN; }
 
-  DV.bitki = { it: it, silk: silk, govdeler: agaclar, _liste: L,
+  DV.bitki = { it: it, uIt: U.uIt, silk: silk, govdeler: agaclar, _liste: L,
     bilgi: function () { var c = 0, u = 0, gc = 0, gu = 0, ay = {}; L.forEach(function (l) { if (!l.n) return; if (l.golge) { gc++; gu += l.n * l.ucg; } else { c++; u += l.n * l.ucg; ay[l.m.name.slice(6) + (l.m.material.defines.BI_KABUK ? 'k' : '')] = [l.n, Math.round(l.n * l.ucg)]; } if (l.tasti) ay[l.m.name + '!'] = 'TASTI'; }); return { cizim: c, ucgen: Math.round(u), golgeCizim: gc, golgeUcgen: Math.round(gu), ayrinti: ay }; } };
   var gizliydi = false;
   DV.modul('bitki', {
@@ -821,9 +880,10 @@ vec3 biYer( vec3 p0 ) {
         var ara = { value: new THREE.Vector4(d0 || -2, d0 ? d0 + gec : -1, d1, d1 + gec) }, es = { value: T.es }, m;
         if (kabuk) m = kabukYama(new THREE.MeshStandardMaterial({ map: mK.map, normalMap: mK.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.95 }), ara, es, true); else m = yaprakYama(yaprakM(mY.map, d0 && !uzak && !PC ? null : mY.normalMap, uzak), ara, es, uzak, tur === 'cali', !PC && d0 && T.govde && !uzak ? 0.25 : 0, /^(ot|basak|uzun|yosun|atkuyruk|egrelti|genisA|genisB|devegr|egricam)$/.test(tur));
         if (!PC && d0 && T.govde && !kabuk && !uzak) { m.color.setScalar(0.85); m.roughness = 1; } // iPad'de gölge kısa: uzak tacın iç gölgesinin karşılığı
-        if (tur === 'kisa') m.defines.BI_BAHAR = 1; if (T.govde && !kabuk && !uzak) m.defines.BI_TAC = 1; if (tur === 'devegr' || tur === 'egricam') m.defines.BI_BUYUK = 1; m.name = 'bitki_' + tur; m._ara = ara; return m;
+        if (tur === 'kisa') m.defines.BI_BAHAR = 1; if (!kabuk && !uzak && tur !== 'cali') m.defines.BI_KART = 1; if (T.govde && !kabuk && !uzak) m.defines.BI_TAC = 1; if (tur === 'devegr' || tur === 'egricam') m.defines.BI_BUYUK = 1; m.name = 'bitki_' + tur; m._ara = ara; return m;
       }
-      var OZEL = {}; if (B3) { dev3Kur(G); OZEL.cicekV = volkanGeo(); OZEL.cicekVU = volkanGeo(true); OZEL.cicekI = isilGeo(); } Object.assign(OZEL, { cicekA: cicekGeo('cicekA'), cicekB: cicekGeo('cicekB'), cicekC: cicekGeo('cicekC'), saz: sazGeo(), kok: kokGeo(), devlale: devGeo('devlale'), manoagac: devGeo('manoagac'), otY: otGeo(false), otU: otGeo(true) });
+      for (var gk in G) if (!/^(uzak|cali)|_g$/.test(gk)) kartla(G[gk]);
+      var OZEL = {}; if (B3) { dev3Kur(G); ['devegr0', 'devegr1', 'egricam0_y', 'egricam1_y'].forEach(function (a) { var g = G[a]; if (g) { g.deleteAttribute('_uc'); g.deleteAttribute('_merkez'); kartla(g); } }); OZEL.cicekV = volkanGeo(); OZEL.cicekVU = volkanGeo(true); OZEL.cicekI = isilGeo(); if (!PC) OZEL.cicekIU = isilGeo(true); } Object.assign(OZEL, { cicekA: cicekGeo('cicekA'), cicekB: cicekGeo('cicekB'), cicekC: cicekGeo('cicekC'), saz: sazGeo(), kok: kokGeo(), devlale: devGeo('devlale'), manoagac: devGeo('manoagac'), otY: otGeo(false), otU: otGeo(true) });
       if (!PC) { ['cicekA', 'cicekB', 'cicekC'].forEach(function (t) { OZEL[t + 'U'] = cicekGeo(t, true); }); OZEL.manoagacU = devGeo('manoagac', true); OZEL.devlaleU = devGeo('devlale', true); OZEL.sazU = sazGeo(true); }
       for (var tur in TUR) {
         if (OZEL[TUR[tur].lod[0][0]]) { var O = TUR[tur]; O.lod.forEach(function (x0, xi) { var gc = 3, ar = { value: new THREE.Vector4(x0[1] ? x0[1] : -2, x0[1] ? x0[1] + gc : -1, xi === O.lod.length - 1 ? x0[2] * 0.66 : x0[2], x0[2] + gc) }, es0 = { value: O.es }, om = tur === 'kok' ? kabukYama(new THREE.MeshStandardMaterial({ map: mK.map, roughness: 0.95 }), ar, es0, false) : cicekM(ar, es0, tur === 'ot'); om._ara = ar; liste(ctx, OZEL[x0[0]], om, tur, x0[1], x0[2], gc); }); continue; }
@@ -833,7 +893,7 @@ vec3 biYer( vec3 p0 ) {
           else { var m = malz(tur, T, false, uzak, x[1], x[2], gec); m._ara.value.w = x[2] + ucta; if (sonu && !uzak) { m.defines.BI_SON = 1; m._ara.value.z = x[2] * 0.7; } if (tur === 'devegr') m.defines.BI_DEV = 1; liste(ctx, G[ad], m, tur, x[1], x[2], ucta); } });
         if (T.golge) (T.govde ? ['_g', '_y'] : ['']).forEach(function (s) { var kb = s === '_g', m = new THREE.MeshBasicMaterial({ side: kb ? THREE.FrontSide : THREE.DoubleSide, map: kb ? null : mY.map, alphaTest: kb ? 0 : 0.5 }); m.defines = {}; if (!kb) m.shadowSide = THREE.DoubleSide; liste(ctx, G[T.golge + s], m, tur, 0, T.gm, 1, true, derinlik(kb, T)); });
       }
-      yiginKur(ctx);
+      katiYaz(Object.assign({ kok: OZEL.kok }, G)); yiginKur(ctx);
       DV.on('trexAdim', function (e) { silk(e.x, e.z, 13 + 7 * (e.guc || 1), 0.5 * (e.guc || 1)); });
       DV.on('hickirik', function (e) { var o = DV.durum.oyuncu, k = e.guc == null ? 0.5 : e.guc; silk(o.x, o.z, 58, 0.22 + 0.4 * k); }); // yanardağ hıçkırınca yapraklar hafifçe titrer
       DV.on('dal', function (e) { silk(e.x, e.z, 7, 1.5); });

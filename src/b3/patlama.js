@@ -140,6 +140,11 @@
   function sac(t, x, y, z, R, n, r1, r2, sek, b) { // sonda kalan, ağır ağır inen pırıltılar
     n = Math.round(n * KF); for (var i = 0; i < n; i++) { var d = fib(i, n), q = R * (0.7 + rnd() * 0.35), k = 1.6; sekil(sek, K.x + x, K.y + y, K.z + z, d.x * q * k, d.y * q * k, d.z * q * k, t + 0.15 + rnd() * 0.5, 2.6 + rnd() * 1.4, k, 1.6, b, b, rnd() < 0.5 ? r1 : r2, r2, (rnd() - 0.5) * 1.6, rnd() * TAU, 0.4); }
   }
+  /* terastaki göze göre yer: yana ve yukarı derece, uzaklık → krater ağzına göre metre (gösteri kadrajı buradan ayarlanır) */
+  var GOZ = { x: -2, y: 81, m: 827 }, gy = { x: 0, y: 0, z: 0 };
+  function gk(az, el, u) { az *= Math.PI / 180; el *= Math.PI / 180; gy.x = GOZ.x + Math.sin(az) * Math.cos(el) * u - K.x; gy.y = GOZ.y + Math.sin(el) * u - K.y; gy.z = -GOZ.m - Math.cos(az) * Math.cos(el) * u - K.z; return gy; }
+  function cicekG(t, az, el, u, R, kat, uc, sessiz) { var q = gk(az, el, u); cicek(t, q.x, q.y, q.z, R, kat, uc, sessiz); }
+  function bicimG(t, tur, az, el, u, R, r1, r2, ad) { var q = gk(az, el, u); bicim(t, tur, q.x, q.y, q.z, R, r1, r2, ad); }
   /* havai çiçek: ortada açılan boyalı çiçek, çevresinde kıvrılıp sarkan yapraklar */
   function cicek(t, x, y, z, R, kat, uc, sessiz) {
     var n, i, j, d, k = 1.75, q; roket(t, x, y, z, kat[0]);
@@ -167,45 +172,46 @@
     sac(t + 1.2, x, y, z, R * 1.0, 30, r1, r2, PIRIL, 1.0); is(t, r1, 1, x, y, z); ol(t, ad, x, y, z, 1);
   }
   function kagit(t0, t1, n, y0, y1) { // süzülerek inen parlak kâğıt ve tohum yağmuru
-    n = Math.round(n * KF); for (var i = 0; i < n; i++) { var x = (rnd() - 0.5) * 92, z = -18 + rnd() * 92, s = rnd(), h = y0 + rnd() * (y1 - y0) - Math.max(z - 20, 0) * 0.35; sekil(s < 0.62 ? KAGIT : s < 0.86 ? TOHUM : s < 0.94 ? YILDIZ : KALP, K.x + x, K.y + h, K.z + z, (rnd() - 0.5) * 3, 2, (rnd() - 0.5) * 3, t0 + rnd() * (t1 - t0), 9 + rnd() * 3, 1.3, 3.6 + rnd() * 1.6, 0.36 + rnd() * 0.26, undefined, Math.floor(rnd() * 7), KREM, (rnd() - 0.5) * 1.8, rnd() * TAU, 0.9); }
+    n = Math.round(n * KF); for (var i = 0; i < n; i++) { var x = (rnd() - 0.5) * 92, z = -18 + rnd() * 92, s = rnd(), h = y0 + rnd() * (y1 - y0) - Math.max(z - 20, 0) * 0.35; sekil(s < 0.62 ? KAGIT : s < 0.86 ? TOHUM : s < 0.94 ? YILDIZ : KALP, K.x + x, 80 + h, -884 + z, (rnd() - 0.5) * 3, 2, (rnd() - 0.5) * 3, t0 + rnd() * (t1 - t0), 9 + rnd() * 3, 1.3, 3.6 + rnd() * 1.6, 0.36 + rnd() * 0.26, undefined, Math.floor(rnd() * 7), KREM, (rnd() - 0.5) * 1.8, rnd() * TAU, 0.9); }
   }
 
   var DAL = [2.0, 5.0, 9.5], GOST = null;
   function gosteriKur() {
     var i, n, a, d; per = 0; DO = 0; canliMi = false;
-    /* 0,35 POP */
-    var tx = TK.x - K.x, ty = TK.y - K.y, tz = TK.z - K.z; ol(0.35, 'pop', tx, ty, tz, 1); is(0.35, ALTIN, 0.7, 0, 4, 0);
-    sekil(POP, TK.x, K.y + 6, TK.z + 6, 0, 2, 0, 0.33, 1.0, 7, 0, 3, 15, ALTIN, KOR, 0, 0.1); sekil(HALE, TK.x, K.y + 5, TK.z + 4, 0, 0, 0, 0.3, 1.8, 3, 0, 5, 30, ALTIN, KREM);
-    sekil(HALKA, TK.x, K.y + 6, TK.z + 5, 0, 0, 0, 0.36, 1.1, 2.6, 0, 6, 34, KREM, KREM);
-    serit(TK.x, TK.y, TK.z, 14 * 1.1, 78 * 1.1, -27 * 1.1, 0.35, 2.2, 1.1, 0.001, 0.85, 1.9, ALTIN, PEMBE);
-    for (i = -1; i < 2; i += 2) serit(TK.x + i * 2.4, TK.y, TK.z, 14 * 1.1, 74 * 1.1, -27 * 1.1, 0.42, 2.0, 1.1, 0.001, 0.6, 0.8, i < 0 ? 4 : 6, KREM);
-    for (i = 0; i < 7; i++) { d = 1 - Math.exp(-1.1 * (0.12 + i * 0.16)); top(TK.x + 14 * d, TK.y + 78 * d, TK.z - 27 * d, 0, 1, 0, 0.47 + i * 0.16, 2.6, 1, 0, 1.2, 3.4 - i * 0.25, DUM[i % 4]); }
+    /* 0,35 POP: kaya öne hoplar, havada asılı döner (yolu yanardag.js FIRLA); parlama 0,25 sn sonra kayanın ARKASINDA açılır */
+    var F = DV.yanardag && DV.yanardag.FIRLA || { asi: [0, 49, 38], yildiz: [58, 141, -14], t2: 1.2, k: 1.6 }, A = F.asi, Q = F.yildiz, zt = K.z - (DV.yanardag && DV.yanardag.EGIK || 0), px = K.x, py = K.y + 13, pz = zt + 20, fk = (1 - Math.exp(-F.k)) / F.k, sx = K.x + A[0], sy = 80 + A[1] - 2.8, sz = zt + A[2] + 1, wx = (Q[0] - A[0]) / fk, wy = (Q[1] - A[1] + 2.8) / fk, wz = (Q[2] - A[2] - 1) / fk, t2 = 0.35 + F.t2;
+    var tx = TK.x - K.x, ty = TK.y - K.y, tz = TK.z - K.z; ol(0.35, 'pop', tx, ty, tz, 1); is(0.6, ALTIN, 0.7, 0, 4, 0);
+    sekil(POP, px, py, pz, 0, 0, 0, 0.60, 1.15, 6, 0, 5, 38, ALTIN, KOR, 0, 0.1); sekil(HALE, px, py, pz - 2, 0, 0, 0, 0.58, 2.0, 3, 0, 5, 40, ALTIN, KREM);
+    sekil(HALKA, px, py, pz, 0, 0, 0, 0.62, 1.2, 2.6, 0, 10, 52, KREM, KREM);
+    serit(sx, sy, sz, wx, wy, wz, t2, 1.0, F.k, 0.001, 0.55, 2.4, ALTIN, PEMBE);
+    for (i = -1; i < 2; i += 2) serit(sx + i * 3.4, sy, sz, wx, wy, wz, t2 + 0.06, 0.94, F.k, 0.001, 0.45, 1.0, i < 0 ? 4 : 6, KREM);
+    for (i = 0; i < 6; i++) { d = (1 - Math.exp(-F.k * (0.05 + i * 0.12))) / F.k; top(sx + wx * d, sy + wy * d, sz + wz * d, 0, 1, 0, t2 + 0.10 + i * 0.12, 2.2, 1, 0, 1.4, 3.6 - i * 0.2, DUM[i % 4]); }
     n = Math.round(34 * KF); for (i = 0; i < n; i++) { a = i / n * TAU; serit(K.x + Math.cos(a) * 9, K.y - 4, K.z + Math.sin(a) * 9, Math.cos(a) * 15, 24 + rnd() * 12, Math.sin(a) * 15, 0.36, 1.7, 0.9, 11, 0.4, 0.45, i % 7, KREM); }
     n = 22; for (i = 0; i < n; i++) { a = i / n * TAU + rnd() * 0.2; top(K.x + Math.cos(a) * 11, K.y - 1, K.z + Math.sin(a) * 11, Math.cos(a) * 12, 5 + rnd() * 3, Math.sin(a) * 12, 0.36 + rnd() * 0.1, 3.6 + rnd(), 1.5, -0.4, 1.3, 2.6 + rnd() * 1.4, DUM[i % 4]); }
     /* 2,55 yıldız olup "ting" */
-    d = 0.911; tx += 14 * d; ty += 78 * d; tz -= 27 * d; ol(2.55, 'ting', tx, ty, tz, 0.5); is(2.55, KREM, 0.35, tx, ty, tz);
-    sekil(PIRIL, K.x + tx, K.y + ty, K.z + tz, 0, 0, 0, 2.4, 1.7, 5, 0, 3, 8, KREM, BEYAZ, 0.3); for (i = 0; i < 10; i++) { a = i / 10 * TAU; sekil(YILDIZ, K.x + tx, K.y + ty, K.z + tz, Math.cos(a) * 16, Math.sin(a) * 16, 0, 2.55, 1.7, 2.2, 2, 1.0, undefined, ALTIN, KREM, 0.8, a); }
+    tx = Q[0]; ty = 80 + Q[1] - K.y; tz = zt + Q[2] - K.z; ol(2.55, 'ting', tx, ty, tz, 0.5); is(2.55, KREM, 0.35, tx, ty, tz);
+    sekil(PIRIL, K.x + tx, K.y + ty, K.z + tz, 0, 0, 0, 2.4, 1.9, 5, 0, 5, 17, KREM, BEYAZ, 0.3); sekil(YILDIZ, K.x + tx, K.y + ty, K.z + tz + 1, 0, 0, 0, 2.45, 2.4, 4, 0, 6, 13, ALTIN, KREM, 0.5, 0); for (i = 0; i < 10; i++) { a = i / 10 * TAU; sekil(YILDIZ, K.x + tx, K.y + ty, K.z + tz, Math.cos(a) * 16, Math.sin(a) * 16, 0, 2.55, 1.7, 2.2, 2, 1.0, undefined, ALTIN, KREM, 0.8, a); }
     /* 0,9'dan başlayan, 2. saniyede coşan kor fıskiyesi (boyu uFis ile yükselip alçalır; sonra hafifçe sürer) */
     var FR = [ALTIN, KOR, PEMBE, ALTIN, 4, KOR, ALTIN, 6, 0], FQ = [KOR, PEMBE, 6, KOR, 5, 0, PEMBE, PEMBE, KOR];
     n = Math.round(230 * KF); for (i = 0; i < n; i++) { a = i * 2.399963; var g = Math.sqrt((i + 0.5) / n), h = rnd(), yv = 42 - 15 * g + rnd() * 6, p = 4.2, b = 0.35 + 1.25 * h * h; serit(K.x + Math.cos(a) * 2.6 * g, K.y - 8, K.z + Math.sin(a) * 2.6 * g, Math.cos(a) * (1.2 + 12.5 * g), yv, Math.sin(a) * (1.2 + 12.5 * g), 0.9 - p + (i * 0.7548777 % 1) * p, p - 0.7, 0.24, 13, 0.16 + 0.42 * rnd(), b * (1 - 0.3 * g), g < 0.3 ? KREM : FR[i % 9], g < 0.3 ? ALTIN : FQ[i % 9], true, p); }
-    is(1.9, ALTIN, 0.9, 0, 20, 0); ol(DAL[0], 'dalga', 0, 30, 0, 0.7);
+    is(1.9, ALTIN, 0.9, 0, 20, 0); ol(DAL[0], 'dalga', 0, 12, 0, 0.7);
     /* çiçekler */
-    cicek(3.0, -23, 40, -4, 15, [PEMBE, ALTIN], INCI);
-    cicek(4.0, 24, 47, -8, 15, [4, 5, KREM], YILDIZ); cicek(4.12, -27, 56, -14, 13, [2, 3], INCI, true);
-    bicim(5.0, KALP, 3, 44, 2, 17, 0, PEMBE, 'kalp'); ol(5.02, 'dalga', 0, 44, 0, 0.7);
-    cicek(5.5, 31, 32, -10, 11, [6, PEMBE], KALP, true);
-    bicim(6.0, YILDIZ, -25, 48, 0, 16, 2, 1, 'yildiz'); cicek(6.5, 34, 54, -12, 12, [3, 4], INCI, true);
-    bicim(7.0, AYAK, 10, 41, 4, 20, 6, PEMBE, 'ayak');
+    cicekG(3.0, -30, 37, 62, 13, [PEMBE, ALTIN], INCI);
+    cicekG(4.0, 30, 39, 62, 13, [4, 5, KREM], YILDIZ); cicekG(4.12, -22, 53, 66, 10, [2, 3], INCI, true);
+    bicimG(5.0, KALP, 0, 53, 62, 10.5, 0, PEMBE, 'kalp'); ol(5.02, 'dalga', 0, 20, 0, 0.7);
+    cicekG(5.5, 37, 23, 58, 9, [6, PEMBE], KALP, true);
+    bicimG(6.0, YILDIZ, -30, 41, 60, 12.5, 2, 1, 'yildiz'); cicekG(6.5, 31, 47, 66, 10, [3, 4], INCI, true);
+    bicimG(7.0, AYAK, 26, 40, 60, 13.5, 6, PEMBE, 'ayak');
     /* yedi renk, soldan sağa bir yay */
-    for (i = 0; i < 7; i++) { a = (i - 3) / 3; cicek(8.0 + i * 0.2, a * 36, 58 - 24 * a * a, -8, 10.5, [i, (i + 1) % 7], i % 2 ? YILDIZ : INCI, true); ol(8.0 + i * 0.2, 'cicek', a * 36, 58 - 24 * a * a, 0, 0.55); }
+    for (i = 0; i < 7; i++) { a = (i - 3) / 3; cicekG(8.0 + i * 0.2, a * 40, 54 - 24 * a * a, 62, 8.5, [i, (i + 1) % 7], i % 2 ? YILDIZ : INCI, true); ol(8.0 + i * 0.2, 'cicek', gy.x, gy.y, gy.z, 0.55); }
     /* 9,5 en büyüğü: yedi kat gökkuşağı */
-    cicek(9.5, 0, 47, 2, 30, [0, 1, 2, 3, 4, 5, 6], YILDIZ, true); ol(9.5, 'cicek', 0, 50, 2, 1); ol(9.52, 'dalga', 0, 50, 0, 1); is(9.55, ALTIN, 1, 0, 50, 0);
+    cicekG(9.5, 0, 54, 60, 22, [0, 1, 2, 3, 4, 5, 6], YILDIZ, true); ol(9.5, 'cicek', gy.x, gy.y, gy.z, 1); is(9.55, ALTIN, 1, gy.x, gy.y, gy.z); ol(9.52, 'dalga', 0, 20, 0, 1);
     for (i = 0; i < 2; i++) halka(K.x, K.y + 4, K.z, 24, 2.0 + i * 8.6, 3.1 + i, 0.75, 7, 17, 0.9, 1.3, DUM[(i + 1) % 4]);
     n = PC ? 60 : 34; for (i = 0; i < n; i++) { a = i * 2.4; top(K.x + Math.cos(a) * 9, K.y - 7, K.z + Math.sin(a) * 9, Math.cos(a) * 6, 4 + rnd() * 3, Math.sin(a) * 6, 1.4 + i * 9.5 / n, 3 + rnd(), 0.9, 0, 1.0, 2.4 + rnd() * 1.3, DUM[i % 4]); }
     kagit(8.0, 13.2, 900, 26, 62);
     /* sonrasında hafif süren kutlama: 15 sn'lik döngü */
-    per = SON_P; DO = SURE; var P = [[1.8, -30, 32, 11, [4, KREM]], [4.4, 26, 36, 12, [PEMBE, 2]], [6.8, -14, 40, 11, [2, 1]], [9.2, 36, 28, 11, [6, 4]], [11.4, -36, 26, 10, [0, ALTIN]], [13.2, 10, 38, 12, [3, 2]]];
-    for (i = 0; i < P.length; i++) { cicek(P[i][0], P[i][1], P[i][2], -22, P[i][3], P[i][4], i % 2 ? YILDIZ : INCI, true); }
+    per = SON_P; DO = SURE; var P = [[1.8, -31, 34, 8, [4, KREM]], [4.4, 30, 38, 9, [PEMBE, 2]], [6.8, -22, 46, 8, [2, 1]], [9.2, 34, 27, 8, [6, 4]], [11.4, -35, 24, 8, [0, ALTIN]], [13.2, 20, 48, 9, [3, 2]]];
+    for (i = 0; i < P.length; i++) { cicekG(P[i][0], P[i][1], P[i][2], 66, P[i][3], P[i][4], i % 2 ? YILDIZ : INCI, true); }
     halka(K.x, K.y + 2, K.z, 16, 9.5, 5, 0.6, 7, 15, 1.0, 1.6, DUM[0]);
     kagit(0, SON_P, 560, 24, 50); per = 0; DO = 0;
     OLAY.sort(function (p, q) { return p.t - q.t; });
@@ -216,12 +222,12 @@
 
   /* ---------- hıçkırık ve tıkaç (canlı) ---------- */
   function agizBul() {
-    var D = DV.dunya3 && DV.dunya3.dag, A = U.uAgiz.value; if (D && D.agiz) { D.agiz(v0); A.set(v0.x, v0.y, v0.z, D.olcek || 1); } else A.set(K.x, K.y, K.z, 1);
+    var D = DV.yanardag, A = U.uAgiz.value; if (D && D.agiz) { D.agiz(v0); A.set(v0.x, v0.y, v0.z, D.olcek || 1); } else A.set(K.x, K.y, K.z, 1);
     var u = ctx.kamera.position.distanceTo(v0.set(A.x, A.y, A.z)) / Math.max(A.w, 0.001); A.w *= 1 + 1.3 * yum(150, 600, u); // uzaktan da seçilsin
   }
   var canliSon = -1;
   function canliBit(om) { canliSon = Math.max(canliSon, T + om); for (var i = 0; i < 4; i++) GOST[i].b.needsUpdate = true; }
-  function hickir(guc) {
+  function hickir(guc, etki) {
     if (!GOST) return; guc = kis(guc === undefined ? 0.6 : guc, 0, 1); agizBul(); canliMi = true; DO = T; per = 0; var i, a, n;
     halka(0, -1, 0, 13 + 6 * guc, 0.30, 5 + guc, 0.6, 6, 15 + 9 * guc, 1.6 + guc, 2.6 + 1.3 * guc, DUM[0]);
     for (i = 0; i < 4 + 3 * guc; i++) { a = rnd() * TAU; top(Math.cos(a) * 5, -2, Math.sin(a) * 5, Math.cos(a) * 3, 9 + rnd() * 5, Math.sin(a) * 3, 0.26 + i * 0.05, 2.4 + rnd(), 0.9, -0.2, 1, 2.2 + 1.5 * guc, DUM[i % 4]); }
@@ -230,12 +236,19 @@
     /* çevredeki tohumlar hop diye zıplar */
     var o = DV.durum.oyuncu; dunya = true; n = Math.round((10 + 16 * guc) * (PC ? 1 : 0.7));
     for (i = 0; i < n; i++) { a = rnd() * TAU; var r = 2.5 + rnd() * 9, x = o.x + Math.cos(a) * r, z = o.z + Math.sin(a) * r; sekil(i % 3 ? TOHUM : PIRIL, x, DV.yol.yukseklik(x, z) + 0.15, z, (rnd() - 0.5) * 0.8, 2.6 + rnd() * 1.6, (rnd() - 0.5) * 0.8, 0.35 + r * 0.03, 2.4 + rnd(), 1.6, 2.6, 0.09 + rnd() * 0.05, undefined, i % 3 ? KREM : ALTIN, KREM, (rnd() - 0.5) * 3, rnd() * TAU, 0.35); }
+    /* gökten Feza'nın çevresine süzülen renkli, zararsız kıvılcımlar: güç arttıkça çoğalır */
+    n = Math.round((8 + 34 * guc) * (PC ? 1 : 0.6)); for (i = 0; i < n; i++) { x = o.x + (rnd() - 0.5) * 26; z = o.z - 24 + rnd() * 27; var yu = Math.max(DV.yol.yukseklik(x, z), o.y) + 7 + rnd() * 9; sekil([PIRIL, INCI, YILDIZ, PIRIL, KALP][i % 5], x, yu, z - 3, (rnd() - 0.5) * 1.4, 1.2, 2.2 + rnd() * 2, 0.7 + rnd() * 1.4, 4.2 + rnd() * 1.6, 0.9, 1.7 + rnd() * 0.7, 0.16 + 0.10 * guc + rnd() * 0.10, undefined, i % 7, KREM, (rnd() - 0.5) * 2, rnd() * TAU, 0.8); }
+    if (etki === 'kivilcim') {   // kıvılcım yağmuru: ağızdan gökkuşağı fıskiyesi, sonra yolun üstüne iri, kuyruklu, renkli kıvılcımlar
+      dunya = false; for (i = 0; i < 21; i++) { a = i / 21 * TAU; serit(Math.cos(a) * 4, 0, Math.sin(a) * 4, Math.cos(a) * (9 + rnd() * 6), 26 + rnd() * 14, Math.sin(a) * (9 + rnd() * 6), 0.28 + rnd() * 0.3, 2.2, 0.6, 14, 0.4, 1.3, i % 7, KREM); }
+      dunya = true; n = PC ? 90 : 56; for (i = 0; i < n; i++) { var yb = (rnd() - 0.5) * 17, il = 9 + rnd() * 25; if (Math.abs(yb - o.d) < 1.3) yb += yb < o.d ? -1.6 : 1.6; DV.yol.dunya(o.m + il, yb, v0); x = v0.x; z = v0.z; yu = DV.yol.yukseklik(x, z) + 3.6 + rnd() * 4.2; a = 0.4 + rnd() * 2.8; r = 0.40 + rnd() * 0.28;
+        sekil([INCI, PIRIL, KALP, PIRIL][i % 4] /* yıldız yok: toplanan yıldızla karışmasın */, x, yu, z, 0, -2.0, 0, a, 2.6, 0.5, 1.3, r, r * 0.8, i % 7, KREM, (rnd() - 0.5) * 3, rnd() * TAU, 0.5); if (il > 17) serit(x, yu + 0.3, z, 0, -2.0, 0, a, 2.4, 0.5, 1.3, 0.35, 0.12, i % 7, KREM); }
+    }
     dunya = false; canliMi = false; canliBit(7);
   }
   function tikac(no) {
     if (!GOST) return; no = kis(no || 1, 1, 3); agizBul(); canliMi = true; DO = T; per = 0; var i, a, n = 8 + no * 7, g = no / 3;
     /* ışık kayanın ARKASINDAN sızar, yüzü örtülmez; dumancıklar yalnız yanlarda ve arkada */
-    sekil(HALE, 0, 1, -11, 0, 0, 0, 0.12, 1.7 + g, 2.6, 0, 10, 24 + 18 * g, KOR, ALTIN); sekil(HALE, 0, 1, -10, 0, 0, 0, 0.12, 1.6 + g, 2.6, 0, 8, 13 + 8 * g, ALTIN, KREM); if (no > 1) sekil(HALKA, 0, 2, -9, 0, 0, 0, 0.2, 1.2, 2.0, 0, 9, 18 + 14 * g, ALTIN, KREM);
+    sekil(HALE, 0, 3, -9, 0, 0, 0, 0.12, 1.7 + g, 2.6, 0, 8, 17 + 11 * g, KOR, ALTIN); if (no > 1) sekil(HALKA, 0, 4, -8, 0, 0, 0, 0.2, 1.2, 2.0, 0, 9, 15 + 10 * g, ALTIN, KREM);
     for (i = 0; i < n; i++) { a = Math.PI * (0.94 + 1.12 * i / n + rnd() * 0.05); var c = Math.cos(a), s = Math.sin(a); serit(c * 9.5, -7, s * 9 - 2, c * (4 + 8 * g), 14 + 12 * g + rnd() * 7, s * (4 + 7 * g), 0.12 + rnd() * 0.25, 1.4 + 0.4 * g, 0.7, 13, 0.2 + rnd() * 0.25, 0.3 + 0.55 * g * rnd(), [KREM, ALTIN, KOR, PEMBE, 4][i % (2 + no)], i % 2 ? KOR : PEMBE); }
     n = 6 + no * 3; for (i = 0; i < n; i++) { a = Math.PI * (-0.08 + 1.16 * i / (n - 1)); top(Math.cos(a) * 11, -5, -Math.sin(a) * 9, Math.cos(a) * 6, 3 + 3 * g, -3, 0.12 + rnd() * 0.15, 2 + g, 1.4, -0.2, 0.8, 1.5 + 1.3 * g, DUM[i % 4]); }
     canliMi = false; canliBit(5); tikT = T; tikG = 0.3 + 0.25 * g;
@@ -278,7 +291,7 @@
 
   DV.modul('patlama', {
     kur: function (c) {
-      ctx = c; var Y = DV.yol, kr = Y.KRATER || { m: 884, d: 0, r: 33, tikac: { y: 71 } }, kx = Y.egri(kr.m) + (kr.d || 0); K.set(kx, 80, -kr.m); TK.set(kx, kr.tikac ? kr.tikac.y : 71, -kr.m);
+      ctx = c; var Y = DV.yol, kr = Y.KRATER || { m: 905, d: 0, r: 12, y: 138, tikac: { y: 141 } }, kx = Y.egri(kr.m) + (kr.d || 0); var eg = DV.yanardag && DV.yanardag.EGIK || 0; K.set(kx, kr.y || 138, eg - kr.m); TK.set(kx, (kr.tikac ? kr.tikac.y : 141) + 3.5, eg - kr.m);
       U = { uT: { value: 0 }, uAgiz: { value: new THREE.Vector4(K.x, K.y, K.z, 1) }, uRK: { value: RENK }, uIsR: { value: new THREE.Color(1, 0.6, 0.3) }, uFis: { value: new THREE.Vector4(0, 0, 0, 0) }, uKor: { value: new THREE.Vector4() }, uSut: { value: new THREE.Vector3(K.x, K.y - 8, K.z) }, uMer: { value: new THREE.Vector3(K.x, K.y + 6, K.z) }, uDal: { value: new THREE.Vector4() }, uGok: { value: new THREE.Vector4() } };
       var kare = new THREE.BufferGeometry(); kare.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); kare.setIndex([0, 1, 2, 0, 2, 3]);
       var N = PC ? 12 : 8, p = [], ix = [], i, j; for (i = 0; i <= N; i++) { p.push(i / N, -1, 0, i / N, 1, 0); if (i < N) ix.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3); } var ser = new THREE.BufferGeometry(); ser.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); ser.setIndex(ix);
@@ -289,7 +302,7 @@
       H.g = new THREE.Mesh(new THREE.BufferGeometry(), malz('pt_gok', vsG, fsG, say())); H.g.geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); H.g.name = 'pt_gok'; H.g.frustumCulled = false; H.g.renderOrder = 1; H.g.visible = false; c.sahne.add(H.g);
       H.u = new THREE.Mesh(kare, malz('pt_sutun', vsU, fsU, say())); H.u.name = 'pt_sutun'; H.u.frustumCulled = false; H.u.renderOrder = 961; H.u.visible = false; c.sahne.add(H.u);
       gosteriKur();
-      DV.on('hickirik', function (v) { hickir(v.guc); }); DV.on('senlik', function (v) { senlik(v.x, v.y); }); DV.on('tikac', function (v) { tikac(v.no); }); DV.on('patlama', function (v) { if (v.faz === 'basla') basla(); });
+      DV.on('hickirik', function (v) { hickir(v.guc, v.etki); }); DV.on('senlik', function (v) { senlik(v.x, v.y); }); DV.on('tikac', function (v) { tikac(v.no); }); DV.on('patlama', function (v) { if (v.faz === 'basla') basla(); });
       ['sifirla', 'yeniden', 'baslikaDon', 'isinla'].forEach(function (ad) { DV.on(ad, sil); });
     },
     guncelle: guncelle

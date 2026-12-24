@@ -62,7 +62,7 @@
     else if (B.sustur) { if (B.sus > .5) ekle('sis', 1); else ekle('gulme', .9); }
     else if (a === 'kutuk_goz' && B.st < 2.6) ekle('sasirma', 1);
     else if (a === 'yumurta_catla' && B.faz >= 1) { dc = t - B.cik; if (t - B.tik < .9 || (dc > 0 && dc < 1.5)) ekle('sasirma', .95); else if (dc >= 1.5) { ekle('kahkaha', .8); ekle('gulme', .15); } else ekle('hayran', 1); }
-    else if (a === 'kucakla' && B.st > .8) { ekle('gururlu', .45); ekle('gulme', .55); }
+    else if ((a === 'kucakla' || a === 'yuva_kucak') && B.st > .8) { ekle('gururlu', .45); ekle('gulme', .55); }
     else if (B.tut > 0) ekle('tut', 1);
     else if (h === 'heykel') { if (B.gul > 0 || B.gidik > 0) ekle('kahkaha', 1); else { ekle('gulme', .35); ekle('tut', .35); ekle('odak', .2); } }
     else if (B.tek === 'raaar' || B.ust === 'raaar') ekle('raar', 1);
@@ -74,7 +74,7 @@
     else if (h === 'kay' || h === 'suzul' || h === 'gidik') ekle('kahkaha', 1);
     else if (h === 'gayzer') { if (B.keyif > 0) ekle('kahkaha', 1); else ekle('sasirma', 1); }
     else if (B.keyif > 0) { ekle('kahkaha', .85); ekle('gulme', .1); }
-    else if (a === 'halka') ekle('hayran', .8);
+    else if (a === 'halka' || a === 'gok_golge' || a === 'hik_bak') ekle('hayran', .8);
     else if (a === 'tikac_bak' || a === 'patlama' || a === 'kavusma') ekle('hayran', 1);
     else if (a === 'plaka' || a === 'kopru') { ekle('sasirma', .6); ekle('hayran', .4); }
     else if (a === 'yumurta_catla') ekle('hayran', 1);
@@ -147,7 +147,7 @@
   }
   /* yavru annesine kavuşunca: yarı kameraya döner; önce şaşırır (eller yanakta), sonra kahkaha, alkış ve hoplama */
   function kavusma(dt, B, t) {
-    var a = B.sahne, o = DR.oyuncu, ac = !o.kucakta && B.hal !== 'uzan' && ((a === 'yuva_kavusma' && B.st > 1.7) || a === 'yuva_besle' || (a === 'kavusma' && B.st > 4) || (a === 'aileler' && B.st > 4) || (a === 'zirve_ucus' && B.st > 1) || a === 'zirve_kavusma');
+    var a = B.sahne, o = DR.oyuncu, ac = !o.kucakta && B.hal !== 'uzan' && ((a === 'yuva_kavusma' && B.st > 1.7) || a === 'yuva_besle' || (a === 'sevinc' && B.st > .6) || (a === 'aileler' && B.st > 4) || (a === 'zirve_ucus' && B.st > 1) || a === 'zirve_kavusma');
     KV.w = yaklas(KV.w, ac ? 1 : 0, ac ? 3.2 : 4.5, dt); if (KV.w < .01) { KV.w = KV.t = KV.yon = KV.kam = KV.al = KV.yn = 0; return; }
     if (ac) KV.t += dt; var k = DV.ctx.kamera.position, aci = DV.aciFark(o.yon, Math.atan2(k.x - o.x, k.z - o.z)); if (!KV.yon) KV.don = 0; if (!KV.yon || abs(aci) < 2.9) KV.yon = aci < 0 ? -1 : 1; else if (aci * KV.yon < 0) aci += KV.yon * 2 * PI;
     var don = kis(abs(aci) - .62, 0, 1.75) * (aci < 0 ? -1 : 1), ku = B.tek === 'raaar', dv = KV.t % 4.6, serb = !B.tek && !B.ust;
@@ -160,7 +160,7 @@
     var c = .5 + .5 * Math.sin(t * 20);
     for (var i = -1; i <= 1; i += 2) { var y = i < 0 ? 'R' : 'L';
       if (KV.yn > .02) { yonlendir('kol_' + y, 'onkol_' + y, i * .42, -.62, .66, KV.yn * KV.w); yonlendir('onkol_' + y, 'el_' + y, -i * .42, .9, .05, KV.yn * KV.w); }
-      if (KV.al > .02) { yonlendir('kol_' + y, 'onkol_' + y, i * (.30 + .16 * c), -.50, .78, KV.al * KV.w); yonlendir('onkol_' + y, 'el_' + y, -i * (.62 - .46 * c), .46, .62, KV.al * KV.w); }
+      if (KV.al > .02) { yonlendir('kol_' + y, 'onkol_' + y, i * (.30 + .16 * c), -.50, .78, KV.al * KV.w); yonlendir('onkol_' + y, 'el_' + y, -i * (.68 - .50 * c), .64, .56, KV.al * KV.w); }
     }
   }
   /* dinozor sırtında: eğilir, tutunur, sevgiyle okşar, el sallar (klibin kendi "kollar havada" sevincine dokunmaz) */
