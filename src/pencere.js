@@ -55,7 +55,7 @@
     hedef.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType);
     hedef.depthTexture.minFilter = hedef.depthTexture.magFilter = THREE.NearestFilter;
     kam = new THREE.PerspectiveCamera(24, 1, 0.5, 40); kam.layers.set(KATMAN);
-    mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { tR: { value: hedef.texture }, tD: { value: hedef.depthTexture }, uT: { value: 0 }, uPx: { value: 0.01 }, uY: { value: 0 } },
+    mat = new THREE.ShaderMaterial({ vertexShader: 'uniform vec4 uYer; varying vec2 vU; void main(){ vU = uv; gl_Position = vec4( position.xy * uYer.zw + uYer.xy, 0.0, 1.0 ); }', fragmentShader: FS, uniforms: { tR: { value: hedef.texture }, tD: { value: hedef.depthTexture }, uT: { value: 0 }, uPx: { value: 0.01 }, uY: { value: 0 }, uYer: { value: new THREE.Vector4(0, 0, 1, 1) } },
       transparent: true, depthTest: false, depthWrite: false, fog: false });
     var q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false; sahne2 = new THREE.Scene(); sahne2.add(q); kam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     bas = new THREE.Vector3(); burun = new THREE.Vector3(); yon = new THREE.Vector3(0, 0, 1); nk = new THREE.Vector3(); sol = new THREE.Vector3(); sag = new THREE.Vector3(); eR = new THREE.Vector3(); eF = new THREE.Vector3(); eU = new THREE.Vector3();
@@ -133,6 +133,23 @@
     ilk = false;
   }
 
+  /* yuvadaki son kareye geçiş: önceki çekimin son görüntüsü 0,6 sn'de yeni karenin üstünde erir (kamera hiçbir şeyin içinden geçmez) */
+  var EM = null, ES = null, EK = null, ED = null, eA = 0, eT = 0, eB = new THREE.Vector2();
+  function eritKur() {
+    EM = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'uniform sampler2D tE; uniform float uA; varying vec2 vU; void main(){ gl_FragColor = vec4( texture2D( tE, vU ).rgb, uA ); }', uniforms: { tE: { value: null }, uA: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
+    var q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), EM); q.frustumCulled = false; ES = new THREE.Scene(); ES.add(q); EK = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+  function eritSil() { if (ED) { ED.dispose(); ED = null; EM.uniforms.tE.value = null; } eA = 0; DV.kamera.erit = 0; }
+  function erit(cz) {
+    var K = DV.kamera; if (B2 || B3 || !K || !EM) return; var kucak = K.ad === 'yuva_kucak';
+    if (!kucak && !ED) { K.erit = 0; return; } if (!kucak && K.ad !== 'yuva_son') { eritSil(); return; }
+    cz.setRenderTarget(null);
+    if (kucak) { eA = 0; K.erit = 0; eB.set(cz.domElement.width, cz.domElement.height); if (ED && (ED.image.width !== eB.x || ED.image.height !== eB.y)) { ED.dispose(); ED = null; } if (!ED) ED = new THREE.FramebufferTexture(eB.x, eB.y); cz.copyFramebufferToTexture(ED); return; }
+    if (K.erit) { K.erit = 0; eA = 1; eT = D.t; EM.uniforms.tE.value = ED; }
+    var k = kis((D.t - eT) / 0.6, 0, 1); if (!eA || k >= 1 || D.t < eT) { eritSil(); return; }
+    EM.uniforms.uA.value = 1 - k * k * (3 - 2 * k); var oto = cz.autoClear; cz.autoClear = false; cz.render(ES, EK); cz.autoClear = oto;
+  }
+
   DV.pencere = {
     acik: false, yer: null,
     /* test: sol göz, sağ göz, ağız pencerede nerede (-1..1) */
@@ -141,9 +158,10 @@
     isit: function (cz) {
       var T = DV.trex, g = T && T.G && T.G.grup; if (!g || !T.bas) return; if (!hedef) kur();
       if (!dilim) dilimKur(); if (!canta) cantaKur(); dilim.visible = canta.visible = true;
-      katmanla(g); ilk = true; yuzCiz(cz, 0); ilk = true; var oto = cz.autoClear; cz.autoClear = false; cz.setRenderTarget(null); cz.render(sahne2, kam2); cz.autoClear = oto;
+      katmanla(g); ilk = true; yuzCiz(cz, 0); ilk = true; var oto = cz.autoClear; cz.autoClear = false; cz.setRenderTarget(null); cz.render(sahne2, kam2); if (!B2 && !B3) { if (!EM) eritKur(); cz.render(ES, EK); } cz.autoClear = oto;
     },
     ciz: function (cz) {
+      erit(cz);
       var T = DV.trex, g = T && T.G && T.G.grup; if (!g || !T.bas) return;
       if (!hedef) kur();
       var dt = kis(D.t - tSon, 0, 0.1); tSon = D.t;
@@ -173,7 +191,9 @@
       var R = Math.max(55, kar(55, rb, ac * ac * (3 - 2 * ac)) * nabiz), yari = R * 1.18, x = DV.tercih && DV.tercih.al('atYan') === 'sol' ? W - 24 - Math.max(rb, 55) * 1.18 : 24 + Math.max(rb, 55) * 1.18, y = 52 + Math.max(rb, 55) * 1.18 + Math.sin(D.t * 9) * r * 0.025;
       mat.uniforms.uT.value = D.t; mat.uniforms.uPx.value = 1.1 / Math.max(20, R * cz.getPixelRatio());
       var oto = cz.autoClear; cz.autoClear = false;
-      cz.setRenderTarget(null); cz.setViewport(x - yari, y - yari, yari * 2, yari * 2); cz.render(sahne2, kam2);
+      cz.setRenderTarget(null); /* görüş alanı tam cihaz pikselinde; kesirli yer ve boy dörtgenin kendisinde: kenar titremez */
+      var pr = cz.getPixelRatio(), vx = Math.floor((x - yari) * pr) - 1, vy = Math.floor((y - yari) * pr) - 1, ve = Math.ceil(yari * 2 * pr) + 3, ol_ = 2 * yari * pr / ve;
+      mat.uniforms.uYer.value.set((x * pr - vx) / ve * 2 - 1, (y * pr - vy) / ve * 2 - 1, ol_, ol_); cz.setViewport(vx / pr, vy / pr, ve / pr, ve / pr); cz.render(sahne2, kam2);
       cz.setViewport(0, 0, W, H); cz.autoClear = oto; DV.pencere.yer = [x, H - y, R]; // test için: ekrandaki daire
     }
   };

@@ -44,7 +44,7 @@
     if (bekle > 0) (S.sozler || (S.sozler = [])).push([bas, ad]); else soyle(ad);
     return true;
   }
-  function soyle(ad) { S.konusBit = (S.saat || 0) + sozSure(ad); DV.olay('soz', { ad: ad }); }
+  function soyle(ad) { S.konusBit = (S.saat || 0) + sozSure(ad); S.sozSon = ad; DV.olay('soz', { ad: ad }); }
   function sozAdim(dt) {
     S.saat = (S.saat || 0) + dt / (DV.ayar.hiz || 1);
     while (S.sozler && S.sozler.length && S.sozler[0][0] <= S.saat) soyle(S.sozler.shift()[1]);
@@ -64,6 +64,25 @@
     if (D.an === 'yumurta' || D.an === 'isaret') return soz('hadi', 3, true); // T. rex daha görünmedi: ondan söz edilmez
     for (i = 0; i < GENEL.length; i++) if (soz(GENEL[i], GENEL[i] === 'hadi' ? 3 : 1, true)) return;
   }
+  /* ---- ÇAĞRI: çocuk uzun süre ileri gitmiyorsa (geri geri dolaşıyorsa) nazikçe çağrılır; Feza hiç itilmez, geri yürümek serbesttir. S.cg = "ilerlemeden geçen süre" sayacı:
+     her saniye artar, her YENİ metre düşürür; olağan oynayışta hep sıfıra yakın kalır. Söz: var olan kayıtlar, 9 sn susulduysa, sırayla değişerek (biri en çok 4 kez; ancak hepsi bittiyse bir tur daha).
+     İşaret (yıldız izi parlar, yavru kucaktan ileriyi gösterir, kamera arkadaysa arada yuva balonu) en az 24 sn arayla. Bu sözler sahne sözlerinin sayısını harcamaz. ---- */
+  var CAGRI = [['yuvaya', 26, 735, function () { return soylendi.yuvaya; }], ['hadi', 0, 735], ['parmak', 0, 735], ['acikti', 26, 735, function () { return soylendi.acikti; }], ['yuva_yakin', 742, 757, function () { return soylendi.yuva_yakin; }], ['iz', 44, 66, function () { return soylendi.iz; }], ['izler', 48, 66, function () { return soylendi.izler; }], ['dinle', 66, 88, function () { return soylendi.dinle; }], ['kos', 95, 735, function () { return D.mod === 'kovalamaca'; }]];
+  function cagriAdim(dt, o) {
+    var ara = D.t - (S.cgSon === undefined ? -9 : S.cgSon), yeni = Math.max(0, o.m - (S.cgM || 0)); S.cgSon = D.t; S.cgM = Math.max(S.cgM || 0, o.m);
+    if (ara > 0.2 || yeni > 2) yeni = 0; // sahnenin ya da kurtarmanın götürdüğü yol çocuğun ilerlemesi sayılmaz
+    if (!D.kontrol || S.ogret || S.bn || !/^(kesif|kovalamaca)$/.test(D.mod)) return;
+    S.cg = Math.max(0, Math.min(14, (S.cg || 0) + dt * (o.hiz > 0.25 ? 1 : 0.5) - yeni * 0.35));
+    if (S.cg < 7 || S.saat - (S.sozBit || 0) < 9 || (S.sozler && S.sozler.length) || (S.cg < 11 && yakinOlay(o))) return;
+    var i, e, n, en = null, N = S.cgN || (S.cgN = {});
+    for (i = 0; i < CAGRI.length; i++) { e = CAGRI[i]; n = N[e[0]] || 0; if (o.m < e[1] || o.m > e[2] || n > (S.cgCok || 3) || e[0] === S.cgAd || e[0] === S.sozSon || (e[3] && !e[3]())) continue; if (!en || n < (N[en[0]] || 0)) en = e; }
+    if (!en) { if (S.saat - (S.sozBit || 0) > 10) S.cgCok = (S.cgCok || 3) + 1; return; } // hepsi söylendiyse bir tur daha: uzun sessizlik kalmasın
+    n = soylendi[en[0]]; soylendi[en[0]] = 0; hemen(en[0]); soylendi[en[0]] = n; N[en[0]] = (N[en[0]] || 0) + 1; S.cgAd = en[0];
+    if (D.t - (S.cgT === undefined ? -99 : S.cgT) < 24) return; S.cgT = D.t; S.cgS = (S.cgS || 0) + 1;
+    var p = yer(o.m + 4, 0); DV.olay('ipucu', { seviye: 2, x: p.x, y: p.y, z: p.z });
+    if (o.kucakta) { DV.olay('yavruSes', { tur: 'isaret' }); if (S.cgS % 2 && !(DV.kamera && DV.kamera.on > 0.3)) DV.olay('amacGoster', { sure: 2.6 }); }
+  }
+
   function kamera(ad, gecis) { if (DV.kamera) DV.kamera.cekim(ad, gecis); }
   function sonra(sn, f) { S.bekle.push([sn, f]); }
   /* söz, anlattığı şey ekrandayken söylensin: v (x,y,z) kadraja girince f; en çok enCok sn bekler, girmezse yoksa() */
@@ -494,7 +513,7 @@
       }
       if (S.bn && S.bn.ad === 'uzunboyun') return binekAdim(dt, o);
       if (S.bn) { binekAdim(dt, o); if (S.bn && S.bn.faz !== 'ust') return; }
-      anKontrol(o); ipucu(dt); dolgu(o); if (!S.bn) { kurtar(); ritim(dt, o); } yonlendir(o); ogretAdim(dt); mantarSoz(o); izler(o); heykelAdim(dt);
+      anKontrol(o); ipucu(dt); dolgu(o); cagriAdim(dt, o); if (!S.bn) { kurtar(); ritim(dt, o); } yonlendir(o); ogretAdim(dt); mantarSoz(o); izler(o); heykelAdim(dt);
       /* dost dinozorlar uzaktan görünsün, sonra binilsin */
       if (!S.uzunBekle && S.heykelOk && o.m > 468) { S.uzunBekle = 1; binekFaz('uzunboyun', 'bekle'); }
       if (!S.uzun && S.heykelOk && D.mod === 'kovalamaca' && o.m > 511) { S.uzun = 1; return bin('uzunboyun'); }

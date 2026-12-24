@@ -100,7 +100,7 @@
     /* yüzgeçler: geniş, yavaş kulaç; beklerken hafif; sevinince pat pat; vedada el sallar */
     var gen = 0.10 + 0.42 * w + sv * 0.15, a = Math.sin(K.kul), b = Math.cos(K.kul), sel = f === 'in' ? yum(0.15, 0.5, K.t) : f === 'bitti' ? yum(7, 5.5, K.t) : 0; if (f === 'in') { K.kirp = 0; K.kirpT = 1.2; K.sev = Math.max(K.sev, 0.5); }
     for (i = 0; i < 2; i++) { k = i ? -1 : 1; var p = i ? '_R' : '_L', q = i ? 0 : sel; /* Feza sağ önden iner: sol yüzgeç el sallar */ e0.set(-0.25 * b * gen, k * (-0.10 - a * gen * 1.1), k * (0.02 + b * gen * 0.55 + sv * 0.35 * Math.abs(Math.sin(s * 8)) + q * (0.75 + 0.3 * Math.sin(s * 7)))); B['on_ust' + p].quaternion.setFromEuler(e0); e0.set(0, k * (-0.05 - Math.sin(K.kul - 0.7) * gen * 0.6), k * (Math.cos(K.kul - 0.8) * gen * 0.5 + q * 0.4 * Math.sin(s * 7 - 0.8))); B['on_alt' + p].quaternion.setFromEuler(e0); e0.set(0, k * Math.sin(K.kul * 1 + 2 + i * PI) * gen * 0.7, k * Math.cos(K.kul + i * PI) * gen * 0.3); B['ar_ust' + p].quaternion.setFromEuler(e0); }
-    K.kuy = Math.sin(s * (2 + sv * 9)) * (0.18 + 0.35 * sv); e0.set(0, K.kuy, 0); B.kuyruk.quaternion.setFromEuler(e0);
+    K.kuF = (K.kuF || 0) + dt * (2 + sv * 9); K.kuy = Math.sin(K.kuF) * (0.18 + 0.35 * sv); e0.set(0, K.kuy, 0); B.kuyruk.quaternion.setFromEuler(e0);
     /* baş: gideceği yana döner, arada sırtındaki Feza'ya bakar; kafa_cek: kabuğa saklanıp ce-ee yapar */
     if (f === 'bekle' || f === 'uzak') { K.cekT -= dt; if (K.cekT < 0) { K.cekH = K.cekH ? 0 : 1; K.cekT = K.cekH ? 0.9 : 5 + rnd() * 3; if (!K.cekH) { K.sev = 0.9; } } if (Math.hypot(o.x - KD.x, o.z - KD.z) < 7) K.cekH = 0; } else K.cekH = 0;
     K.cek = yak(K.cek, K.cekH, K.cekH ? 5 : 7, dt); var bak = kis((K.om || 0) * 0.55, -0.45, 0.45), bp = -0.05;
@@ -163,7 +163,7 @@
   function govde(dt) {
     var g = G.g, i, k, b, n, yon = AD.yon; var dy = fark(A.yonO, yon), om = dy / dt; A.yonO = yon; if (Math.abs(om) > 6) om = dy = 0; A.om2 = yak(A.om2, om, 10, dt); A.ivme = yak(A.ivme, kis((AD.hiz - A.hizO) / dt, -14, 8), 5, dt); A.hizO = AD.hiz;
     var sx = Math.sin(yon), sz = Math.cos(yon), on = yer(AD.x + sx * 2.2, AD.z + sz * 2.2), ar = yer(AD.x - sx * 2.2, AD.z - sz * 2.2); A.y = yak(A.y, (on + ar + yer(AD.x, AD.z) * 2) / 4, 14, dt); AD.y = A.y;
-    A.egimX = yak(A.egimX, -Math.atan2(on - ar, 4.4) * 0.6 + kis(A.ivme * 0.011, -0.10, 0.07), 6, dt); A.egimZ = yak(A.egimZ, kis(-A.om2 * AD.hiz * 0.021, -0.13, 0.13), 4, dt); A.cok = yak(A.cok, A.cokH, 3.2, dt); A.egP = yak(A.egP, A.cokH > 0.5 ? 0.12 : 0, 3.2, dt); A.on = yak(A.on, A.cokH > 0.5 ? 1 : 0, 3, dt); // başını yere koyar: burnu basamak olur
+    A.egimX = yak(A.egimX, -Math.atan2(on - ar, 4.4) * 0.6 + kis(A.ivme * 0.011, -0.10, 0.07), 6, dt); A.egimZ = yak(A.egimZ, kis(-A.om2 * AD.hiz * 0.021, -0.13, 0.13), 4, dt); if (!(A.cokH < A.cokY) || A.cok <= A.cokH) A.cokY = A.cokH; else A.cokY = yak(A.cokY, A.cokH, 5, dt); /* kalkarken hedef yavaşça değişir: sırtı birden fırlamaz */ var cu = A.cokY / COK; A.cok = yak(A.cok, A.cokY, 3.2, dt); A.egP = yak(A.egP, 0.12 * cu, 3.2, dt); A.on = yak(A.on, cu, 3, dt); // başını yere koyar: burnu basamak olur
     g.position.set(AD.x, A.y - A.cok, AD.z); g.rotation.set(A.egimX + A.egP, yon, A.egimZ);
     A.ve = yak(A.ve, AD.hiz + Math.abs(A.om2) * 1.1, 7, dt); var ve = A.ve, once = A.faz0, wk = yum(3.1, 5.2, ve), boy = kar(kar(2.4, 3.4, yum(0.3, 2, ve)), 6.4, wk); A.faz0 += ve * dt / boy; var wb = 1 - yum(0.12, 0.9, ve), f = A.faz0 - Math.floor(A.faz0), top = 0;
     for (n in G.klip) { k = G.klip[n]; k.w = k.hedef > k.w ? Math.min(k.hedef, k.w + dt * k.giris) : Math.max(k.hedef, k.w - dt * k.cik); if (!k.ust) top += yumus(k.w); } var yr = 1 - Math.min(1, top); if (top < 1) top = 1; A.efor = yak(A.efor, kis(ve / 7.4, 0, 1), ve > 3 ? 0.35 : 0.12, dt); A.beT = (A.beT + dt) % 4; tabanOku();
@@ -191,11 +191,12 @@
     for (i = 0; i < 2; i++) { kI.copy(kG[1 - i]).sub(kG[i]).normalize(); var y = kI.crossVectors(kF, kI).dot(kU) > 0 ? 1 : -1; b = W[i ? 'kapak_R' : 'kapak_L']; b.parent.getWorldQuaternion(kP).invert(); kI.copy(kF).applyQuaternion(kP); b.quaternion.premultiply(q0.setFromAxisAngle(kI, y * 0.36)); if (A.kirpT < 0) b.quaternion.multiply(q0.identity().slerp(kapakQ[i], ac).invert()); b.updateMatrixWorld(true); }
   }
   function bebek(k, ir) { k.traverse(function (o) { if (!o.isMesh || !/goz/.test(o.material.name)) return; var u = o.geometry.attributes.uv; for (var i = 0; i < u.count; i++) { var x = u.getX(i) - 0.5, y = u.getY(i) - 0.5, r = Math.sqrt(x * x + y * y); if (r > 0.17) continue; var t = kar(1 / ir, 1, yum(0.07, 0.165, r)); u.setXY(i, 0.5 + x * t, 0.5 + y * t); } u.needsUpdate = true; }); } // iri göz bebeği
-  function ayak(b, dt) { // iki kemik IK: bilek zemine, taban eğime
-    b.t.getWorldPosition(v3); b.a.getWorldPosition(v5); v4.copy(v5).applyMatrix4(ters); v4.y = 0; v4.applyMatrix4(G.g.matrixWorld); b.dy = yak(b.dy, kis(yer(v5.x, v5.z) - v4.y, -0.75, 0.95 + A.cok), 22, dt); if (Math.abs(b.dy) < 0.004) return;
-    b.t.getWorldQuaternion(qB); b.u.getWorldPosition(v0); b.b.getWorldPosition(v1); v2.copy(v3); v3.y += b.dy; var l1 = b.l1, l2 = b.l2, L = kis(v0.distanceTo(v3), Math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.995), c0 = v0.distanceTo(v2); vn.copy(v1).sub(v0).cross(v4.copy(v2).sub(v1)); if (vn.lengthSq() < 1e-6) return; vn.normalize();
+  function ayak(b, dt) { ayakIK(b, dt, 0); if (!b.olcu) b.olcu = DV.ayakOlcu(G.g, new RegExp('^(ayak|parmak|tarak)_?.*' + b.s + '$'), 12) || { batik: function () { return 0; } }; var ek = Math.min(0.7, b.olcu.batik(yer)); if (ek > 0.02) ayakIK(b, dt, ek); }
+  function ayakIK(b, dt, ek) { // iki kemik IK: bilek zemine, taban eğime
+    b.t.getWorldPosition(v3); b.a.getWorldPosition(v5); if (!ek) { v4.copy(v5).applyMatrix4(ters); v4.y = 0; v4.applyMatrix4(G.g.matrixWorld); b.dy = yak(b.dy, kis(yer(v5.x, v5.z) - v4.y, -0.75, 0.95 + A.cok), 22, dt); if (Math.abs(b.dy) < 0.004) return; }
+    b.t.getWorldQuaternion(qB); b.u.getWorldPosition(v0); b.b.getWorldPosition(v1); v2.copy(v3); v3.y += ek || b.dy; var l1 = b.l1, l2 = b.l2, L = kis(v0.distanceTo(v3), Math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.995), c0 = v0.distanceTo(v2); vn.copy(v1).sub(v0).cross(v4.copy(v2).sub(v1)); if (vn.lengthSq() < 1e-6) return; vn.normalize();
     q0.setFromAxisAngle(vn, Math.acos(kis((l1 * l1 + l2 * l2 - c0 * c0) / (2 * l1 * l2), -1, 1)) - Math.acos(kis((l1 * l1 + l2 * l2 - L * L) / (2 * l1 * l2), -1, 1))); dunyaDon(b.b, q0); b.t.getWorldPosition(v2); q0.setFromUnitVectors(v2.sub(v0).normalize(), v4.copy(v3).sub(v0).normalize()); dunyaDon(b.u, q0);
-    b.b.getWorldQuaternion(qA); b.t.quaternion.copy(qA.invert()).multiply(qB); b.t.updateMatrixWorld(true); var sx = Math.sin(AD.yon), sz = Math.cos(AD.yon), eg = Math.atan2(yer(v5.x + sx * 0.6, v5.z + sz * 0.6) - yer(v5.x - sx * 0.6, v5.z - sz * 0.6), 1.2); dunyaDon(b.a, q0.setFromAxisAngle(v4.set(sz, 0, -sx), kis(-eg - A.egimX - A.egP, -0.5, 0.45)));
+    b.b.getWorldQuaternion(qA); b.t.quaternion.copy(qA.invert()).multiply(qB); b.t.updateMatrixWorld(true); if (ek) return; var sx = Math.sin(AD.yon), sz = Math.cos(AD.yon), eg = Math.atan2(yer(v5.x + sx * 0.6, v5.z + sz * 0.6) - yer(v5.x - sx * 0.6, v5.z - sz * 0.6), 1.2); dunyaDon(b.a, q0.setFromAxisAngle(v4.set(sz, 0, -sx), kis(-eg - A.egimX - A.egP, -0.5, 0.45)));
   }
   /* hız ve yönle sür: gittiği yöne bakar */
   function git(x, z, v, dt, don) { var dx = x - AD.x, dz = z - AD.z, u = Math.hypot(dx, dz), h = Math.atan2(dx, dz), a = fark(AD.yon, h); if (u < 0.35) { AD.hiz = yak(AD.hiz, 0, 5, dt); return u; } var hv = v * kis(u / 3, 0.12, 1) * kis(1.2 - Math.abs(a) / 1.6, 0.2, 1); AD.hiz += kis(hv - AD.hiz, -9 * dt, 6 * dt); A.om = yak(A.om, kis(a * 4, -don, don), 7, dt); AD.yon += A.om * dt; AD.x += Math.sin(AD.yon) * AD.hiz * dt; AD.z += Math.cos(AD.yon) * AD.hiz * dt; AD.m = -AD.z; AD.d = AD.x - Y.egri(AD.m); return u; }
@@ -205,7 +206,7 @@
   function anneFaz(f) {
     if (!G) return; var o = D.oyuncu; A.ara = false; if (f === 'bekle' && o.m > 780 && o.m < 806) { /* uçurumun başı: kayadan değil, soldaki düzlükten dolanıp gelir */ var gd = -25; while (gd > -31 && kadrajda(Y.egri(792.5) + gd, yer(Y.egri(792.5) + gd, -792.5) + 2.5, -792.5, 4.5)) gd -= 1.5; anneKoy(792.5, gd, 1.35); A.v = AD.hiz = 7; anneHal('gel'); A.ara = true; minikSirta(); A.kuk = false; A.cokH = 0; return; } if (f === 'bekle') { var gm = o.m - 21; for (var gi = 0; gi < 4; gi++) { if (!kadrajda(Y.egri(gm) + kis(o.d - 3.2, -4.6, 4.6), yer(Y.egri(gm), -gm) + 3, -gm, 5)) break; gm -= 4; } /* kadraj dışından koşar gelir */ anneKoy(gm, kis(o.d - 3.2, -4.6, 4.6), Y.yon(gm)); A.v = AD.hiz = 7; anneHal('gel'); minikSirta(); A.kuk = false; A.cokH = 0; return; }
     if (!/^(gel|egil|bin|ust|in|bitti)$/.test(A.hal || '')) { anneKoy(o.m - GER, kis(o.d - YANI, -4.6, 4.6), Y.yon(o.m)); A.cok = A.cokH = COK; A.on = 1; minikSirta(); }
-    anneHal(f); if (f === 'bin') { A.cokH = COK; A.basP = 0; yolBasla(); } else if (f === 'ust') { KUK.dok = false; KUK.t = -9; KUK.no = 0; KUK.sira = 0; while (KUK.sira < 2 && AD.m > KUKM[KUK.sira]) KUK.sira++; A.cokH = 0; A.basP = 0; ses('anne', 'mirilti', AD); } else if (f === 'in') { A.cokH = COK; A.basP = 0; yolBasla(); } else { DL.binek = null; A.cokH = 0; A.basP = 0; }
+    anneHal(f); if (f === 'bin') { A.cokH = COK; A.basP = 0; yolBasla(); } else if (f === 'ust') { A.v = AD.hiz; A.dv = 0; /* geliş hızı kalmıştı: ilk karede 7 m/sn ile fırlıyordu */ KUK.dok = false; KUK.t = -9; KUK.no = 0; KUK.sira = 0; while (KUK.sira < 2 && AD.m > KUKM[KUK.sira]) KUK.sira++; A.cokH = 0; A.basP = 0; ses('anne', 'mirilti', AD); } else if (f === 'in') { A.cokH = COK; A.basP = 0; yolBasla(); } else { DL.binek = null; A.cokH = 0; A.basP = 0; }
   }
   /* Feza'yı taşırken kükreme: ekrana her yeni dokunuşta (en sık 2,5 sn); dokunmayan için yolda iki kez kendiliğinden */
   var KUK = { dok: false, t: -9, no: 0, sira: 0 }, KUKM = [845, 890];
@@ -227,7 +228,7 @@
     else if (h === 'bin') { don(Y.yon(AD.m), dt); A.sel = 0.4; A.yanBak = 0.35; A.basP = -0.12; /* çenesi yere değmez */ }
     else if (h === 'ust' || h === 'in') {
       f = h === 'ust'; w = Math.max(1, Y.yariEn(AD.m) - 1.7); var eg = Y.egim(AD.m); var hd = agactan(AD.m, f ? salin() * w : AD.d); if (AD.m > AS - 14) hd *= yum(AS, AS - 14, AD.m);
-      A.v += kis((f ? 7.3 / Math.sqrt(1 + eg * eg) * yum(AS + 2.5, AS - 7, AD.m + 0.6) + 0.1 : 0) - A.v, -7 * dt, 3.2 * dt * yum(0, 0.7, A.t)); A.dv = yak(A.dv, kis((hd - AD.d) * 1.9, -3.6, 3.6) * kis(A.v / 4, 0, 1), 7.5, dt);
+      A.v += kis((f ? 7.3 / Math.sqrt(1 + eg * eg) * yum(AS + 2.5, AS - 7, AD.m + 0.6) + 0.1 : 0) - A.v, -7 * dt, 6 * dt * yum(0, 0.7, A.t)); A.dv = yak(A.dv, kis((hd - AD.d) * 1.9, -3.6, 3.6) * kis(A.v / 4, 0, 1), 7.5, dt);
       var m = AD.m + A.v * dt, d = AD.d + A.dv * dt, x = Y.egri(m) + d; AD.hiz = Math.hypot(x - AD.x, m - AD.m) / dt; AD.m = m; AD.d = d; AD.x = x; AD.z = -m; if (A.v > 0.4) { A.om = yak(A.om, kis(fark(AD.yon, Math.atan2(Y.egim(m) * A.v + A.dv, -A.v)) * 5, -1.7, 1.7), 8, dt); AD.yon += A.om * dt; }
       if (f) A.basP = 0.34 * kis(DV.kamera && DV.kamera.on || 0, 0, 1); // kamera öndeyken başını alçaltır: Feza arkasında kaybolmaz
       if (f && A.t > 2) { var gt = (A.t % 7.5) / 7.5; if (gt > 0.62 && gt < 0.80) { A.yanBak = (Math.floor(A.t / 7.5) & 1 ? 1 : -1) * 0.75; } } // arada göz ucuyla Feza'ya bakar
@@ -244,7 +245,7 @@
     if (A.hal === 'yuva' && o.m > 90 && (o.m > 240 || !kadrajda(AD.x, AD.y + 3, AD.z, 6))) { anneHal('yok'); G.g.visible = false; return; }
     G.g.visible = true; anneSur(dt); govde(dt); h = A.hal;
     if (h === 'bin' || h === 'ust' || h === 'in') {
-      deri(G.ag, YB.anne.ot, v0); binekYaz('anne', v0.x, v0.y, v0.z, AD.yon, A.egimX + A.egP + A.on * 0.35, A.egimZ, AD.hiz, 1); if (h !== 'bin') { YB.anne.inYer(v1); BIN.inX = v1.x; BIN.inZ = v1.z; BIN.inY = v1.y; }
+      deri(G.ag, YB.anne.ot, v0); binekYaz('anne', v0.x, v0.y + 0.05 /* kalçası deriye gömülmesin */, v0.z, AD.yon, A.egimX + A.egP + A.on * 0.35, A.egimZ, AD.hiz, 1); if (h !== 'bin') { YB.anne.inYer(v1); BIN.inX = v1.x; BIN.inZ = v1.z; BIN.inY = v1.y; }
       if (h !== 'ust' && yolAdim('anne', h === 'in', A.cok > COK - 0.12 && AD.hiz < 0.3, dt) && !A.bitti) { A.bitti = true; bitti('anne', h); if (h === 'in') anneFaz('bitti'); }
     }
   }

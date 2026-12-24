@@ -155,6 +155,7 @@ DV.yavru = (function () {
       if (git(fo.x + (kx * 0.6 - kz * 0.5) / ku, fo.z + (kz * 0.6 + kx * 0.5) / ku, 1.6, dt, 0.08)) { B.adim += dt; gec('sevin', 0.15, 1.3); don(Math.atan2(kp.x - B.x, kp.z - B.z), 7, dt); bakFeza(); if (B.adim % 2.4 < 1.2) bak(kp.x, kp.y, kp.z); sesVer('sevin', 2.6); }
       yere(); if (B.hiz < 0.2) B.y += 0.13 * Math.abs(sin(D.t * 6.5)); koy(); return;
     }
+    else if (B.kucBek > 0) { gec('sevin', 0.2, 1); don(Math.atan2(D.oyuncu.x - B.x, D.oyuncu.z - B.z), 7, dt); bakFeza(); } // kucağa zıplamadan önce yüzünü Feza'ya döner
     else if (B.mikT > 0) { B.mikT -= dt; gec(KL.mik ? 'mik' : 'sevin', 0.12, 1); bakFeza(); }
     else if (B.son) { // yuvanın içinde oturur: önü Feza'ya ve kameraya, arada annesine bakar, arada kanat çırpar
       B.adim += dt; var c8 = B.adim % 8, coskun = c8 > 5.2 && c8 < 6.8; don(B.sonYon, 6, dt); gec(coskun ? 'otur_sevin' : 'otur', 0.3, 1); if (DV.trex && DV.trex.goz) DV.trex.goz(v1);
@@ -182,7 +183,7 @@ DV.yavru = (function () {
     B.yan = yaklas(B.yan, B.inis || (M.ic && M.ic.TEK && M.ic.TEK.ad === 'uzan' && B.t < 0.45) ? 0 : 1.62, B.inis ? 9 : 6, dt); q1.setFromAxisAngle(Yv, -B.yan); grup.quaternion.multiply(q1);
     if (B.zipK < 0.45) { // yerden kucağa hop diye atlar
       B.zipK += dt; var kz = yum(0, 0.45, B.zipK), ky = kz * kz, on = 0.22 * sin(PI * kz); v2.copy(grup.position); // yay Feza'nın ÖNÜNDEN ve alttan: başının içinden geçmesin
-      grup.position.set(kar(B.zx, v2.x, ky) + sin(o.yon) * on, kar(B.zy, v2.y - 0.06 * sin(PI * kz), kz), kar(B.zz, v2.z, ky) + cos(o.yon) * on); gec('sevin', 0.1, 1.6); B.x = grup.position.x; B.y = grup.position.y; B.z = grup.position.z; return;
+      grup.position.set(kar(B.zx, v2.x, ky) + sin(o.yon) * on, kar(B.zy, v2.y - 0.06 * sin(PI * kz), kz), kar(B.zz, v2.z, ky) + cos(o.yon) * on); gec('sevin', 0.1, 1.6); bakFeza(); B.x = grup.position.x; B.y = grup.position.y; B.z = grup.position.z; return;
     }
     B.x = grup.position.x; B.y = grup.position.y; B.z = grup.position.z;
     /* yukarı-aşağı hareketin savruluşu: baş ve kuyruk yaylanır */

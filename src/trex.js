@@ -67,7 +67,7 @@
   /* ───────────── 2) GÖVDE ───────────── */
   var G = { grup: null, kemik: {}, klip: {}, mix: null, faz: 0, ve: 0, y: 0, ivme: 0, efor: 0, cene: 0, egimX: 0, egimZ: 0, kirp: 2, kirpT: -1, kisik: 0, agizKap: 0, yatik: 0, yatikH: 0, bakY: 0, bakYv: 0, bakP: 0, bakPv: 0, ekP: 0, om: 0, kiv: 0, yonOnce: 0, hizOnce: 0, donV: 0, bekleT: 0, yer: 1, hop: 0, hopH: 0, zy: 0, hoot: 0, otur: 0, oturH: 0, cokTaban: 0, salla: 0, salKuy: 0, kol: 0, kolH: 0, ac: 0, acH: 0, sasi: 0, sasiH: 0, cigne: 0, dY: 0, dP: 0, dR: 0, dAc: 0, dSis: 0, dTit: 0, egP: 0, egPH: 0 };
   var KEM = [], tabanQ = null, tabanP = null, onKem = [], kuyKem = [], bacak = [], ustZincir = [];
-  var KOK = null, YUM = null, YUM2 = null; // sıçrama yutucular (yavru.js sonunda)
+  var KOK = null, YUM = null, YUM2 = null, YUMB = null; // sıçrama yutucular (yavru.js sonunda)
   var KUY = ['kuyruk1', 'kuyruk2', 'kuyruk3', 'kuyruk4', 'kuyruk5', 'kuyruk6'], kr = new Float32Array(6), kv = new Float32Array(6);
   var ON = ['govde1', 'govde2', 'boyun1', 'boyun2', 'bas'];
   var PAY_BAK = [0.04, 0.10, 0.27, 0.29, 0.30], PAY_BAKP = [0, 0.05, 0.25, 0.30, 0.40], PAY_KIV = [0.22, 0.28, 0.28, 0.16, 0.06];
@@ -117,7 +117,7 @@
       b.l1 = b.u.getWorldPosition(v0).distanceTo(b.b.getWorldPosition(v1)); b.l2 = b.b.getWorldPosition(v0).distanceTo(b.t.getWorldPosition(v1)); bacak.push(b);
     });
     burunUcu(gl.scene); gozKur(gl.scene); ceneAlti(gl.scene);
-    KOK = DV.yumusakKok({ yer: 0.05, don: 0.03 }); YUM = DV.yumusatici(KEM.filter(function (k) { return !/goz|kapak|dil/.test(k.name); }), { w: 13, esikler: function (n) { return /kuyruk|boyun|govde|kalca|kok/.test(n) ? 0.022 : /bas|burun/.test(n) ? 0.035 : 0.07; } }); YUM2 = DV.yumusatici(KEM.filter(function (k) { return /^(uyluk|baldir|tarak|ayak|parmak)/.test(k.name); }), { esik: 0.09, w: 16 }); G.KOK = KOK; G.YUM = YUM;
+    KOK = DV.yumusakKok({ yer: 0.05, don: 0.03 }); YUM = DV.yumusatici(KEM.filter(function (k) { return !/goz|kapak|dil/.test(k.name); }), { w: 13, esikler: function (n) { return /kuyruk|boyun|govde|kalca|kok/.test(n) ? 0.022 : /bas|burun/.test(n) ? 0.035 : 0.07; } }); YUM2 = DV.yumusatici(KEM.filter(function (k) { return /^(uyluk|baldir|tarak|ayak|parmak)/.test(k.name); }), { esik: 0.09, w: 16 }); YUMB = DV.yumusatici(KEM.filter(function (k) { return /^boyun[12]$/.test(k.name); }), { esik: 0.05, w: 12 }); G.KOK = KOK; G.YUM = YUM;
     G.mix = new THREE.AnimationMixer(gl.scene);
     (kl || gl).animations.forEach(function (a) { klipEkle(a.name.replace(/^.*\|/, ''), a, false); });
     yuruyenEkle('salla'); yuruyenEkle('kemir');
@@ -267,7 +267,7 @@
     if (G.kol > 0.01) for (i = 0; i < 2; i++) { b = G.kemik[i ? 'kol_R' : 'kol_L']; if (b) { var ka = G.kolFaz + i * PI; b.quaternion.multiply(q0.setFromAxisAngle(v0.set(1, 0, 0), Math.sin(ka) * 0.85 * G.kol)).multiply(qe.setFromAxisAngle(v0.set(0, 0, 1), (i ? -1 : 1) * (0.25 + 0.3 * Math.cos(ka)) * G.kol)); } }
     g.updateMatrixWorld(true); ters.copy(g.matrixWorld).invert();
     if (YUM) { YUM.adim(dt, false); g.updateMatrixWorld(true); }
-    engelKac(dt); kasYumusat();
+    engelKac(dt); if (YUMB) { YUMB.adim(dt, isin); g.updateMatrixWorld(true); } /* ağaçtan boyun kaçırma tek karede olmasın */ kasYumusat();
     ceneKaldir();
     if (G.ac > 0.01) for (i = 0; i < 2; i++) { var bb = bacak[i], yanI; bb.u.getWorldPosition(v0); yanI = v1.copy(v0).applyMatrix4(ters).x > 0 ? 1 : -1; dunyaDon(bb.u, q0.setFromAxisAngle(v2.set(Math.sin(T.yon), 0, Math.cos(T.yon)), yanI * 0.46 * G.ac)); }
     ayakOturt(bacak[0], dt); ayakOturt(bacak[1], dt); if (YUM2) { YUM2.adim(dt, isin); g.updateMatrixWorld(true); }
@@ -318,16 +318,17 @@
     else { b.kil = false; b.ox = yak(b.ox, 0, 11, dt); b.oz = yak(b.oz, 0, 11, dt); }
     return b.yk = yak(b.yk, bas ? 1 : 0, bas ? 30 : 14, dt);
   }
-  function ayakOturt(b, dt) { // iki kemik IK: ayak bileğini zemine göre kaydır, tabanı eğime uydur
-    b.t.getWorldPosition(v3); b.a.getWorldPosition(v5); v4.copy(v5).applyMatrix4(ters); v4.y = 0; v4.applyMatrix4(G.grup.matrixWorld); var yk = ayakKilit(b, dt); v4.y -= G.zy * (1 - yk);
-    b.dy = yak(b.dy, kis(zemin(v5.x + b.ox, v5.z + b.oz) - v4.y, -0.75, 0.95 + G.cok), 22, dt); if (Math.abs(b.dy) + (b.kal || 0) < 0.004 && Math.abs(b.ox) + Math.abs(b.oz) < 0.004) return;
-    b.t.getWorldQuaternion(qB); b.u.getWorldPosition(v0); b.b.getWorldPosition(v1); v2.copy(v3); v3.y += b.dy + (b.kal || 0); v3.x += b.ox; v3.z += b.oz; // v0 kalça, v1 diz, v2 bilek, v3 hedef
+  function ayakOturt(b, dt) { oturt(b, dt, 0); if (!b.olcu) b.olcu = DV.ayakOlcu(G.grup, new RegExp('^(ayak|parmak|tarak)_?.*' + b.s + '$'), 12) || { batik: function () { return 0; } }; var ek = Math.min(0.7, b.olcu.batik(zemin)); if (ek > 0.02) oturt(b, dt, ek); } // taban yine de toprağa giriyorsa bacak o kadar daha kıvrılır
+  function oturt(b, dt, ek) { // iki kemik IK: ayak bileğini zemine göre kaydır, tabanı eğime uydur
+    b.t.getWorldPosition(v3); b.a.getWorldPosition(v5); if (!ek) { v4.copy(v5).applyMatrix4(ters); v4.y = 0; v4.applyMatrix4(G.grup.matrixWorld); var yk = ayakKilit(b, dt); v4.y -= G.zy * (1 - yk);
+    b.dy = yak(b.dy, kis(zemin(v5.x + b.ox, v5.z + b.oz) - v4.y, -0.75, 0.95 + G.cok), 22, dt); if (Math.abs(b.dy) + (b.kal || 0) < 0.004 && Math.abs(b.ox) + Math.abs(b.oz) < 0.004) return; }
+    b.t.getWorldQuaternion(qB); b.u.getWorldPosition(v0); b.b.getWorldPosition(v1); v2.copy(v3); if (ek) v3.y += ek; else { v3.y += b.dy + (b.kal || 0); v3.x += b.ox; v3.z += b.oz; } // v0 kalça, v1 diz, v2 bilek, v3 hedef
     var l1 = b.l1, l2 = b.l2, L = kis(v0.distanceTo(v3), Math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.995), c0 = v0.distanceTo(v2);
     vn.copy(v1).sub(v0).cross(v4.copy(v2).sub(v1)); if (vn.lengthSq() < 1e-6) return; vn.normalize();
     q0.setFromAxisAngle(vn, Math.acos(kis((l1 * l1 + l2 * l2 - c0 * c0) / (2 * l1 * l2), -1, 1)) - Math.acos(kis((l1 * l1 + l2 * l2 - L * L) / (2 * l1 * l2), -1, 1))); dunyaDon(b.b, q0);
     b.t.getWorldPosition(v2); q0.setFromUnitVectors(v2.sub(v0).normalize(), v4.copy(v3).sub(v0).normalize()); dunyaDon(b.u, q0);
     b.b.getWorldQuaternion(qA); b.t.quaternion.copy(qA.invert()).multiply(qB); b.t.updateMatrixWorld(true); // tarak eski yönünü korusun
-    var sx = Math.sin(T.yon), sz = Math.cos(T.yon), eg = Math.atan2(Y.yukseklik(v5.x + sx * 0.6, v5.z + sz * 0.6) - Y.yukseklik(v5.x - sx * 0.6, v5.z - sz * 0.6), 1.2);
+    if (ek) return; var sx = Math.sin(T.yon), sz = Math.cos(T.yon), eg = Math.atan2(Y.yukseklik(v5.x + sx * 0.6, v5.z + sz * 0.6) - Y.yukseklik(v5.x - sx * 0.6, v5.z - sz * 0.6), 1.2);
     dunyaDon(b.a, q0.setFromAxisAngle(v4.set(sz, 0, -sx), kis(-eg - G.egimX, -0.45, 0.45)));
   }
 
@@ -562,8 +563,8 @@
       else { var yv_ = D.yavru; bakYer(yv_.x, yv_.y + 0.2, yv_.z, 1, 1.1); G.ekP = yak(G.ekP, 0.12, 5, dt); G.yatikH = 0.42 * yn_; }
       if (t > 0.5 && A.k2 < 1) { A.k2 = 1; G.hoot = 1.1; cagir(); } if (t > 3.3 && A.k2 < 2) { A.k2 = 2; ses('mirilti'); }
     } else if (tur === 'kuyruk') {
-      sure = 4; var dn = kis((t - 0.7) / 2.1, 0, 1), sn = A.yanS;
-      if (t < 0.7) { hedef = 4.6; bakYer(T.x - Math.sin(T.yon - sn * 0.5) * 8, T.y + 3, T.z - Math.cos(T.yon - sn * 0.5) * 8, 1, 1.6); G.salKuy = 2.6; if (bir()) ses('homur'); }
+      sure = 4; var dn = kis((t - 0.7) / 2.1, 0, 1); if (t < 0.7 || !A.donYan) A.donYan = A.yanS; var sn = A.donYan; /* yan bir kez seçilir: dönerken değişince gövde tek karede ters dönüyordu */
+      if (t < 0.7) { hedef = 4.6; bakYer(T.x - Math.sin(T.yon - sn * 0.9) * 8, T.y + 3, T.z - Math.cos(T.yon - sn * 0.9) * 8, 1, 1.6); G.salKuy = 2.6; if (bir()) ses('homur'); } /* kuyruğuna döneceği yandan bakar: dönüşe başı önden girer, savrulmaz */
       else if (dn < 1) { if (A.k2 < 0.5) { A.k2 = 0.5; ses('mirilti'); } hedef = 7.2; hizi = 2; G.kolH = 1.2; G.hopH = 0.5; G.salKuy = 1.5; bak.guc = 0; G.ekP = yak(G.ekP, 0.25, 6, dt); G.dAcK = 0.3; if (dn > 0.35 && A.k2 < 1) { A.k2 = 1; ses('gidik'); } }
       else { hedef = 6; bakFeza(0.4, 1); G.sasiH = t < 3.8 ? 1 : 0; G.yatikH = 0.4 * Math.sin(t * 8); G.kolH = 0.9; }
       A.donme = sn * 2 * PI * yum(0, 1, dn);
@@ -979,7 +980,7 @@
       var yv = (s && s.yavru) || D.yavru; bakYer(yv.x, yv.y + 0.4, yv.z, 0.9, 0.7); if (A.altT > 0.7) { oyna('sevgi', { bekle: true, giris: 1.5 }); ses('mirilti'); sonraki(); }
     } else if (A.alt === 2) { bak.guc = yak(bak.guc, 0, 2, dt); ceneYuk(0.14, dt); if (A.altT > 1.6) burunYavruya(dt); if (A.altT > 2.6 && bir()) ses('mirilti'); if (A.altT > 4.4) { DV.olay('sahneBitti', { ad: 'yuva_kavusma', kim: 'trex' }); sonraki(); } }
     else { // baş alçakta, sakin; okşanınca gözlerini yumar
-      if (G.klip.sevgi_dur && !G.klip.sevgi_dur.hedef) oyna('sevgi_dur', { dongu: true, giris: 1.6, eskiCik: 0.7 }); bak.guc = yak(bak.guc, 0, 2, dt); if (A.oksa) burunEle(o, dt); else { ceneYuk(0.12, dt); burunYavruya(dt); } if ((A.ses -= dt) < 0) { A.ses = 4.5; ses(A.oksa ? 'mirilti' : 'nefes'); }
+      if (G.klip.sevgi_dur && !G.klip.sevgi_dur.hedef) oyna('sevgi_dur', { dongu: true, giris: 1.6, eskiCik: 0.7 }); bak.guc = yak(bak.guc, 0, 2, dt); if (s && s.ad === 'yuva_kucak') { /* Feza yavrusuna sarılırken burnunu biraz geri çeker, sırtına binmez */ ceneYuk(0.12, dt); if (G.mix && G.ucu) { vb.copy(G.ucu).applyMatrix4(G.kemik.burun.matrixWorld); var kx = vb.x - o.x, kz = vb.z - o.z, ku = Math.hypot(kx, kz) || 1, kg = kis(1.15 - ku, 0, 0.5) * 3 * dt / ku; A.dxk = kis(A.dxk + kx * kg, -2.2, 2.2); A.dzk = kis(A.dzk + kz * kg, -2.2, 2.2); } } else if (A.oksa) burunEle(o, dt); else { ceneYuk(0.12, dt); burunYavruya(dt); } if ((A.ses -= dt) < 0) { A.ses = 4.5; ses(A.oksa ? 'mirilti' : 'nefes'); }
     }
   }
 

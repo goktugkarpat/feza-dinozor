@@ -619,7 +619,8 @@ float dvTaraK = 1.0;
         float gu = 1.0 - s, ortu = 0.0;
         if ( v.y > 0.0 && uDV[12].w > 0.0 ) {
           vec2 g = vec2( atan( v.x, - v.z ) * 0.1591549 + 0.5 + dvZaman * 0.0006, v.y / 0.6 );
-          vec4 b = texture2D( tBulut, g );
+          vec2 gx = dFdx( g ), gy = dFdy( g ); gx.x -= floor( gx.x + 0.5 ); gy.x -= floor( gy.x + 0.5 );   // tam arkada açı +π → -π atlar: düzeltilmezse orada titreyen dik bir çizgi kalır
+          vec4 b = textureGrad( tBulut, g, gx, gy );
           ortu = b.a * ( 1.0 - smoothstep( 0.85, 1.0, g.y ) ) * min( uDV[12].w, 1.0 );
           vec3 bc = b.rgb * mix( vec3( 1.02 ), dvSisR * 1.25, 0.18 ) + dvGunesIsi * 0.05;
           #ifdef DV_IKI
@@ -940,15 +941,15 @@ float dvTaraK = 1.0;
     var G3 = mSon.uniforms.uG.value, d = DV.durum, o = d.oyuncu, y = d.yavru, t = d.trex, b = DV.dostlar && DV.dostlar.binek;
     golgeK(0, o.x, o.y, o.z, 0.44);
     if (y && y.hal !== 'yumurta' && !o.kucakta) golgeK(1, y.x, y.y, y.z, B3 ? 0.6 : 0.40); else G3[1].w = 0;
-    if (b && b.ad === 'ucboynuz') { golgeK(0, o.x, DV.yol.yukseklik(o.x, o.z), o.z, 1.7); G3[1].w = 0; }
-    if (IKI && b && b.ad === 'anne') golgeK(0, o.x, DV.yol.yukseklik(o.x, o.z), o.z, 2.6);
+    /* bineğin lekesi bineğin altında (Feza daha binmeden onun altına yerleşiyordu); Feza havadayken/sırttayken kendi lekesi yok */
+    if (b && (b.ad === 'ucboynuz' || IKI && b.ad === 'anne')) { golgeK(1, b.x, DV.yol.yukseklik(b.x, b.z), b.z, b.ad === 'anne' ? 2.6 : 1.7); if (o.y - DV.yol.yukseklik(o.x, o.z) > 0.9) G3[0].w = 0; }
     if (IKI && DV.yol) { if (o.y - DV.yol.yukseklik(o.x, o.z) > (b && b.ad === 'baba' ? 0.9 : 3.5)) G3[0].w = 0; /* baba kendi gölgesini çizer: Feza sırttayken yerde lekesi yok */ if (!t || t.hal === 'yok' || t.y - DV.yol.yukseklik(t.x, t.z) > 1.5) G3[2].w = 0; else golgeK(2, t.x, t.y, t.z, B3 ? 2.6 : 1.8); } else
     if (t && t.hal !== 'yok' && t.hal !== 'siluet') golgeK(2, t.x, t.y, t.z, 2.3); else G3[2].w = 0;
     if (gizliMi()) G3[2].w = 0;
     /* leke gölgeler birden açılmaz: gücü yarım saniyede büyür, sönerken son yerinde küçülür */
     var kt = DV.durum.t, kd = kis(kt - lekeT, 0, 0.1), kk = d.kamera && d.kamera.kesim; lekeT = kt;
     for (var j = 0; j < 3; j++) {
-      var q = G3[j], v = q.w > 0; if (v) { var lr = kk || lekeG[j] < 0.02 ? q.w : lekeY[j].w + (q.w - lekeY[j].w) * (1 - Math.exp(-7 * kd)); lekeY[j].copy(q); lekeY[j].w = lr; } else { if (j === 1 && o.kucakta && y && !kk) { lekeY[1].x = y.x; lekeY[1].z = y.z; lekeG[1] = Math.max(0, lekeG[1] - kd * 5); } /* kucağa alınırken gölgesi yerde sahipsiz kalmaz: onunla gelir, hemen söner */ q.copy(lekeY[j]); }
+      var q = G3[j], v = q.w > 0; if (v) { var lr = kk || lekeG[j] < 0.02 ? q.w : lekeY[j].w + (q.w - lekeY[j].w) * (1 - Math.exp(-7 * kd)); lekeY[j].copy(q); lekeY[j].w = lr; } else { if (j === 0 && !kk) lekeG[0] = Math.max(0, lekeG[0] - kd * 5); /* sıçrayınca lekesi yerde kalmaz */ if (j === 1 && o.kucakta && y && !kk) { lekeY[1].x = y.x; lekeY[1].z = y.z; lekeG[1] = Math.max(0, lekeG[1] - kd * 5); } /* kucağa alınırken gölgesi yerde sahipsiz kalmaz: onunla gelir, hemen söner */ q.copy(lekeY[j]); }
       lekeG[j] = kk ? (v ? 1 : 0) : kis(lekeG[j] + (v ? kd : -kd) * 2, 0, 1); q.w = lekeG[j] > 0.01 ? lekeY[j].w * lekeG[j] : 0;
     }
     var M = DV.meyve, x0 = 2, y0 = 2, x1 = -2, y1 = -2;

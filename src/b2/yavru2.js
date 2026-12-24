@@ -54,7 +54,7 @@
   /* yalnız kanat ucu: çantanın ağzından yukarı uzanır, sallanır */
   function gagaUcu(k, t) {
     if (!canta || !GU) return; GU.visible = k > 0.02; if (!GU.visible) return; on.set(0, 0, 1).applyQuaternion(q0); v0.set(0, 1, 0).applyQuaternion(q0); v1.setFromMatrixPosition(m0);
-    GU.scale.setScalar((0.35 + 0.65 * k) * 1.3); GU.position.copy(v1).addScaledVector(on, -0.03).addScaledVector(v0, -0.12 + 0.135 * k + 0.006 * sin(t * 16)); v0.set(1, 0, 0).applyQuaternion(q0); GU.position.addScaledVector(v0, 0.05); /* saçın altında kalmasın: çantanın köşesinden */ GU.quaternion.copy(q0).multiply(GQ.setFromAxisAngle(v0.set(0, 0, 1), -0.55 + 0.25 * sin(t * 13)));
+    GU.scale.setScalar((0.35 + 0.65 * k) * 1.3); GU.position.copy(v1).addScaledVector(on, 0.07).addScaledVector(v0, -0.12 + 0.135 * k + 0.006 * sin(t * 16)); v0.set(1, 0, 0).applyQuaternion(q0); GU.position.addScaledVector(v0, 0.05); /* saçın altında kalmasın: çantanın köşesinden */ GU.quaternion.copy(q0).multiply(GQ.setFromAxisAngle(v0.set(0, 0, 1), -0.55 + 0.25 * sin(t * 13)));
   }
   var GU = null, GQ = new THREE.Quaternion();
   function kipirda(k) { if (!canta) return; var w = 0.24 * sin(k * 27) * sin(PI * k / 0.8), r = canta.rotation; r.z += Math.abs(r.z - (A.kz || 0)) < 1e-4 ? w - (A.kw || 0) : w; A.kz = r.z; A.kw = w; }

@@ -42,11 +42,12 @@
   /* hık: söz sürüyorsa bitmesini bekler. etki = o hıkın sürprizi (taş hoplar, yaprak uçar, su fışkırır, kıvılcım yağar, taş yuvarlanır) */
   function hik(guc, etki) { if ((S.sozBit || -9) > (S.saat || 0)) S.hikBek = [guc, etki]; else hikYay(guc, etki); }
   function hikYay(guc, etki) { S.hikT = D.t; S.hikS = S.saat || 0; S.hikN = (S.hikN || 0) + 1; DV.olay('hickirik', { guc: guc, etki: etki || 'tas', no: S.hikN }); if (S.hikEk) { var f = S.hikEk; S.hikEk = null; f(); } } // S.hikEk: tam o hıktan sonra olacak iş (söz, olay)
-  function gorunur(p, y) { var K = DV.ctx.kamera; if (!K || !p || p.x === undefined) return false; hv.set(p.x, p.y + (y || 0), p.z).project(K); return hv.z < 1 && Math.abs(hv.x) < 0.85 && Math.abs(hv.y) < 0.9; } // söz, yalnız gösterdiği şey kadrajdayken
+  function gorunur(p, y, en) { var K = DV.ctx.kamera; if (!K || !p || p.x === undefined) return false; hv.set(p.x, p.y + (y || 0), p.z).project(K); return hv.z < 1 && Math.abs(hv.x) < (en || 0.85) && Math.abs(hv.y) < 0.9; } // söz, yalnız gösterdiği şey kadrajdayken
 
   /* ---- dokunmalı an: 'kuyruk' ×3, her biri daha büyük hıçkırık ---- */
+  function hicDok() { return !S.dok && !DV.ayar.oto; } // ekrana hiç dokunmamış çocuk: ondan beklenen yerlerde boşuna uzun beklenmez
   var P = { tik: 0, basili: null, tut: 0 }, hv = new THREE.Vector3();
-  window.addEventListener('pointerdown', function (e) { dokundu = 1; if (S.dv && S.dv.faz === 'cal') S.dvTik = 1; if (e.target && e.target.id !== 'tuval') return; P.tik++; if (S.zirve && D.basladi && !D.durdu && D.t - (S.senT || -9) > 0.35 && (S.son || (S.istek && /^(patlama|sevinc|aileler|son3)$/.test(S.istek.ad)))) { S.senT = D.t; DV.olay('senlik', { x: e.clientX, y: e.clientY }); } /* kutlamada her dokunuş gökte minik bir havai fişek */ P.basili = { id: e.pointerId }; P.tut = 0; });
+  window.addEventListener('pointerdown', function (e) { dokundu = 1; if (D.basladi) S.dok = 1; if (S.dv && S.dv.faz === 'cal') S.dvTik = 1; if (e.target && e.target.id !== 'tuval') return; P.tik++; if (S.zirve && D.basladi && !D.durdu && D.t - (S.senT || -9) > 0.35 && (S.son || (S.istek && /^(patlama|sevinc|aileler|son3)$/.test(S.istek.ad)))) { S.senT = D.t; DV.olay('senlik', { x: e.clientX, y: e.clientY }); } /* kutlamada her dokunuş gökte minik bir havai fişek */ P.basili = { id: e.pointerId }; P.tut = 0; });
   ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function (e) { if (P.basili && P.basili.id === e.pointerId) P.basili = null; }); });
   function kuyrukYeri(v) { var r = DV.stego && DV.stego.kuyrukUcu && DV.stego.kuyrukUcu(v); if (r) return r; return v.x || v.z ? v : v.set(D.trex.x, D.trex.y + 1.5, D.trex.z); }
   function iste(k) { var h = kuyrukYeri(hv.set(0, 0, 0)); DV.olay('dokunIste', { tur: k.tur, x: h.x, y: h.y, z: h.z }); }
@@ -67,7 +68,7 @@
     if (K.n >= k.sayi) return K.t - K.son > 5;
     if (gecen < 3.5 || K.t < K.bas) { if (gecen < 2) P.tik = 0; return false; } // savururken gelen erken dokunuş yutulur, sona doğru gelen saklanır
     if (K.n && !K.soz) { K.soz = 1; iste(k); }
-    if (dokundun || K.t - Math.max(K.son, 0) > 3.7) {
+    if (dokundun || K.t - Math.max(K.son, 0) > (hicDok() && !K.n ? 2.3 : 3.7)) {
       P.tik = 0; K.son = K.t; K.n++; K.soz = 0; K.vurT = K.n > 2 ? 2.2 : 2.0; // vuruş 1,45 / 1,5 / 1,7'de 'kuyrukVurdu' ile gelir; gelmezse süreyle
       DV.olay('sahneIstek', { ad: 'kuyruk', no: K.n, sure: 3.8, trex: a.trex });
     }
@@ -148,8 +149,8 @@
     } else if (V.faz === 'ara') { if (V.t > 0.3) davulFaz('cevap'); }
     else if (V.faz === 'cevap') {
       if (!V.cevT && V.t > 5.5) V.cevT = V.t; if (!V.cevT) return;
-      if (!V.hk && V.t > V.cevT + 0.1) { V.hk = 1; if (V.tur) S.hikEk = function () { hemen('bulunca3'); }; hik(0.5 + V.tur * 0.08, 'su'); } // ikinci hık: "Miniği bulunca yanardağa da yardım edelim!"
-      if (V.hk && !S.hikBek && V.t > V.cevT + 0.9) { V.tur++; davulFaz(V.tur === 2 ? 'cevap' : 'dinle'); }
+      if (!V.hk && V.t > V.cevT + 0.1) { V.hk = 1; V.kisa = !V.tur && hicDok(); /* hiç dokunmayan çocuktan ikinci kez çalması istenmez: doğrudan hep birlikte çalınır */ if (V.tur || V.kisa) S.hikEk = function () { hemen('bulunca3'); }; hik(0.5 + V.tur * 0.08, 'su'); } // ikinci hık: "Miniği bulunca yanardağa da yardım edelim!"
+      if (V.hk && !S.hikBek && V.t > V.cevT + 0.9) { V.tur = V.kisa ? 2 : V.tur + 1; davulFaz(V.tur === 2 ? 'cevap' : 'dinle'); }
     }
   }
   function davulCal(no) { var g = DT[no]; DV.olay('davul', { no: no, kim: 'feza', x: g.x, y: g.y, z: g.z }); }
@@ -166,7 +167,14 @@
     S.dv = null; D.eslik = true; D.davul.acik = false; D.davul.hedef = -1; D.davul.faz = 'bitti'; DV.olay('dokunBitti', { tur: 'davul' }); DV.olay('davulTur', { tur: 3, sira: SIRALAR[2], faz: 'bitti', son: true });
     oynat([adim('davul_bitir', 5, { gecis: 0.8, feza: yer(322.4, -1.9, 326, 3), bas: function () {
       sonra(0.6, function () { DV.olay('yavruSes', { tur: 'mee', uzak: true }); }); sonra(1.6, function () { hemen('dinle3'); }); sonra(2.4, function () { DV.olay('yavruSes', { tur: 'mee', uzak: true }); }); sonra(3.6, function () { DV.olay('tasVer', { no: 3 }); }); } })],
-      birak(0.9, function () { S.davSure = D.t - S.davT; D.eslik = true; sonra(0.2, function () { hemen('bizimle3'); }); })); // bundan sonra baba kovalamaz, dostça eşlik eder
+      birak(0.9, function () { S.davSure = D.t - S.davT; D.eslik = true; katildi(0, 0); })); // bundan sonra baba kovalamaz, dostça eşlik eder
+  }
+
+  /* "O da bizimle geliyor!": baba Feza'nın yanında yürürken başı ve omzu kadrajda ~0,5 sn görüldükten sonra */
+  function katildi(gor, n) {
+    var r = D.trex, o = D.oyuncu; if (!D.eslik || S.kopru) return; if (S.kuyruk) return sonra(0.15, function () { katildi(0, n); });
+    var var_ = r.hiz > 1 && (Math.abs(r.m - o.m) < 4 && gorunur(r, 1.2, 1.2) || Math.abs(r.m - o.m) < 9 && gorunur(r, 1.2, 0.7)) /* yanında ya da (kamera önden bakarken) hemen arkasında */ && (!DV.trex || !DV.trex.burun || gorunur(DV.trex.burun(gz), 0, 0.7));
+    if (var_ && gor >= 0.5) return hemen('bizimle3'); sonra(0.15, function () { katildi(var_ ? gor + 0.15 : 0, n + 1); });
   }
 
   /* ---- KARA KUM ---- */
@@ -194,7 +202,7 @@
   }
   function kucakBekle(dt) { // karşı kıyıda: yavru parlar; dokununca (ya da 2 sn sonra kendisi) kucağına alır
     if (!S.kucT) { S.kucT = 1e-4; P.tik = 0; D.kor = 'gecti'; DV.olay('dokunIste', { tur: 'kucak', x: D.yavru.x, y: D.yavru.y + 0.4, z: D.yavru.z }); DV.olay('yavruSes', { tur: 'sevin' }); }
-    S.kucT += dt; if (S.kucT > 0.5 && (P.tik > 0 || S.kucT > 2.2 || DV.ayar.oto && S.kucT > 1.2)) { DV.olay('dokunBitti', { tur: 'kucak' }); kavusmaSahnesi(); }
+    S.kucT += dt; if (S.kucT > 0.5 && (P.tik > 0 || S.kucT > (hicDok() ? 1.2 : 2.2) || DV.ayar.oto && S.kucT > 1.2)) { DV.olay('dokunBitti', { tur: 'kucak' }); kavusmaSahnesi(); }
   }
   function cek(ad, yedek) { return DV.kamera && DV.kamera.SAHNE && DV.kamera.SAHNE[ad] ? ad : yedek; }
   function kavusmaSahnesi(bas) {
@@ -237,7 +245,7 @@
   }
   function zirveSahnesi() {
     if (S.zirve) return; S.zirve = 1; if (D.an !== 'zirve3') anaGec('zirve3');
-    var f = yer(ZF, -3.2, 905, 0), y = yer(ZF + 0.5, -4.9, 905, 0), fk = yer(ZK, -3.2, 905, 0), yk = yer(ZK + 0.6, -5, 905, 0), t = yer(ZT, 0, ZF - 3, 0), t3 = yer(843, 7.5, 905, 0); // t: babanın yüzü bize, kuyruğu dağın göbeğinde
+    var f = yer(ZF, -3.2, 905, 0), y = yer(ZF + 0.5, -4.9, 905, 0), fk = yer(ZK, -3.2, 905, 0), yk = yer(ZK + 0.6, -5, 905, 0), t = yer(ZT, 0, ZF - 3, 0), t3 = yer(843, 5.2, 905, 0); // t: babanın yüzü bize, kuyruğu dağın göbeğinde
     var c = 828; // son karelerde herkes kameraya (m 828) bakar
     var fs = yer(ZF, -0.7, c, 0), ys = yer(ZF, 0.8, c, 0), ts = yer(844, 3.6, c, 0.6), as = yer(845, -5, c, -0.6), tys = yer(ZF + 0.6, -2.7, c, 0), ps = yer(846.5, 9.3, c, 1), pys = yer(ZF + 0.8, 5.4, c, 0);
     var aile = { anne: as, trexYavru: tys, ptero: ps, pteroYavru: pys }, tm = { feza: fk, trex: t, yavru: yk };
@@ -282,9 +290,9 @@
   /* ---- yolun sözleri: [metre, anahtar] sırayla, kendi yerinde. DOLGU: 6 sn susulduysa yere ve duruma uygun, tekrar etmeyen söz ---- */
   function dagGor() { return !!DV.yanardag.goz && gorunur(DV.yanardag.goz(gz)); } // yanardağın yüzü kadrajda mı
   var YOLSOZ = [[38, 'bekle3'], [97, 'kutuk3'], [170, 'iz_yol'], [202, 'gayzer'], [414, 'manzara3', 34, function () { return D.eslik ? DV.kamera.on > 0.5 : dagGor(); }], [475, 'kay3'], [498, 'kum_baba', 14], [545, 'kivril3'], [606, 'sesi3'], [616, 'kor', 9], [773, 'dag_buyuk', 26, dagGor], [806, 'yanina3']], gz = new THREE.Vector3();
-  var DOLGU = [[56, 200, 'agir3'], [60, 200, 'egrelti_boy'], [90, 290, 'ot_yer', function () { return !soylendi.yaprak_at; }], [204, 290, 'havuz3'], [214, 290, 'ucus3', function () { return D.t - (S.ucT || -99) < 4; }], [284, 304, 'ileride3'], [440, 600, 'hik4'],
+  var DOLGU = [[56, 200, 'agir3'], [60, 200, 'egrelti_boy'], [90, 290, 'ot_yer', function () { return !soylendi.yaprak_at; }], [204, 290, 'havuz3'], [214, 290, 'ucus3', function () { return D.t - (S.ucT || -99) < 4; }], [284, 304, 'ileride3'], [324, 360, 'yardim3'], [440, 600, 'hik4'],
     [672, 790, 'tutun3'], [690, 790, 'sirt3'], [720, 800, 'gunbatimi3'], [700, 800, 'oyun3'],
-    [100, 300, 'iz_yol'], [0, 628, 'parmak', function () { return !S.yavasT || D.t - S.yavasT > 11; }]]; // en sona kalan ikisi ağırdan alan çocuk için
+    [100, 300, 'iz_yol'], [0, 628, 'parmak', function () { var m = D.oyuncu.m; return (!S.yavasT || D.t - S.yavasT > 11) && (S.minik || m < 13) && (S.plaka || m < 44 || m > 48); }]]; // en sona kalan ikisi ağırdan alan çocuk için
   function yolSoz(o) {
     var yg = S.bn && !S.yuvS && DV.dunya3 && DV.dunya3.yiginlar; if (yg && yg[0].hal === 'gel') { S.yuvS = 1; hemen('taslar3'); }
     var i, s; if (S.ys === undefined) { S.ys = 0; while (S.ys < YOLSOZ.length && YOLSOZ[S.ys][0] < (S.basM || 0)) S.ys++; }
@@ -293,6 +301,25 @@
     if (sessiz() < 9 && S.ys < YOLSOZ.length && YOLSOZ[S.ys][0] - o.m < Math.max(o.hiz, 1) * 3.6) return; // yerinde söylenecek söz az sonra geliyor
     if (sessiz() < 9 && S.hi < HIK.length && HIK[S.hi][0] > o.m && HIK[S.hi][0] - o.m < Math.max(o.hiz, 1) * 2.4) return; // hık geliyor
     for (i = 0; i < DOLGU.length; i++) { s = DOLGU[i]; if (o.m >= s[0] && o.m < s[1] && (s[2] === 'parmak' || !soylendi[s[2]]) && (!s[3] || s[3]()) && soz(s[2], s[2] === 'parmak' ? 5 : 1)) { if (s[2] === 'parmak') S.yavasT = D.t; return; } }
+  }
+
+  /* ---- ÇAĞRI: çocuk uzun süre ileri gitmiyorsa (geri geri dolaşıyorsa) nazikçe çağrılır; Feza hiç itilmez, geri yürümek serbesttir. S.cg = "ilerlemeden geçen süre" sayacı:
+     her saniye artar, her YENİ metre düşürür; olağan oynayışta hep sıfıra yakın kalır. Söz: var olan kayıtlar, 9 sn susulduysa, sırayla değişerek (biri en çok 4 kez; ancak hepsi bittiyse bir tur daha).
+     İşaret (yıldız izi parlar, uzaktan minik seslenir, kamera arkadaysa arada balon) en az 24 sn arayla. Bu sözler sahne sözlerinin sayısını harcamaz. ---- */
+  var CAGRI = [['iz_yol', 21, 440, function () { return soylendi.iz3; }], ['hadi', 0, 620], ['bekle3', 38, 300, function () { return soylendi.bekle3; }], ['parmak', 0, 620], ['yardim3', 323, 620, function () { return soylendi.bulunca3; }], ['acikti', 90, 620], ['kos', 60, 300, function () { return D.mod === 'kovalamaca' && !D.eslik; }]];
+  function cagriAdim(dt, o) {
+    var ara = D.t - (S.cgSon === undefined ? -9 : S.cgSon), yeni = Math.max(0, o.m - (S.cgM || 0)); S.cgSon = D.t; S.cgM = Math.max(S.cgM || 0, o.m);
+    if (ara > 0.2 || yeni > 2) yeni = 0; // sahnenin ya da kurtarmanın götürdüğü yol çocuğun ilerlemesi sayılmaz
+    if (!D.kontrol || S.ogret || S.bn || !/^(kesif|kovalamaca)$/.test(D.mod)) return;
+    S.cg = Math.max(0, Math.min(14, (S.cg || 0) + dt * (o.hiz > 0.25 ? 1 : 0.5) - yeni * 0.35));
+    if (S.cg < 5 || S.kopru || S.hikBek || konusuyor() || sessiz() < 8.5 || o.hal === 'gayzer') return;
+    var i, e, n, en = null, N = S.cgN || (S.cgN = {});
+    for (i = 0; i < CAGRI.length; i++) { e = CAGRI[i]; n = N[e[0]] || 0; if (o.m < e[1] || o.m > e[2] || n > (S.cgCok || 3) || e[0] === S.cgAd || e[0] === S.sozSon || (e[3] && !e[3]())) continue; if (!en || n < (N[en[0]] || 0)) en = e; }
+    if (!en) { if (S.saat - (S.sozBit || 0) > 10) S.cgCok = (S.cgCok || 3) + 1; return; } // hepsi söylendiyse bir tur daha: uzun sessizlik kalmasın
+    n = soylendi[en[0]]; soylendi[en[0]] = 0; hemen(en[0]); soylendi[en[0]] = n; N[en[0]] = (N[en[0]] || 0) + 1; S.cgAd = en[0];
+    if (D.t - (S.cgT === undefined ? -99 : S.cgT) < 24) return; S.cgT = D.t; S.cgS = (S.cgS || 0) + 1;
+    var p = yer(o.m + 4, 0); DV.olay('ipucu', { seviye: 2, x: p.x, y: p.y, z: p.z });
+    if (!S.kopru) DV.olay('yavruSes', { tur: 'mee', uzak: true }); if (S.cgS % 2 && !(DV.kamera && DV.kamera.on > 0.3)) DV.olay('amacGoster', { sure: 2.6, kim: 'yavru' });
   }
 
   /* ---- başlangıç / atlama ---- */
@@ -366,7 +393,7 @@
     var O = S.ogret; if (!O) return; O.t += dt / (DV.ayar.hiz || 1);
     if (!O.acik) { if (konusuyor() || S.hikBek) return; if (D.meyve.atilabilir && O.t > 1 && (D.trex.ara < 6 || O.t > 2.5)) ogretBasla(); else if (O.t > 12) S.ogret = null; return; }
     if (DV.ayar.oto && O.t > 3) return DV.olay('atIstek', {});
-    if (O.t > 6) { DV.olay('atIstek', { kendi: true }); ogretBitir(); }
+    if (O.t > (hicDok() ? 4.5 : 6)) { O.t = 7; DV.olay('atIstek', { kendi: true }); ogretBitir(); }
   }
   DV.on('meyveAl', function () { if (!D.basladi) return; if (!S.yapSoz) { S.yapSoz = 1; soz('yaprak_al'); } if (D.mod === 'kovalamaca' && D.an === 'egrelti3' && !S.ogret && S.ders < 2) S.ogret = { acik: false, t: 0 }; });
   DV.on('meyveAt', function () { S.atT = D.t; if (!S.ogret) return; var kendi = S.ogret.acik && S.ogret.t > 6; ogretBitir(); S.ders = kendi ? S.ders + 1 : 2; });
@@ -402,7 +429,7 @@
       if (S.bn) { binekAdim(dt, o); if (S.bn && S.bn.faz === 'ust') { anKontrol(o); hikAdim(o); yolSoz(o); } return; }
       if (S.dv) { S.enT = S.durT = D.t; return davulAdim(dt, o); }
       anKontrol(o); ipucu(dt); kurtar(); if (S.kuyruk) return; ogretAdim(dt); gayzerHik(o); hikAdim(o);
-      yolSoz(o);
+      yolSoz(o); cagriAdim(dt, o);
       if (!S.minik && o.m > 16) return yavruSahnesi();
       if (!S.plaka && o.m > 48) return plakaSahnesi();
       if (!S.kok && !S.ogret && !konusuyor() && o.m > 129 && D.trex.hal === 'kovala') { if (o.m > 190) S.kok = 1; else if (o.m < 150 || o.m > 174) return koklaSahnesi(); } // izlerin olduğu iki aralık
@@ -413,7 +440,7 @@
       if (!S.davul && o.m > 306) return davulSahnesi();
       if (!S.atla && o.m > 453) return kumAtla();
       if (!S.kopru && o.m > K0 - 3.4) return kopruSahnesi();
-      if (S.kopru && !S.kav) { if (o.m > K1 || S.kucT) return kucakBekle(dt); if (!S.kopP && D.t - S.kopT > 3.2) { if (o.m < 631 && soz('gec3', 2)) S.kopP = 1; } if (!S.gecti && (D.t - S.kopT > 9 || (D.t - S.kopT > 5 && o.hiz < 0.2))) return gecir(); }
+      if (S.kopru && !S.kav) { if (o.m > K1 || S.kucT) return kucakBekle(dt); if (!S.kopP && D.t - S.kopT > 3.2) { if (o.m < 631 && soz('gec3', 2)) S.kopP = 1; } if (!S.gecti && (D.t - S.kopT > 9 || (D.t - S.kopT > (hicDok() ? 3 : 5) && o.hiz < 0.2))) return gecir(); }
       if (S.kav && !S.zirve && o.m > 822) return zirveSahnesi();
     }
   });

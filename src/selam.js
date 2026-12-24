@@ -36,9 +36,9 @@
     var yu = kis(S.v / ay.hiz, 0, 1), el = m > p.m - 46 && yu < 0.25 && m < p.m + 14; S.el = yak(S.el, el ? 1 : 0, 3, dt); if (el && !S.soy) { S.soy = true; S.soz = { ad: p.ad, x: S.x, y: S.y + ay.kure[0], z: S.z }; if (K.bas) { K.bas.getWorldPosition(w1); S.soz.x = w1.x; S.soz.y = w1.y; S.soz.z = w1.z; } DV.olay('dostSelam', S.soz); } else if (S.soz && S.soy && K.bas) { K.bas.getWorldPosition(w1); S.soz.x = w1.x; S.soz.y = w1.y; S.soz.z = w1.z; } /* başının yeri: söz, başı kadrajdayken söylenir */
     /* gövdenin yönü: yürürken gittiği yer, durunca yarı yola yarı Feza'ya */
     var yb = Math.atan2(o.x - S.x, o.z - S.z), yy = Math.atan2(w0.x - S.x, w0.z - S.z), h = yu > 0.3 ? Math.atan2(S.x - x0, S.z - z0) + fark(Math.atan2(S.x - x0, S.z - z0), yy) * 0.5 : yy + kis(fark(yy, yb), -0.5, 0.5) + (p.yan || 0); S.yon += kis(fark(S.yon, h), -0.6 * dt, 0.6 * dt);
-    var s = sin(S.yon), c = cos(S.yon), on = ay.on * ol, yo = Y.yukseklik(S.x + s * on, S.z + c * on), ya = Y.yukseklik(S.x - s * on, S.z - c * on); S.y = (yo + ya) / 2 + ay.y * ol; S.eg = yak(S.eg, Math.atan2(ya - yo, 2 * on), 6, dt);
-    a.g.position.set(S.x, S.y - (1 - S.buy) * 0.6, S.z); a.g.rotation.set(S.eg, S.yon, 0); a.g.scale.setScalar(ol * Math.max(0.02, S.buy));
-    S.by = yak(S.by, kis(fark(S.yon, yb), -1.0, 1.0), 3, dt); S.f += dt * S.v / (L * 1.1) * PI; var f = S.f, t = S.t, e = S.el, sal = sin(t * 7) * e, n;
+    var s = sin(S.yon), c = cos(S.yon), on = ay.on * ol, yo = Y.yukseklik(S.x + s * on, S.z + c * on), ya = Y.yukseklik(S.x - s * on, S.z - c * on); S.y = (yo + ya) / 2 + ay.y * ol; S.eg = yak(S.eg, Math.atan2(ya - yo, 2 * on), 6, dt); var yn = 0.6 * ol, yr = Math.atan2(Y.yukseklik(S.x + c * yn, S.z - s * yn) - Y.yukseklik(S.x - c * yn, S.z + s * yn), 2 * yn); S.yat = yak(S.yat || 0, p.ad === 'ucboynuz' ? kis(yr, -0.25, 0.25) : 0, 6, dt); /* yana eğik zemin */
+    a.g.position.set(S.x, S.y - (1 - S.buy) * 0.6, S.z); a.g.rotation.set(S.eg, S.yon, S.yat); a.g.scale.setScalar(ol * Math.max(0.02, S.buy));
+    S.by = yak(S.by, kis(fark(S.yon, yb), -1.0, 1.0), 3, dt); S.f += dt * S.v / (L * 1.1) * PI; S.ef = (S.ef || 0) + dt * (p.ad === 'ucboynuz' ? 2 + 3 * S.el : 1.1 + 1.6 * S.el); /* kuyruğun evresi birikir: hız değişirken t ile çarpılırsa savrulur */ var f = S.f, t = S.t, e = S.el, sal = sin(t * 7) * e, n;
     if (p.ad === 'kaplumbaga') {
       don(K.on_ust_R, 0, sin(f) * 0.4 * yu, 0); don(K.on_ust_L, 0, -sin(f) * 0.4 * yu + 0.2 * e, 0.95 * e + 0.32 * sal); don(K.on_alt_L, 0, 0, 0.35 * e + 0.25 * sin(t * 7 - 0.7) * e); don(K.ar_ust_L, 0, sin(f) * 0.25 * yu, 0); don(K.ar_ust_R, 0, -sin(f) * 0.25 * yu, 0);
       don(K.boyun1, -0.10 * e + sin(t * 1.3) * 0.03, S.by * 0.35, 0); don(K.boyun2, -0.10 * e, S.by * 0.35, 0); don(K.bas, 0.12 * e, S.by * 0.25, sin(t * 2.4) * 0.10 * e); don(K.kuyruk, 0, sin(t * 5) * 0.3, 0);
@@ -47,9 +47,9 @@
       don(K.govde, 0, 0, sin(f) * 0.02 * yu);
       if (p.ad === 'ucboynuz') { // sol ön ayağını kaldırıp sallar
         don(K.gogus, -0.05 * e, 0, 0.07 * e); if (e > 0.01) { K.on_ust_L.rotation.x = kar(K.on_ust_L.rotation.x, -1.15, e); K.on_ust_L.rotation.z = 0.35 * e + 0.12 * sal; don(K.on_alt_L, -0.35 * e + 0.35 * sal, 0, 0.2 * sal); don(K.on_ayak_L, -0.3 * e, 0, 0); }
-        don(K.boyun1, -0.05 * e, S.by * 0.3, 0); don(K.boyun2, -0.06 * e, S.by * 0.3, 0); don(K.bas, sin(t * 2.6) * 0.06 * e, S.by * 0.3, sin(t * 2.1) * 0.14 * e); for (n = 1; n <= 5; n++) don(K['kuyruk' + n], 0.03, sin(t * (2 + 3 * e) - n * 0.6) * (0.08 + 0.10 * e), 0);
+        don(K.boyun1, -0.05 * e, S.by * 0.3, 0); don(K.boyun2, -0.06 * e, S.by * 0.3, 0); don(K.bas, sin(t * 2.6) * 0.06 * e, S.by * 0.3, sin(t * 2.1) * 0.14 * e); for (n = 1; n <= 5; n++) don(K['kuyruk' + n], 0.03, sin(S.ef - n * 0.6) * (0.08 + 0.10 * e), 0);
       } else { // başını eğip bakar, boynunu ve kuyruğunu sallar
-        for (n = 1; n <= 12; n++) don(K['boyun' + n], (0.045 + sin(t * 0.7 - n * 0.3) * 0.008) * e + (p.eg || 0), S.by / 13 + sin(t * 2.0 - n * 0.22) * 0.030 * e, 0); don(K.bas, -0.15 * e, S.by * 0.1, sin(t * 2.0 - 2.6) * 0.16 * e); for (n = 1; n <= 8; n++) don(K['kuyruk' + n], 0.05 * e, sin(t * (1.1 + 1.6 * e) - n * 0.5) * (0.05 + 0.09 * e), 0);
+        for (n = 1; n <= 12; n++) don(K['boyun' + n], (0.045 + sin(t * 0.7 - n * 0.3) * 0.008) * e + (p.eg || 0), S.by / 13 + sin(t * 2.0 - n * 0.22) * 0.030 * e, 0); don(K.bas, -0.15 * e, S.by * 0.1, sin(t * 2.0 - 2.6) * 0.16 * e); for (n = 1; n <= 8; n++) don(K['kuyruk' + n], 0.05 * e, sin(S.ef - n * 0.5) * (0.05 + 0.09 * e), 0);
       }
     }
     K.cene.rotation.x = -a.acik * (1 - e * (0.75 + 0.25 * sin(t * 5))); // çene: 0 açık, −acik kapalı

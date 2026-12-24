@@ -84,3 +84,15 @@
     return await y.parseAsync(u.buffer, ''); // {scene, animations}
   };
 })();
+/* üç bölümde de gerekir (yavru.js yalnız 1. bölümde yüklenir) */
+(function () {
+  var DV = window.DV;
+  /* AYAK ÖLÇÜSÜ: ağın, adı `ad` ile eşleşen kemiklere bağlı köşelerinden birbirine en uzak n tanesi · batik(yuzey): en gömülü köşe zeminin ne kadar altında (eksi: üstünde) */
+  DV.ayakOlcu = function (kok, ad, n) {
+    var ag = null, L = [], S = [], i, k, v = new THREE.Vector3(); kok.traverse(function (o) { if (o.isSkinnedMesh && (!ag || o.geometry.attributes.position.count > ag.geometry.attributes.position.count)) ag = o; }); if (!ag) return null;
+    var I = ag.geometry.attributes.skinIndex, W = ag.geometry.attributes.skinWeight, p = ag.geometry.attributes.position, B = ag.skeleton.bones;
+    for (i = 0; i < p.count; i++) { var b = 0, w = 0; for (k = 0; k < 4; k++) { var e = W.getComponent(i, k); if (e > w) { w = e; b = I.getComponent(i, k); } } if (ad.test(B[b].name)) L.push(i); }
+    var U = new Float32Array(L.length).fill(1e9); for (k = 0; k < n && L.length; k++) { var se = 0; for (i = 1; i < L.length; i++) if (U[i] > U[se]) se = i; S.push(L[se]); for (i = 0; i < L.length; i++) U[i] = Math.min(U[i], Math.hypot(p.getX(L[i]) - p.getX(L[se]), p.getY(L[i]) - p.getY(L[se]), p.getZ(L[i]) - p.getZ(L[se]))); }
+    return { batik: function (yuzey) { var en = -9; for (var j = 0; j < S.length; j++) { ag.getVertexPosition(S[j], v); v.applyMatrix4(ag.matrixWorld); en = Math.max(en, yuzey(v.x, v.z) + 0.01 - v.y); } return en; } };
+  };
+})();

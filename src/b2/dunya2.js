@@ -33,6 +33,12 @@
   function bitir(T) { isi(T, 0); var g = A.bitir(T); g.setAttribute('aIsi', new THREE.Float32BufferAttribute(T.isi, 1)); return g; }
   function tek(g, m, golge, m0, m1) { var o = new THREE.Mesh(g, m); o.castShadow = !!golge; o.receiveShadow = true; o.matrixAutoUpdate = false; S.add(o); if (m0 !== undefined) uzak.push({ o: o, m0: m0 - ON, m1: m1 + (DV.pc ? 400 : 45) }); return o; }
   function cok(g, m, n, golge, m0, m1) { var o = new THREE.InstancedMesh(g, m, n); o.castShadow = !!golge; o.receiveShadow = true; o.frustumCulled = false; S.add(o); if (m0 !== undefined) uzak.push({ o: o, m0: m0 - ON, m1: m1 + (DV.pc ? 400 : 45) }); return o; }
+  /* yalnız iPad: üçgenleri yeniden dizer. sec(t) 0: at (başka bir katının içinde, hiç görünmez), 1: önde kalsın, 2: sona (uzakta çizilmeyecek kırıntı). Öndeki köşe sayısını verir */
+  function ucgenDiz(g, son, sec) {
+    var L = [[], []], t, k, ad; for (t = 0; t < son; t += 3) { k = sec(t); if (k) L[k - 1].push(t); } var bir = L[0].concat(L[1]), N = g.attributes.position.count - son, n = bir.length * 3;
+    for (ad in g.attributes) { var A0 = g.attributes[ad], s = A0.itemSize, E = new Float32Array((n + N) * s); bir.forEach(function (q, i) { E.set(A0.array.subarray(q * s, (q + 3) * s), i * 3 * s); }); E.set(A0.array.subarray(son * s), n * s); g.setAttribute(ad, new THREE.BufferAttribute(E, s)); }
+    return { on: L[0].length * 3, hepsi: n };
+  }
   function boru(T, P, r, renk, n, k) { kat(T, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), n || P.length * 2, r, k || 6, false), renk); }
   function V(x, y, z) { return new THREE.Vector3(x, y, z); }
 
@@ -73,7 +79,12 @@
     isi(T, 0.3);
     /* iPad'de gölgeye ağacın sade kopyası (sondaki üçgenler) çizilir */
     var asil = T.p.length / 3; kat(T, new THREE.CylinderGeometry(1.05, 1.4, 9, 7, 1, true), '#000000', mat(0, 4.4, 0, 0, 0, 0, 1)); YA.forEach(function (q) { kat(T, new THREE.SphereGeometry(1, 9, 5), '#000000', mat(q[0], q[1], q[2], 0, 0, 0, q[3], q[4], q[3])); }); var tum = T.p.length / 3;
-    var M = mal('d2_agac', {}, '', '', '', 'totalEmissiveRadiance += diffuseColor.rgb * vIsi;'), o = cok(bitir(T), M, agaclar.length, true, 170, DV.pc ? 300 : 345); o.geometry.setDrawRange(0, asil); if (!DV.pc) { o.onBeforeShadow = function () { o.geometry.setDrawRange(asil, tum - asil); }; o.onAfterShadow = function () { o.geometry.setDrawRange(0, asil); }; } AG.o = o;
+    var M = mal('d2_agac', {}, '', '', '', 'totalEmissiveRadiance += diffuseColor.rgb * vIsi;'), ag = bitir(T);
+    if (!DV.pc) { // iPad: taç yastıklarının birbirinin içinde kalan üçgenleri hiç görünmez, çizilmez (0,88: yastığın en ince yerinden de içeride)
+      var AP = ag.attributes.position, icte = function (v) { var X = AP.getX(v), Y1 = AP.getY(v), Z = AP.getZ(v); return YA.some(function (q) { var a = (X - q[0]) / q[3], b = (Y1 - q[1]) / (q[4] * (Y1 < q[1] ? 0.55 : 1)), c = (Z - q[2]) / q[3]; return a * a + b * b + c * c < 0.7744; }); };
+      var dz = ucgenDiz(ag, asil, function (t) { return icte(t) && icte(t + 1) && icte(t + 2) ? 0 : 1; }); tum += dz.hepsi - asil; asil = dz.hepsi;
+    }
+    var o = cok(ag, M, agaclar.length, true, 170, DV.pc ? 300 : 345); o.geometry.setDrawRange(0, asil); if (!DV.pc) { o.onBeforeShadow = function () { o.geometry.setDrawRange(asil, tum - asil); }; o.onAfterShadow = function () { o.geometry.setDrawRange(0, asil); }; } AG.o = o;
     agaclar.forEach(function (e) { var y = Y.yukseklik(e.x, e.z); DV.dekor.susEkle({ m: e.m, x: e.x, y: y + 1, z: e.z, h: 4, tur: 'agac', sabit: true, gecis: 0.001, ses: 'dal', vur: function () { if (DV.efekt) DV.efekt.patlat('yaprak', e.x, y + 8, e.z, { n: 16, r: 5 }); } }); });
     agaclar.forEach(function (e) { var y = Y.yukseklik(e.x, e.z), a, i, q; kati('devagac', 'agac', e.x, e.z, 1.5, y - 1, y + 9); for (i = 0; i < 6; i++) { a = i * 1.047 + 0.3 + (e.d < 0 ? 0.55 : -0.75); for (q = 1.8; q < 2.5; q += 0.55) kati('kok', 'kok', e.x + Math.sin(a) * q, e.z + Math.cos(a) * q, 0.3, y - 0.5, y + 1.05 - (q - 1.5) * 0.85); } });
     agaclar.forEach(function (e, i) { AG.push(new THREE.Matrix4()); o.setMatrixAt(i, AG[i].compose(_p.set(e.x, Y.yukseklik(e.x, e.z) - 0.05, e.z), _q.setFromEuler(_e.set(0, e.d < 0 ? 0.55 : -0.75, 0)), _s.set(1, 0.95 + (i % 2) * 0.1, 1))); });
@@ -104,18 +115,18 @@ void main(){
   function cicekBas(T, x, y, z, renk, b) { for (var a = 0; a < 5; a++) kure(T, renk, x + Math.cos(a * 1.2566) * b, y + Math.sin(a * 1.2566) * b, z, b * 0.75, b * 0.75, b * 0.35, 5, 3); kure(T, '#fff1a0', x, y, z + b * 0.35, b * 0.5, b * 0.5, b * 0.3, 5, 3); }
 
   /* ---------- 2. ASMA KÖPRÜ ---------- */
-  var K0 = KO.m0 + 1.2, K1 = KO.m1 - 1.2, KY0 = yer(K0, 0) + 0.04, KY1 = yer(K1, 0) + 0.04, SARK = 1.7, KT = { sal: 0, v: 0, guc: 0, r: 0, rt: 0, t: 0 };
+  var KOU = null, K0 = KO.m0 + 1.2, K1 = KO.m1 - 1.2, KY0 = yer(K0, 0) + 0.04, KY1 = yer(K1, 0) + 0.04, SARK = 1.7, KT = { sal: 0, v: 0, guc: 0, r: 0, rt: 0, t: 0 };
   DV.durum.kopru = { sal: 0, guc: 0 };
   function kT(m) { return kis((m - K0) / (K1 - K0), 0, 1); }
   function kY(m) { var t = kT(m); return kar(KY0, KY1, t) - 4 * SARK * t * (1 - t); }
   function kW(m) { return Math.sin(PI * kT(m)); }
   function kDalga(m) { return KT.guc * 0.15 * Math.sin(m * 0.55 - KT.t * 5.5) * kW(m); }
   function kopruKur() {
-    var T = yeni(), r = DV.rasgele(88), i, k, s, m, TA = ['#d08a4a', '#c27a3e', '#dd9c58', '#b56c38', '#e2a866'], en = KO.en + 0.12;
+    var T = yeni(), r = DV.rasgele(88), i, k, s, m, TA = ['#d08a4a', '#c27a3e', '#dd9c58', '#b56c38', '#e2a866'], en = KO.en + 0.12, ufak = [];
     for (m = K0 + 0.1, i = 0; m < K1; m += 0.56, i++) { // tahtalar
       var bx = new THREE.BoxGeometry(en * 2 + r() * 0.28, 0.18, 0.47, 5, 1, 1).translate(0, -0.04, 0), p = bx.attributes.position, eg = (r() - 0.5) * 0.05; for (k = 0; k < p.count; k++) p.setY(k, p.getY(k) + 0.012 * Math.sin(p.getX(k) * 3 + i));
-      kat(T, bx, TA[(r() * 5) | 0], mat(Y.egri(m) + (r() - 0.5) * 0.12, kY(m), -m, Math.atan((kY(m + 0.2) - kY(m - 0.2)) / 0.4), eg, 0, 1)); for (k = 0; k < 2; k++) kure(T, '#8a4c28', Y.egri(m) + (r() - 0.5) * 2.4, kY(m) + 0.052, -m + (r() - 0.5) * 0.25, 0.28 + r() * 0.3, 0.008, 0.012, 5, 3); // damar
-      [-1, 1].forEach(function (s) { kure(T, '#fff0c8', Y.egri(m) + s * (en - 0.12), kY(m) + 0.06, -m, 0.05, 0.03, 0.05, 5, 3); });
+      kat(T, bx, TA[(r() * 5) | 0], mat(Y.egri(m) + (r() - 0.5) * 0.12, kY(m), -m, Math.atan((kY(m + 0.2) - kY(m - 0.2)) / 0.4), eg, 0, 1)); var u0_ = T.p.length / 3; for (k = 0; k < 2; k++) kure(T, '#8a4c28', Y.egri(m) + (r() - 0.5) * 2.4, kY(m) + 0.052, -m + (r() - 0.5) * 0.25, 0.28 + r() * 0.3, 0.008, 0.012, 5, 3); // damar
+      [-1, 1].forEach(function (s) { kure(T, '#fff0c8', Y.egri(m) + s * (en - 0.12), kY(m) + 0.06, -m, 0.05, 0.03, 0.05, 5, 3); }); ufak.push([u0_, T.p.length / 3]);
     }
     function ray(m) { return 1.02 + 0.55 * Math.pow(Math.abs(kT(m) - 0.5) * 2, 4) - 0.05 * Math.sin((m - K0) * PI / 2.5) * Math.sin((m - K0) * PI / 2.5); }
     function acik(m) { var q = Math.max(1 - (m - K0 + 0.5) / 3.6, 1 - (K1 + 0.6 - m) / 3.6); q = kis(q, 0, 1); return 0.75 * q * q * (3 - 2 * q); } // köprü başında korkuluk dışa açılır: direk kameranın dibinden geçmez
@@ -137,6 +148,7 @@ void main(){
       cicekBas(T, x, y + 2.75, -m + 0.32, GK[j * 3 + (s > 0 ? 1 : 0)], 0.17); for (k = 0; k < 7; k++) yaprak(T, k % 2 ? '#57b33c' : '#8ed63f', x, y + 2.95, -m, 0.2, 0.6, k * 0.9, -0.15); boru(T, [V(x, y + 0.4, -m + 0.35), V(x - 0.3, y + 1.1, -m), V(x + 0.05, y + 1.9, -m - 0.32), V(x + 0.3, y + 2.6, -m)], 0.04, '#2f8a4a', 10, 4);
     }); });
     var g = bitir(T), P = g.attributes.position, E = new Float32Array(P.count * 2); for (i = 0; i < P.count; i++) { m = -P.getZ(i); E[i * 2] = Y.egri(m); E[i * 2 + 1] = kY(m); } g.setAttribute('aYer', new THREE.BufferAttribute(E, 2));
+    if (!DV.pc) { var uk = 0; KOU = ucgenDiz(g, P.count, function (t) { while (uk < ufak.length - 1 && t >= ufak[uk][1]) uk++; return t >= ufak[uk][0] && t < ufak[uk][1] ? 2 : 1; }); KOU.g = g; } // çivi ve damarlar sonda: köprüye 60 m'den uzakken (bir noktadan küçük) çizilmez
     /* JS'deki yuzey() ile AYNI eğilme */
     var kod = 'float km = -transformed.z, kw = sin( 3.14159265 * clamp( ( km - ' + K0.toFixed(2) + ' ) / ' + (K1 - K0).toFixed(2) + ', 0.0, 1.0 ) ), ka = uKop.x * 0.2 * kw, kf = km - uKop.z; vec2 kd = transformed.xy - aYer; transformed.xy = aYer + vec2( uKop.x * 0.35 * kw + kd.x * cos( ka ) - kd.y * sin( ka ), kd.x * sin( ka ) + kd.y * cos( ka ) + uKop.y * 0.15 * kw * sin( km * 0.55 - uKop.w * 5.5 ) - 0.07 * exp( - kf * kf * 0.5 ) * min( kw * 6.0, 1.0 ) ); if ( km < ' + (K0 + 0.1).toFixed(2) + ' && abs( kd.x ) > ' + (en - 0.3).toFixed(2) + ' || km > ' + (K1 - 0.05).toFixed(2) + ' && abs( kd.x ) > ' + (en - 0.3).toFixed(2) + ' ) transformed.y -= 4.6 * ( 1.0 - smoothstep( 0.6, 1.3, length( vec2( aYer.x + sign( kd.x ) * ' + (en + 0.32).toFixed(2) + ', km < ' + ((K0 + K1) / 2).toFixed(1) + ' ? ' + (0.5 - K0).toFixed(2) + ' : ' + (-K1 - 0.6).toFixed(2) + ' ) - cameraPosition.xz ) ) ); else if ( kd.y > 0.1 ) { vec2 fk = uFz.xz - cameraPosition.xz, fv = transformed.xz - cameraPosition.xz; float fL = max( dot( fk, fk ), 0.01 ), ft = dot( fv, fk ) / fL, ort = max( smoothstep( 1.0, 2.6, length( fv - fk * clamp( ft, 0.0, 1.0 ) ) ), max( smoothstep( 0.8, 0.95, ft ), 1.0 - smoothstep( 0.35, 0.6, abs( fk.x ) / sqrt( fL ) ) ) ); transformed.y = mix( aYer.y - 0.25, transformed.y, min( ort, smoothstep( 0.8, 1.6, length( fv ) ) ) ); }'; // merceğin dibindeki ve yandan bakışta Feza'nın önündeki korkuluk yumuşakça alçalır
     tek(g, mal('d2_kopru', {}, 'attribute vec2 aYer; uniform vec4 uKop; uniform highp vec4 uFz;', kod), true, 225, 352);
@@ -418,6 +430,7 @@ void main(){
       var km = -c.kamera.position.z, om = DV.durum.oyuncu.m, i, u; for (i = 0; i < uzak.length; i++) { u = uzak[i]; u.o.visible = km > u.m0 && km < u.m1; }
       u = DV.durum.oyuncu; U.uFz.value.set(u.x, u.y, u.z, 0); U.uGece.value = DV.kis((Y.gun(om) - 0.45) / 0.5, 0, 1);
       kopruGuncelle(dt, t); if (!HI) return; magaraGuncelle(dt, t, km); yaprakGuncelle(dt, t); halkaGuncelle(dt, t, km); suruGuncelle(dt, t, km); cicekGuncelle(km); if (AYT && AYT.visible) { AYT.material.uniforms.uT.value = t; AYT.material.uniforms.uB.value = c.cizici.domElement.height; }
+      if (KOU) { var kn = km < K0 - 60 || km > K1 + 60 ? KOU.on : KOU.hepsi; if (KOU.g.drawRange.count !== kn) KOU.g.setDrawRange(0, kn); }
       if (AG.o && AG.o.visible && !DV.pc) { // iPad'de yalnız bakılan yöndeki ağaçlar; uzakta 92-118 m arasında büyüyerek açılır
         var kod = 0, yon = c.kamera.matrixWorld.elements[10] > -0.25 ? 1 : -1, n = 0; for (i = 0; i < 4; i++) { u = (agaclar[i].m - km) * yon; var bo = u < -14 ? 0 : 1 - yum(92, 118, u); if (bo > 0.004) { AG.o.setMatrixAt(n++, bo === 1 ? AG[i] : _m.copy(AG[i]).scale(_s.setScalar(bo))); kod = kod * 8 + i + 1 + bo; } } if (kod !== AGk) { AGk = kod; AG.o.count = n; AG.o.instanceMatrix.needsUpdate = true; }
       }

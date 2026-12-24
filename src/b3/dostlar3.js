@@ -11,7 +11,7 @@
   'use strict';
   var Y = DV.yol, D = DV.durum, kis = DV.kis, kar = DV.kar, yum = DV.yum, yak = DV.yaklas, fark = DV.aciFark, PI = Math.PI, sin = Math.sin, cos = Math.cos;
   function V(x, y, z) { return new THREE.Vector3(x || 0, y || 0, z || 0); } function Q() { return new THREE.Quaternion(); }
-  var v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V(), vn = V(), q0 = Q(), q1 = Q(), q2 = Q(), q3 = Q(), qA = Q(), qB = Q(), qe = Q(), qS = Q(), e0 = new THREE.Euler(0, 0, 0, 'YXZ'), XE = V(1, 0, 0), YE = V(0, 1, 0), ters = new THREE.Matrix4();
+  var v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V(), vn = V(), q0 = Q(), q1 = Q(), q2 = Q(), q3 = Q(), qA = Q(), qB = Q(), qe = Q(), qS = Q(), e0 = new THREE.Euler(0, 0, 0, 'YXZ'), XE = V(1, 0, 0), YE = V(0, 1, 0), ZE = V(0, 0, 1), ters = new THREE.Matrix4();
   var rnd = DV.rasgele(137), surdu = -1;
   var BIN = { ad: 'baba', x: 0, y: 0, z: 0, yon: 0, egim: 0, yat: 0, hiz: 0, t: 0, inX: 0, inY: 0, inZ: 0 };
   var B = { aktif: false, faz: 'yok', t: 0, x: 0, y: 0, z: 0, m: 660, d: 0, yon: PI, hiz: 0, om: 0, cok: 0, savur: 0, savurYan: 1, bitti: false, v: 0, dv: 0, yatS: 0, egS: 0, savT: 9 };
@@ -67,7 +67,7 @@
     B.y = yer(B.x, B.z); w = sin(B.yon); h = cos(B.yon); B.egS = yak(B.egS, -Math.atan2(yer(B.x + w * 2, B.z + h * 2) - yer(B.x - w * 2, B.z - h * 2), 4), 7, dt); B.yatS = yak(B.yatS, kis(-B.om * B.hiz * 0.018, -0.12, 0.12), 4, dt);
     var S = DV.stego; if (S && S.binekCiz) DV.dene('stego.binekCiz', function () { S.binekCiz(dt); });
     if (!otur(v0)) v0.set(B.x + w * 1.1, B.y + OTY - 0.7 * B.cok, B.z + h * 1.1);
-    BIN.x = v0.x; BIN.y = v0.y; BIN.z = v0.z; BIN.yon = B.yon; BIN.egim = B.egS; BIN.yat = B.yatS; BIN.hiz = B.hiz; BIN.t = f === 'bin' ? yum(0.75, 1.75, B.t) : f === 'in' ? 1 - yum(0.45, 1.3, B.t) : 1; BIN.s = undefined; DL.binek = BIN;
+    BIN.x = v0.x; BIN.y = v0.y; BIN.z = v0.z; BIN.yon = B.yon; BIN.egim = B.egS; BIN.yat = B.yatS; BIN.hiz = B.hiz; BIN.t = f === 'bin' ? yum(0.75, 1.75, B.t) : f === 'in' ? 1 - yum(0.45, 1.3, B.t) : 1; BIN.s = undefined; DL.binek = BIN; yavruKay(dt);
     BIN.inX = v0.x + h * 2.3 + w * 0.6; BIN.inZ = v0.z - w * 2.3 + h * 0.6; BIN.inY = yer(BIN.inX, BIN.inZ);
     if (f === 'ust') return; if (DV.stego && DV.stego.basamak) { if (YB.baba.ozel(0, v1, true)) { BIN.inX = v1.x; BIN.inZ = v1.z; BIN.inY = v1.y; } if (yolAdim('baba', f === 'in', B.cok > 0.93 && B.v < 0.3, dt) && !(f === 'bin' && D.yavru.hal === 'yerde' && B.t < 4.4)) babaBitti(f); } // minik de ensesine çıkana kadar kalkmaz
     else if (f === 'bin' && B.t > 1.95 || f === 'in' && B.t > 1.5) babaBitti(f);
@@ -75,9 +75,11 @@
   /* stego modelinde iki oturak var: 'oturma' (önde, boyun kökü) yavrunun, 'oturma2' (arkada, yüksekte) Feza'nın; böylece ikisi de önden ve arkadan görünür */
   function yerAl(ad, yed, v, ek) { var S = DV.stego; if (!S || !S.sirt) return false; var k = S.kemik && S.kemik(ad) || DV.trex && DV.trex.kemik && DV.trex.kemik(ad); if (k && k.getWorldPosition) k.getWorldPosition(v); else if ((S[yed] || S.sirt)(v, qS) === false) return false; if (!isFinite(v.x) || Math.hypot(v.x - B.x, v.z - B.z) > 5) return false; v.y += ek; return true; }
   function otur(v) { if (DV.stego && DV.stego.basamak && DV.stego.basamak(3, v)) return true; return yerAl('oturma2', 'boyunYer', v, 0.26); }
-  /* yavru Feza'nın önünde, babasının boynunda */
+  /* yavru Feza'nın önünde, babasının boynunda. Kamera tam arkada ya da sağdayken sırtın sağına kayar (YK 0→1): Feza'nın arkasında kaybolmaz */
+  var YK = 0, YKY = 0.27;
+  function yavruKay(dt) { if (B.faz !== 'ust') { if (B.faz === 'bin') YK = 0; return; } var k = DV.ctx.kamera.position, x = k.x - BIN.x, z = k.z - BIN.z, s = sin(B.yon), c = cos(B.yon); YK = yak(YK, 1 - yum(0.3, 0.65, Math.atan2(x * c - z * s, -(x * s + z * c))), 4, dt); }
   function yavruYer(v, q) {
-    if (!B.aktif || !DL.binek) return false; e0.set(B.egS, B.yon, B.yatS); q1.setFromEuler(e0); if (yerAl('oturma', 'sirt', v, 0.10)) { v.x -= cos(B.yon) * 0.13; v.z += sin(B.yon) * 0.13; /* biraz sağa: kamera sol arkadayken Feza'nın yanından görünür */ if (q) { if (DV.trex.sirtQ) DV.trex.sirtQ(q); else q.copy(q1); } return true; }
+    if (!B.aktif || !DL.binek) return false; e0.set(B.egS, B.yon, B.yatS); q1.setFromEuler(e0); if (yerAl('oturma', 'sirt', v, 0.10)) { var ys = 0.13 + YKY * YK; v.x -= cos(B.yon) * ys; v.z += sin(B.yon) * ys; v.y -= 0.12 * YK; /* biraz sağa: kamera sol arkadayken Feza'nın yanından görünür */ if (q) { if (DV.trex.sirtQ) DV.trex.sirtQ(q); else q.copy(q1); if (YK > 0.001) q.multiply(q0.setFromAxisAngle(ZE, 0.27 * YK)); } return true; }
     v.set(0, -0.10, 0.62).applyQuaternion(q1); v.x += BIN.x; v.y += BIN.y; v.z += BIN.z; if (q) q.copy(q1); return true;
   }
 
@@ -240,24 +242,24 @@
   /* ── aileler ── krater kenarında: solda T. rexler, sağda pterodaktiller; hepsi ağza (KRATER) bakar */
   var KRM = Y.KRATER ? Y.KRATER.m : 884, KRX = Y.egri(KRM), AL = { faz: 'yok', t: 0, uyku: -1, bitti: false };
   function yerH(m, d) { var x = Y.egri(m) + d, z = -m; return { x: x, z: z, y: yer(x, z), yon: Math.atan2(KRX - x, -KRM - z) }; }
-  var HT = yerH(845, -5), HN = yerH(838.6, -2.7), HP = yerH(843.5, 10), HM = yerH(838.4, 3), ARA = yerH(836, -11.5);
+  var HT = yerH(845, -5), HN = yerH(838.6, -2.7), HP = yerH(843.5, 10), HM = yerH(838.4, 3), ARA = yerH(836, -11.5), ARN = yerH(840.4, -8.0); /* ARN: minik T. rex yoldaki taşın yanından geçer */
   function gizle() { goster(T, false); goster(N, false); goster(M, false); if (BR.faz === 'yok') goster(P, false); }
   function yerVer(H, a, kam) { // kam: yüzü senaryonun verdiği noktaya (kameraya); yoksa kratere
     if (a && (a.x !== undefined || a.m !== undefined)) { var m = a.m !== undefined ? a.m : -a.z, d = a.d !== undefined ? a.d : a.x - Y.egri(m), h = yerH(m, d); H.x = h.x; H.z = h.z; H.y = h.y; H.yon = h.yon; } H.yon = kam ? a && a.bakX !== undefined ? Math.atan2(a.bakX - H.x, a.bakZ - H.z) : Math.atan2(Y.egri(828) - H.x, -828 - H.z) : Math.atan2(KRX - H.x, -KRM - H.z);
   }
-  var KN = { m: 840.4, d: -2.9 }, KM = { m: 838, d: 3.35 }, KP = { m: 844.9, d: 0.7 }, KPA = { m: 848, d: 2.6 }; /* KPA: patlamada anne pterodaktil Feza ile baba arasındaki boşlukta; Feza'nın arkasında kanadı ona takılı gibi durmaz */ // KP: patlamada yavru pterodaktil annesinin yanında
-  function yerler(v, kam) { yerVer(HT, v.anne, kam); if (kam) HT.yon += 0.5; /* yarı yandan: gülüşü ve boyu görünür, Feza'dan yana */ yerVer(HN, !kam && v.trexYavru || KN, kam); yerVer(HP, kam ? v.ptero : KPA, kam); if (kam) { HP.x -= 0.9; HP.z -= 1.6; HP.y = yer(HP.x, HP.z); } /* son karede kenarda kesilmesin */  yerVer(HM, !kam ? KP : KM, kam); /* minikler son karede kenarda kesilmesin, çiçeklerin arasında kalmasın */ if (P) P.yonH = P.yerde ? HP.yon : P.yonH; if (M) M.yonH = M.yerde ? HM.yon : M.yonH; AL.kam = kam; }
+  var KN = { m: 840.2, d: -2.8 }, KM = { m: 838.4, d: 2.8 }, KP = { m: 844, d: 10.4 }, KPA = { m: 849, d: 13.6 }; /* KPA: patlamada anne pterodaktil babanın sağında; sağdan gelir, kimsenin arkasından geçmez */ // KP: patlamada yavru pterodaktil annesinin yanında
+  function yerler(v, kam) { yerVer(HT, v.anne, kam); if (kam) { HT.x -= 2.6; HT.y = yer(HT.x, HT.z); HT.yon += 0.5; } /* yarı yandan: gülüşü ve boyu görünür, Feza'dan yana; başı Feza'nın üstüne binmez */ yerVer(HN, !kam && v.trexYavru || KN, kam); yerVer(HP, kam ? v.ptero : KPA, kam); if (kam) { HP.x += 0.6; HP.z -= 1.6; HP.y = yer(HP.x, HP.z); } /* son karede kenarda kesilmesin */  yerVer(HM, !kam ? KP : KM, kam); /* minikler son karede kenarda kesilmesin, çiçeklerin arasında kalmasın */ if (P) P.yonH = P.yerde ? HP.yon : P.yonH; if (M) M.yonH = M.yerde ? HM.yon : M.yonH; AL.kam = kam; }
   function hepYerles() { // kesmeyle: herkes yerinde
-    if (T) { T.x = HT.x; T.z = HT.z; T.y = HT.y; T.yon = HT.yon; T.hiz = T.om = 0; T.vard = T.ara = true; T.kuk = 1; goster(T, true); } if (N) { N.x = HN.x; N.z = HN.z; N.yon = HN.yon; N.hiz = N.om = 0; N.vard = true; goster(N, true); }
+    if (T) { T.x = HT.x; T.z = HT.z; T.y = HT.y; T.yon = HT.yon; T.hiz = T.om = 0; T.vard = T.ara = true; T.kuk = 1; goster(T, true); } if (N) { N.x = HN.x; N.z = HN.z; N.yon = HN.yon; N.hiz = N.om = 0; N.vard = N.ara = true; goster(N, true); }
     if (P) { P.yb = null; kon(P, HP, AYAK); P.yon = HP.yon; P.yerS = 1; P.pit = P.rol = 0; P.kanatK = 0; goster(P, true); } if (M) { M.yb = null; kon(M, HM, 0); M.yon = HM.yon; M.pit = M.rol = 0; goster(M, true); }
   }
   function ailelerBasla(v) {
     if (AL.faz !== 'yok') return; AL.faz = 'gel'; AL.t = 0; AL.uyku = -1; AL.bitti = false; if (BR.faz !== 'yok') { BR.faz = 'yok'; D.kap = null; }
     var hizli = v && v.ad !== 'patlama', geri = hizli ? 24 : 34, i, h; // kadraj dışından başla: gerekirse daha geriden
     if (T) { for (i = 0; i < 4; i++) { h = yerH(838 - geri, -11.5); if (!kadrajda(h.x, h.y + 3, h.z, 6)) break; geri += 5; } T.x = h.x; T.z = h.z; T.y = h.y; T.yon = Y.yon(838 - geri); T.hiz = 3.4; T.uyu = T.cok = T.cokH = T.om = 0; T.sel = 0.4; T.kukT = 9; T.kuk = 0; T.vard = T.ara = false; goster(T, true); }
-    if (N) { h = yerH(838 - geri + 3.6, -8.8); N.x = h.x; N.z = h.z; N.y = h.y; N.yon = Y.yon(838 - geri); N.hiz = 2; N.uyu = N.om = 0; N.sel = 1; N.sevin = N.otur = N.vard = false; goster(N, true); }
-    if (P) { P.yerde = false; P.tek = null; P.uyu = 0; P.yonZor = false; P.yonH = undefined; P.kanatK = 0.3; P.agiz = 0; P.x = HP.x - 34; P.y = HP.y + 8; P.z = HP.z + 5; P.vx = 8; P.vy = -1.4; P.vz = -1; P.ax = P.ay = P.az = P.om = 0; P.yon = Math.atan2(8, -1); P.gir = 5; yay(P, HP.x, HP.y + AYAK, HP.z, 0.8, -0.7, -0.4, hizli ? 5.2 : 6.6); /* soldan, alçaktan süzülür: yanardağın yüzünün önünden geçmez */ goster(P, true); }
-    if (M) { M.yerde = false; M.uyu = M.om = 0; M.sevin = false; M.yonH = undefined; M.x = HP.x - 38; M.y = HP.y + 8.5; M.z = HP.z + 8; M.vx = 7; M.vy = -1.2; M.vz = -1; M.yon = Math.atan2(8, -1); yay(M, HM.x, HM.y, HM.z, 0.5, -0.7, -0.3, hizli ? 5.8 : 7.4); goster(M, true); }
+    if (N) { h = yerH(838 - geri + 3.6, -8.8); N.x = h.x; N.z = h.z; N.y = h.y; N.yon = Y.yon(838 - geri); N.hiz = 2; N.uyu = N.om = 0; N.sel = 1; N.sevin = N.otur = N.vard = N.ara = false; goster(N, true); }
+    if (P) { P.yerde = false; P.tek = null; P.uyu = 0; P.yonZor = false; P.yonH = undefined; P.kanatK = 0.3; P.agiz = 0; P.x = HP.x + 34; P.y = HP.y + 8; P.z = HP.z + 5; P.vx = -8; P.vy = -1.4; P.vz = -1; P.ax = P.ay = P.az = P.om = 0; P.yon = Math.atan2(-8, -1); P.gir = 5; yay(P, HP.x, HP.y + AYAK, HP.z, -0.8, -0.7, -0.4, hizli ? 5.2 : 6.6); /* sağdan, alçaktan süzülür: yanardağın yüzünün önünden geçmez */ goster(P, true); }
+    if (M) { M.yerde = false; M.uyu = M.om = 0; M.sevin = false; M.yonH = undefined; M.x = HP.x + 38; M.y = HP.y + 8.5; M.z = HP.z + 8; M.vx = -7; M.vy = -1.2; M.vz = -1; M.yon = Math.atan2(-8, -1); yay(M, HM.x, HM.y, HM.z, -0.5, -0.7, -0.3, hizli ? 5.8 : 7.4); goster(M, true); }
   }
   function kon(C, H, ay) { C.yerde = true; C.x = H.x; C.y = H.y + ay; C.z = H.z; C.vx = C.vy = C.vz = C.ax = C.ay = C.az = 0; C.yonH = H.yon; }
   function uykuK(g) { return AL.uyku < g ? 0 : yum(g, g + 2.6, AL.uyku); }
@@ -267,7 +269,7 @@
     if (AL.faz === 'yok') return; AL.t += dt; var t = AL.t, u, uy = AL.uyku >= 0 ? (AL.uyku += dt) : -1, s = D.t, cs;
     if (T) { u = yuru(T, T.ara ? HT : ARA, 4.6, dt, 1.4); if (!T.ara) { if (u < 3) T.ara = true; } else if (u < 0.6) T.vard = true; T.uyu = uykuK(1.4); T.cokH = uy > 0.9 ? 1.45 : 0; T.sel = kar(0.7, 0, T.uyu); cs = T.vard && uy < 0 && (s * 0.21) % 1 < 0.35; T.kol = yak(T.kol || 0, cs ? 1 : 0, 5, dt); T.agiz = yak(T.agiz || 0, cs ? 1 : (T.vard ? 0.6 : 0.3) * (1 - T.uyu), 5, dt);
       if (T.vard && uy < 0 && !T.kuk) { T.kuk = 1; T.kukT = 0; ses('anne', 'kukre', T); } if (T.vard) izle(T, 0.1, 4.6, dt); else bakis(T, T.x + sin(T.yon) * 9, T.y + 4.2, T.z + cos(T.yon) * 9, 1, 1, 4.6, dt); trexCiz(dt); }
-    if (N) { u = yuru(N, HN, 4.6, dt, 5); if (u < 0.35) N.vard = true; N.uyu = uykuK(0.6); N.otur = uy > 0.3; N.sevin = N.vard && uy < 0 && (s % 3.1) < 1.7; if (N.sevin && s > N.ses) { N.ses = s + 3.2; ses('minik', 'sevin', N); } if (N.vard) izle(N, 0.55, 0.45, dt); else N.bakY = yak(N.bakY, 0, 4, dt); minikCiz(dt); }
+    if (N) { u = yuru(N, N.ara ? HN : ARN, 4.6, dt, 5); if (!N.ara) { if (u < 1.2) N.ara = true; } else if (u < 0.35) N.vard = true; N.uyu = uykuK(0.6); N.otur = uy > 0.3; N.sevin = N.vard && uy < 0 && (s % 3.1) < 1.7; if (N.sevin && s > N.ses) { N.ses = s + 3.2; ses('minik', 'sevin', N); } if (N.vard) izle(N, 0.55, 0.45, dt); else N.bakY = yak(N.bakY, 0, 4, dt); minikCiz(dt); }
     if (P) { if (!P.yerde) { u = P.yb ? P.yb.t / P.yb.T : 1; P.kanatK = kar(0.2, 1, yum(0.55, 0.85, u)); if (u > 0.72) { P.yonZor = true; P.yonH = HP.yon; } if (yayAdim(P, dt)) { kon(P, HP, AYAK); P.kanatK = 0; ses('ptero', 'mirilti', P); } P.bakY = yak(P.bakY, 0, 3, dt); } else { P.uyu = uykuK(1.0); cs = uy < 0 && (s * 0.17 + 0.4) % 1 < 0.3; P.tek = uy > 0.8 ? 'uyu' : cs ? 'sevin' : null; P.tekH = 1; P.gir = uy > 0 ? 1.4 : 5; P.agiz = yak(P.agiz || 0, cs ? 0.5 : 0.08 * (1 - P.uyu), 5, dt); izle(P, 0.35, 0.9, dt); } pteroCiz(dt); }
     if (M) { if (!M.yerde) { if (yayAdim(M, dt)) { kon(M, HM, 0); ses('pteroYavru', 'cik', M); } } else { M.uyu = uykuK(0.3); M.sevin = uy < 0 && (s % 2.7) < 1.5; if (M.sevin && s > M.ses) { M.ses = s + 3.7; ses('pteroYavru', 'sevin', M); } } mCiz(dt); }
     if (!AL.bitti && (t > 9 || (!T || T.vard) && (!P || P.yerde) && (!M || M.yerde))) { AL.bitti = true; olay('sahneBitti', { ad: 'aileler', kim: 'dostlar' }); }

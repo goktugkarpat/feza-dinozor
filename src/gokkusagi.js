@@ -252,13 +252,20 @@
     return out.set(a.x * k0 + b.x * k1 + c.x * k2 + d.x * k3, a.y * k0 + b.y * k1 + c.y * k2 + d.y * k3, a.z * k0 + b.z * k1 + c.z * k2 + d.z * k3);
   }
   var pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3(), pd = new THREE.Vector3(), po = new THREE.Vector3(), pn = new THREE.Vector3();
+  /* yanardağın yüzü ekranda (ndc merkez, yarıçap): kurdele yüze yaklaşan yerinde incelip biter, önünden geçmez */
+  var yzV = new THREE.Vector3(), yz = { x: 0, y: 0, r: 0 };
+  function yuzBul(kam) {
+    var G = DV.yanardag; yz.r = 0; if (!G || !G.goz || !G.grup) return; G.goz(yzV); var u = kam.position.distanceTo(yzV); yzV.project(kam); if (yzV.z > 1) return;
+    var r = 13 * (G.olcek || 1) / Math.tan(kam.fov * Math.PI / 360) / Math.max(1, u); if (!B3 && r < 0.2) return; yz.r = r * 2.2; yz.x = yzV.x; yz.y = yzV.y - r * 0.9;
+  }
+  function yuzPay(p, kam) { if (!yz.r) return 1; yzV.copy(p).project(kam); return yum(yz.r, yz.r * 1.25, Math.hypot((yzV.x - yz.x) * kam.aspect, yzV.y - yz.y)); }
   function kurdele(dt, kam) {
-    var degisti = false;
+    var degisti = false; for (var j = 0; j < 3; j++) if (kur[j].on) { yuzBul(kam); break; }
     for (var s = 0; s < 3; s++) {
       var k = kur[s], U = uKur.value[s];
       if (!k.on) { if (U.w) U.w = 0; continue; }
       var onde = DV.kamera && DV.kamera.on > 0.3; k.t += onde ? dt * 1.7 : dt; degisti = true;
-      var bas = k.t / 0.9, kuyruk = (k.t - 0.28) / 0.95;
+      var yp = 1, bas = k.t / 0.9, kuyruk = (k.t - 0.28) / 0.95;
       var vardi = bas >= 1 && !k.vardi;
       if (kuyruk >= 1) { k.on = false; U.w = 0; continue; }
       if (k.t < 0.5) { var o = D.oyuncu; k.a.set(o.x + k.ofs.x, o.y + k.ofs.y, o.z + k.ofs.z); }   // başlangıç koşan Feza ile gider, sonra göğe akar
@@ -278,10 +285,10 @@
         var f = i / (KN - 1), t = kar(q, h, f);
         ekranNokta(kam, t, uzA, po); ekranNokta(kam, t + 0.012, uzA, pn);
         vD.subVectors(pn, po); v3.subVectors(po, kam.position); var uz = v3.length(); vU.crossVectors(vD, v3).normalize();
-        seritNokta(s, i, po, uz * 0.017 * (0.12 + 0.88 * Math.pow(f, 0.7)) * (1 + 0.25 * Math.sin(f * 14 - k.t * 16)));
-        if (i === KN - 1 && bas < 1 && Math.random() < 0.5) sac(po.x, po.y, po.z, rast(0.5), rast(0.5), rast(0.5), k.no, uz * 0.014 + 0.04, 0.45, 1.5);
+        seritNokta(s, i, po, uz * 0.017 * (0.12 + 0.88 * Math.pow(f, 0.7)) * (1 + 0.25 * Math.sin(f * 14 - k.t * 16)) * (yp = yuzPay(po, kam)));
+        if (i === KN - 1 && bas < 1 && yp > 0.3 && Math.random() < 0.5) sac(po.x, po.y, po.z, rast(0.5), rast(0.5), rast(0.5), k.no, uz * 0.014 + 0.04, 0.45, 1.5);
       }
-      if (vardi) { k.vardi = true; parla(k.no); patla(po, k.no, 14, 3, 0.45); }
+      if (vardi) { k.vardi = true; parla(k.no); if (yp > 0.3) patla(po, k.no, 14, 3, 0.45); }
       var c = RENK[k.no]; U.set(c.r, c.g, c.b, 1);
     }
     serit.visible = degisti;

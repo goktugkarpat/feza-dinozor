@@ -36,11 +36,11 @@
     }
     D.konusma = S.saat < (S.konusBit || 0);
   }
-  function soyle(ad) { S.konusBit = (S.saat || 0) + sozSure(ad); DV.olay('soz', { ad: ad }); }
+  function soyle(ad) { S.konusBit = (S.saat || 0) + sozSure(ad); S.sozSon = ad; DV.olay('soz', { ad: ad }); }
 
   /* ---- DOLGU: oynarken uzun sessizlik kalmasın. [söz, m0, m1, en az sessizlik (sn), yakındaki olayı umursama]; sahneye 3 sn'den az kaldıysa susar ---- */
   var DOLGU = [['ptero_bilgi', 50, 68, 2.5], ['ptero_kanat', 134, 168, 4], ['ptero_suzul', 160, 194, 5], ['agac_dev', 256, 283, 4], ['kopru_alt', 298, 306, 0.3, 1], ['kap_ev', 380, 408, 3], ['balik_zipla', 408, 446, 5], ['kap_yuzer', 430, 474, 5], ['magara2', 495, 507, 2], ['magara_cikis', 545, 562, 1.6, 1],
-    ['gunbatim', 612, 650, 3], ['ucus1', 726, 768, 3.5], ['trex_ust', 806, 832, 3, 1], ['yildizlar', 852, 888, 4], ['zirve_yakin', 894, 926, 2, 1]];
+    ['gunbatim', 612, 650, 3], ['ucus1', 684, 726, 8] /* dağ yandan giden çocuğun kadrajına geç girerse boşluğu doldurur */, ['ucus1', 726, 768, 3.5], ['trex_ust', 806, 832, 3, 1], ['yildizlar', 852, 888, 4], ['zirve_yakin', 894, 926, 2, 1]];
   var OLAY_M = [32, 78, 100, 290.5, 365.5, 488, 510.5, 532.5, 571, 664, 785.5, 795, 836, 930];
   function dolgu(o) {
     if (!D.kontrol || S.ogret || S.kuyruk || S.saat === undefined || (S.sozler && S.sozler.length)) return;
@@ -51,6 +51,26 @@
     if (yakin || sus < 8 || (!S.hik && o.m > 652 && o.m < 750) || (o.m > 768 && o.m < 797)) return;
     if (S.golge && !S.indi && soz('ptero_bilgi', 1, true)) return;
     soz('hadi', 3, true);
+  }
+
+  /* ---- ÇAĞRI: çocuk uzun süre ileri gitmiyorsa (geri geri dolaşıyorsa) nazikçe çağrılır; Feza hiç itilmez, geri yürümek serbesttir. S.cg = "ilerlemeden geçen süre" sayacı:
+     her saniye artar, her YENİ metre düşürür; olağan oynayışta hep sıfıra yakın kalır. Söz: var olan kayıtlar, 9 sn susulduysa, sırayla değişerek (biri en çok 5 kez; ancak hepsi bittiyse bir tur daha).
+     İşaret (yıldız izi parlar, kamera arkadaysa arada amaç balonu) en az 24 sn arayla. Bu sözler sahne sözlerinin sayısını harcamaz. ---- */
+  var CAGRI = [['hadi', 0, 925], ['kos', 50, 571, function () { return D.mod === 'kovalamaca'; }], ['parmak', 0, 925], ['agac_kos3', 214, 283, function () { return D.golgeTur && D.golgeTur.faz === 'uzak'; }], ['acikti', 0, 925], ['magara_cikis', 545, 571, function () { return soylendi.magara_cikis; }], ['magara', 489, 540, function () { return soylendi.magara; }], ['magara2', 495, 540, function () { return soylendi.magara2; }]];
+  function cagriAdim(dt, o) {
+    var ara = D.t - (S.cgSon === undefined ? -9 : S.cgSon), yeni = Math.max(0, o.m - (S.cgM || 0)); S.cgSon = D.t; S.cgM = Math.max(S.cgM || 0, o.m);
+    if (ara > 0.2 || yeni > 2) yeni = 0; // sahnenin ya da kurtarmanın götürdüğü yol çocuğun ilerlemesi sayılmaz
+    if (!D.kontrol || S.ogret || S.bn || !/^(kesif|kovalamaca|gizlilik)$/.test(D.mod)) return;
+    S.cg = Math.max(0, Math.min(14, (S.cg || 0) + dt * (o.hiz > 0.25 ? 1 : 0.5) - yeni * 0.35));
+    if (S.cg < 7 || S.saat - (S.sozBit || 0) < 9 || (S.sozler && S.sozler.length) || D.t < (S.dalT || 0) || (D.siginak && D.golgeTur && D.golgeTur.faz !== 'uzak')) return; // saklanırken çağrılmaz
+    if (S.cg < 11) for (var k = 0; k < OLAY_M.length; k++) if (OLAY_M[k] > o.m - 1.5 && OLAY_M[k] < o.m + Math.max(4, o.hiz * 3)) return;
+    var i, e, n, en = null, N = S.cgN || (S.cgN = {});
+    for (i = 0; i < CAGRI.length; i++) { e = CAGRI[i]; n = N[e[0]] || 0; if (o.m < e[1] || o.m > e[2] || n > (S.cgCok || 4) || e[0] === S.cgAd || e[0] === S.sozSon || (e[3] && !e[3]())) continue; if (!en || n < (N[en[0]] || 0)) en = e; }
+    if (!en) { if (S.saat - (S.sozBit || 0) > 10) S.cgCok = (S.cgCok || 4) + 1; return; } // hepsi söylendiyse bir tur daha: uzun sessizlik kalmasın
+    n = soylendi[en[0]]; soylendi[en[0]] = 0; hemen(en[0]); soylendi[en[0]] = n; N[en[0]] = (N[en[0]] || 0) + 1; S.cgAd = en[0];
+    if (D.t - (S.cgT === undefined ? -99 : S.cgT) < 24) return; S.cgT = D.t; S.cgS = (S.cgS || 0) + 1;
+    var p = yer(o.m + 4, 0); DV.olay('ipucu', { seviye: 2, x: p.x, y: p.y, z: p.z });
+    if (S.cgS % 2 && !(DV.kamera && DV.kamera.on > 0.3)) DV.olay('amacGoster', { sure: 2.6 }); // çubuktaki tepe resminin aynısı; yavru gösterilmez
   }
 
   /* ---- uzaktaki yanardağ hıçkırır (3. bölümü haber verir): halka duman, uzak "hık!", Feza oraya bakar (durum.bakNokta) ---- */
@@ -377,7 +397,7 @@
         return;
       }
       if (S.bn) { binekAdim(dt, o); if (!S.bn || S.bn.faz !== 'ust') return; }
-      anKontrol(o); ipucu(dt); dolgu(o); kurtar(); ogretAdim(dt); mantarSoz(o); agacAdim(dt, o); magaraAdim(o); if (S.kuyruk) return;
+      anKontrol(o); ipucu(dt); dolgu(o); cagriAdim(dt, o); kurtar(); ogretAdim(dt); mantarSoz(o); agacAdim(dt, o); magaraAdim(o); if (S.kuyruk) return;
       if (!S.canta && !S.golge && D.an === 'veda' && o.m > 19 && DV.kamera && DV.kamera.SAHNE && DV.kamera.SAHNE.canta_kipir) return cantaSahnesi();
       if (!S.golge && D.an === 'veda' && o.m > 32) return golgeSahnesi();
       var t = DV.meyve && DV.meyve.siradaki && DV.meyve.siradaki(); if (t && t.no === 0 && o.m > t.m - 12) soz('tas', 1, true);

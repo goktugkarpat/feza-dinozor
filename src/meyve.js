@@ -490,7 +490,7 @@
       Y.MEYVE.forEach(function (f, i) { var o = { m: f.m, d: f.d, alindi: false, ucT: -1, zipT: -1, no: i }; konum(f.m, f.d, f.h, o); o.x0 = o.x; o.y0 = o.y; o.z0 = o.z; meyve.push(o); });
       M.hepsi = meyve.length;
       kurKalp(sahne);
-      DV.on('kukreTik', function (v) { var k = v.kim, p = k === 'yavru' ? D.yavru : k === 'anne' || k === 'trex' ? (DV.trex && DV.trex.bas ? DV.trex.bas(v0) : D.trex) : D.oyuncu; kalp(p.x, p.y + (k === 'feza' ? 1.3 : 0.6), p.z, v.no >= 4 ? 7 : 2); });
+      DV.on('kukreTik', function (v) { var k = v.kim, p = k === 'yavru' ? D.yavru : k === 'anne' || k === 'trex' ? (DV.trex && DV.trex.bas ? DV.trex.bas(v0) : D.trex) : D.oyuncu; kalp(p.x, p.y + (p === D.oyuncu ? 1.3 : k === 'yavru' ? 1 : 0.6), p.z, /* başın üstünden doğar, yüzü ve minik yavruyu örtmez */ v.no >= 4 ? 7 : 2); });
       DV.on('tasVer', tasVer); DV.on('binekIstek', function (v) { S.binekAd = v.ad; });
       DV.on('oksama', oksaKalp);
       kurTas(sahne); if (!B2 && !B3) kurSurpriz(sahne, toon(0.4)); sifirla();
@@ -498,7 +498,7 @@
       DV.on('trexYe', function (v) { if (!yerde.length) return; if (v.basla) { if (S.yeT < 0) S.yeT = 0; } else if (S.bitT < 0) S.bitT = 0; });
     },
     guncelle: function (dt, t) {
-      var o = D.oyuncu, oy = o.y + 0.8, i, f, k, dx, dz, on = onden();
+      var o = D.oyuncu, oy = o.y + 0.8, i, f, k, k_, dx, dz, on = onden();
       say = 0;
       var acik = D.basladi && D.mod !== 'son' && (D.mod !== 'binek' || sudaMi()), gosterildi = false, ucus = 0;
       for (i = 0; i < meyve.length; i++) {
@@ -507,7 +507,9 @@
           f.ucT += dt; k = f.ucT / 0.42;
           if (k >= 1) { f.ucT = -1; f.alindi = true; S.cantada++; S.cantaT = 0; continue; }
           ucus++; if (cantaYeri(0)) cv.setFromMatrixPosition(cm); else cv.set(o.x, oy, o.z);
-          koy(DV.kar(f.x, cv.x, k), DV.kar(f.y, cv.y, k * k) + Math.sin(k * Math.PI) * 1.05, DV.kar(f.z, cv.z, k), 0, 0, 0.55 - k * 6.6, DV.kar(BOY, CBOY, Math.sqrt(k))); continue;
+          var yx = 0, yz_ = 0, yb_ = 1; if (B3 && on > 0.3) { // kamera öndeyken demet Feza'nın yüzünün önünden değil, yanından dolanır (alındığı andaki yanda)
+            var ke_ = DV.ctx.kamera.matrixWorld.elements; if (!f.yn_) f.yn_ = (f.x - o.x) * ke_[0] + (f.z - o.z) * ke_[2] < 0 ? -1 : 1; k_ = Math.sin(Math.pow(k, 0.8) * Math.PI) * 0.95 * f.yn_ * Math.min(1, on); yx = ke_[0] * k_; yz_ = ke_[2] * k_; yb_ = 1 - 0.47 * Math.abs(k_); }
+          koy(DV.kar(f.x, cv.x, k) + yx, DV.kar(f.y, cv.y, k * k) + Math.sin(k * Math.PI) * 1.05, DV.kar(f.z, cv.z, k) + yz_, 0, 0, 0.55 - k * 6.6, DV.kar(BOY, CBOY, Math.sqrt(k)) * yb_); continue;
         }
         if (f.alindi) { f.gor = 0; continue; }
         var ist = f.m > o.m - GERI_ && f.m < o.m + ILERI; if (ist && !B2) { if (gosterildi) ist = false; else if (f.m > o.m - 2) gosterildi = true; } // ekranda en çok bir kemik
@@ -521,7 +523,7 @@
         } else if (f.yb !== undefined && !an_) { f.x0 = f.xb; f.y0 = f.yb; f.yb = undefined; f.yan = 0; }
         dx = f.x0 - o.x; dz = f.z0 - o.z;
         if (acik && dx * dx + dz * dz < (on > 0.3 ? 5.3 : B2 && sudaMi() ? 6.2 : an_ ? 7.5 : 3.6) && Math.abs(f.y0 - oy) < 2.7) {
-          if (M.sayi < EN_COK) { f.ucT = 0; topla(f); } else if (f.zipT < 0) f.zipT = 0; // çanta dolu: yalnız zıplar
+          if (M.sayi < EN_COK) { f.ucT = 0; f.yn_ = 0; topla(f); } else if (f.zipT < 0) f.zipT = 0; // çanta dolu: yalnız zıplar
         }
         var z = Math.pow(Math.abs(Math.sin(t * 2.1 + f.no)), 0.8) * 0.2; if (f.zipT >= 0) { f.zipT += dt; z += Math.abs(Math.sin(f.zipT * 7)) * 0.9 * Math.exp(-f.zipT * 2.5); }
         if (B2) { balikCiz(f, t, dt, z); continue; }

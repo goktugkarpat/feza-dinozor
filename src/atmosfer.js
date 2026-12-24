@@ -36,7 +36,8 @@
       fragmentShader: (IKI ? '#define DV_IKI\nuniform vec3 uBulA; uniform vec3 uBulG; uniform float uGece;\n' : '') + `varying vec2 vQ; varying vec2 vB;
         float hs( float n ) { return fract( sin( n * 91.7 ) * 4375.85 ); }
         void main() {
-          float t = vB.x, duman = vB.y, d = 9.0, h = 0.0; vec2 p = vQ;
+          float t = floor( vB.x + 0.5 ), duman = vB.y,   // tohum tam sayı: aradeğerlemenin son basamak oynaması hs() içinde büyüyüp bulutun biçimini kare kare değiştiriyordu
+            d = 9.0, h = 0.0; vec2 p = vQ;
           for ( int i = 0; i < 6; i ++ ) {                    // yuvarlak kabarcıklar
             float f = float( i ), x = ( f - 2.5 ) * 0.27 + ( hs( t + f ) - 0.5 ) * 0.12;
             float r = 0.17 + 0.17 * hs( t * 3.1 + f ) * ( 1.0 - abs( f - 2.5 ) * 0.22 ) + 0.07 * step( 1.5, f ) * step( f, 3.5 );
