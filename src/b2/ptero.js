@@ -42,7 +42,7 @@
     H0.copy(H);
   }
   function uc(dt, kp, amax, vmax) { // sönümlü yay + ivme ve hız sınırı
-    kadraj(dt); taclardanKac(); yamactanKac(dt); halkadanKac(); kameradanKac(); tacTut(); catidanGec(); binektenYuksel(); hedefHizi(dt);
+    kadraj(dt); taclardanKac(); yamactanKac(dt); halkadanKac(); kameradanKac(); tacTut(); donusteYuksel(dt); catidanGec(); binektenYuksel(); hedefHizi(dt);
     var kd = 1.9 * Math.sqrt(kp), ax = kp * (H.x - P.x) + kd * (HV.x - V.x), ay = kp * (H.y - P.y) + kd * (HV.y - V.y), az = kp * (H.z - P.z) + kd * (HV.z - V.z), a = Math.sqrt(ax * ax + ay * ay + az * az), b = a > amax ? amax / a : 1;
     G.ax = ax * b; G.ay = ay * b; G.az = az * b; V.x += G.ax * dt; V.y += G.ay * dt; V.z += G.az * dt;
     var s = V.length(); if (s > vmax) V.multiplyScalar(1 - (1 - vmax / s) * Math.min(1, 5 * dt)); P.addScaledVector(V, dt);
@@ -70,6 +70,12 @@
     if (u < 7 && u > 0.01) { g = (7 - u) * 0.9; H.x += dx / u * g; H.y += Math.max(0.35, dy / u) * g * 1.3; H.z += dz / u * g; }
     if (hu < 10 && dy > -0.5) H.y = Math.max(H.y, c.y + 5.8 * (1 - yum(5.5, 10, hu)) + (H.y - c.y) * yum(5.5, 10, hu));
     if (u < 11 && UCV) for (i = 0; i < 2; i++) { if (i) { burun(kA); parcaya(c, P, kA, kB); } else parcaya(c, UCL, UCR, kB); g = kB.length(); if (g < 4.2 && g > 0.01) { var q = (4.2 - g) * 1.6 / g; H.x += kB.x * q; H.y += Math.max(kB.y, 0.3 * g) * q; H.z += kB.z * q; } }
+  }
+  /* kamera Feza'nın çevresinde önden arkaya dönerken ikisinin yolu kesişir: dönüş başlar başlamaz yükselir, merceğin üstünden geçer */
+  function donusteYuksel(dt) {
+    var k = DV.kamera ? DV.kamera.on || 0 : 0, c = DV.ctx && DV.ctx.kamera; if (!c || !(dt > 0)) return; var h = Math.abs(k - (A.onO === undefined ? k : A.onO)) / dt; A.onO = k; A.donT = h > 0.03 && h < 5 ? 0.35 : Math.max(0, (A.donT || 0) - dt);
+    var ist = A.donT > 0 && !A.serbest && D.an === 'yamac' && (A.hal === 'kovala' || A.hal === 'mutlu' || A.hal === 'kalk'); A.donY = yak(A.donY || 0, ist ? 1 : 0, ist ? 7 : 1.6, dt);
+    if (A.donY > 0.01) H.y = Math.max(H.y, kar(H.y, c.position.y + 7.5, A.donY));
   }
   /* yamaç, tepe, mağara dağı: kanat açıklığının altında yer yüksekse yükselir, yanı kapalıysa açık yana kayar */
   function yamactanKac(dt) {

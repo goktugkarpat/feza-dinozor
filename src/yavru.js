@@ -188,7 +188,7 @@ DV.yavru = (function () {
     /* yukarı-aşağı hareketin savruluşu: baş ve kuyruk yaylanır */
     if (dt > 0) { var vy = kis((B.y - B.oncY) / dt, -6, 6), iv = kis((vy - B.oncH) / dt, -60, 60); B.oncY = B.y; B.oncH = vy; B.sarV += (-150 * B.sar - 13 * B.sarV - iv * 1.1) * dt; B.sar = kis(B.sar + B.sarV * dt, -0.28, 0.28); }
     /* kütükteki "şşş" planı: yavrunun yüzü kameraya */
-    var son = DV.kamera && (DV.kamera.ad === 'yuva_son' || DV.kamera.ad === 'gok_golge' || DV.senaryo && DV.senaryo.istek && DV.senaryo.istek.ad === 'gok_golge'), sus = son || DV.kamera && DV.kamera.ad === 'kutuk_sus', km = DV.ctx.kamera.position; B.susT = sus && !son ? (B.susT || 0) + dt : 0; /* Feza yerine geçerken kucağında kalır, o bize dönerken yavru da yüzünü döner */
+    var son = DV.kamera && (DV.kamera.ad === 'yuva_son' || DV.kamera.ad === 'yuva_kucak' || DV.kamera.ad === 'gok_golge' || DV.senaryo && DV.senaryo.istek && DV.senaryo.istek.ad === 'gok_golge'), sus = son || DV.kamera && DV.kamera.ad === 'kutuk_sus', km = DV.ctx.kamera.position; B.susT = sus && !son ? (B.susT || 0) + dt : 0; /* Feza yerine geçerken kucağında kalır, o bize dönerken yavru da yüzünü döner */
     B.susW = yaklas(B.susW || 0, sus && (son || B.susT > 0.6) ? 1 : 0, son ? 8 : 11, dt);
     if (B.susW > 0.01) { // Feza'nın başının arkasında kalmasın: ekranda dışa ve az yukarı
       v2.set(1, 0, 0).applyQuaternion(DV.ctx.kamera.quaternion); grup.position.addScaledVector(v2, (son ? -0.15 : -0.09) * B.susW); grup.position.y += (son ? -0.08 : 0.07) * B.susW; B.x = grup.position.x; B.y = grup.position.y; B.z = grup.position.z; }
