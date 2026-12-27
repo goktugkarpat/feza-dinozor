@@ -63,15 +63,21 @@ function kur(c){
   kap(5,()=>{sekil(()=>{x.moveTo(-28,-14);x.quadraticCurveTo(-8,-38,18,-27);x.quadraticCurveTo(40,-10,28,14);x.quadraticCurveTo(12,36,-14,27);x.quadraticCurveTo(-38,14,-28,-14)},.68,1);isik(-8,-13,9,4.5,-.4)});
   const tx=new T.CanvasTexture(q);tx.colorSpace=T.NoColorSpace;tx.anisotropy=4;return tx
  }
+ const resim=parcaResmi();
+ // Aynı boyalı parçalar başka dosyalarda da kullanılır (kum.js): her çağrı kendi tek çizimlik yığınını alır.
+ function yigin(max,ad){
  const kareG=new T.PlaneGeometry(1,1),parcaBil=new T.InstancedBufferAttribute(new Float32Array(max*2),2);parcaBil.setUsage(T.DynamicDrawUsage);kareG.setAttribute('aParca',parcaBil);
- const parcaM=new T.MeshBasicMaterial({color:0xffffff,map:parcaResmi(),transparent:true,depthWrite:false,side:T.DoubleSide});
+ const parcaM=new T.MeshBasicMaterial({color:0xffffff,map:resim,transparent:true,depthWrite:false,side:T.DoubleSide});
  DV.goruntu.hazirla(parcaM,{cizgi:0,lekesiz:true});
  parcaM.onBeforeCompile=sh=>{
   sh.vertexShader='attribute vec2 aParca;varying float vSol45;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vSol45=aParca.y;vMapUv=(vec2(mod(aParca.x,3.),1.-floor(aParca.x/3.))+uv)/vec2(3.,2.);');
   sh.fragmentShader='varying float vSol45;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 pr45=texture2D(map,vMapUv);').replace('#include <color_fragment>','#include <color_fragment>\n float to45=pr45.r;diffuseColor.rgb=mix(diffuseColor.rgb*to45,vec3(1.),pr45.g*.85);diffuseColor.a=pr45.a*vSol45;if(diffuseColor.a<.02)discard;')};
  parcaM.customProgramCacheKey=()=>'parca45';
  const vol=new T.InstancedMesh(kareG,parcaM,max);
- vol.name='Saçılan parçalar';vol.frustumCulled=false;vol.instanceMatrix.setUsage(T.DynamicDrawUsage);vol.count=0;vol.renderOrder=3;g.add(vol);
+ vol.name=ad;vol.frustumCulled=false;vol.instanceMatrix.setUsage(T.DynamicDrawUsage);vol.count=0;vol.renderOrder=3;return {vol,bil:parcaBil}
+ }
+ DV.takilar45.yigin=yigin;
+ const {vol,bil:parcaBil}=yigin(max,'Saçılan parçalar');g.add(vol);
  const color=new T.Color(),rnd=DV.rasgele(993),hsl={},kSag=new T.Vector3(),kUst=new T.Vector3(),turler=new Map();
  vol.setColorAt(0,color);
  function turu(col){
@@ -113,16 +119,44 @@ function kur(c){
    vol.count=j;vol.visible=j>0;if(j){vol.instanceMatrix.needsUpdate=true;vol.instanceColor.needsUpdate=true;parcaBil.needsUpdate=true}
  }
  // Sevgi kalpleri: yüze dönük, usulca yükselir.
- const ks=new T.Shape();ks.moveTo(0,-.5);ks.bezierCurveTo(-.9,.1,-.55,.75,0,.32);ks.bezierCurveTo(.55,.75,.9,.1,0,-.5);
- const kg=new T.ExtrudeGeometry(ks,{depth:.12,bevelSize:.08,bevelThickness:.08,bevelSegments:2,steps:1,curveSegments:8});kg.center();
- const km=new T.MeshLambertMaterial({color:0xff5f97,emissive:0xff5f97,emissiveIntensity:.35});DV.goruntu.hazirla(km,{cizgi:.6,lekesiz:true});
- const kalpler=[],kv=new T.InstancedMesh(kg,km,24);kv.frustumCulled=false;kv.instanceMatrix.setUsage(T.DynamicDrawUsage);kv.count=0;kv.visible=false;g.add(kv);
- function kalp(pos,n=3,boy=.13){for(let i=0;i<n;i++){if(kalpler.length>=24)kalpler.shift();kalpler.push({x:pos.x,y:pos.y,z:pos.z,a:-.13*i,f:rnd()*6.3,s:boy*(.7+.6*rnd()),r:.12+.2*rnd()})}}
+ function kalpResmi(){
+  const q=document.createElement('canvas');q.width=q.height=128;const x=q.getContext('2d');x.translate(64,66);x.lineJoin=x.lineCap='round';
+  const yol=()=>{x.beginPath();x.moveTo(0,46);x.bezierCurveTo(-26,24,-52,4,-48,-20);x.bezierCurveTo(-44,-46,-12,-48,0,-22);x.bezierCurveTo(12,-48,46,-46,48,-18);x.bezierCurveTo(50,6,24,26,0,46);x.closePath()};
+  yol();x.strokeStyle='#6d1f45';x.lineWidth=9;x.stroke();x.fillStyle='#f4588c';x.fill();x.save();yol();x.clip();
+  // Üç fırça alanı: koyu alt, orta, açık üst; aralarında kuru fırça çizgileri.
+  x.fillStyle='#d13a76';x.beginPath();x.moveTo(60,-20);x.quadraticCurveTo(34,22,-30,20);x.lineTo(0,60);x.lineTo(60,30);x.fill();
+  x.fillStyle='#ff86aa';x.beginPath();x.ellipse(-22,-20,23,17,-.5,0,7);x.fill();x.beginPath();x.ellipse(21,-26,15,9,.3,0,7);x.fill();
+  x.lineWidth=3;x.strokeStyle='#ff9dbb';for(const [a,b,e,f] of [[-34,2,-10,10],[-22,14,4,18],[8,-6,34,-14]]){x.beginPath();x.moveTo(a,b);x.quadraticCurveTo((a+e)/2,(b+f)/2+4,e,f);x.stroke()}
+  x.strokeStyle='#b52c66';for(const [a,b,e,f] of [[12,26,34,4],[4,34,20,22]]){x.beginPath();x.moveTo(a,b);x.lineTo(e,f);x.stroke()}
+  x.fillStyle='#fff0f3';x.beginPath();x.ellipse(-27,-24,9,5.5,-.7,0,7);x.fill();x.beginPath();x.arc(-36,-10,3,0,7);x.fill();x.restore();
+  const tx=new T.CanvasTexture(q);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;return tx
+ }
+ const km=new T.MeshBasicMaterial({map:kalpResmi(),transparent:true,depthWrite:false});DV.goruntu.hazirla(km,{cizgi:0,lekesiz:true});
+ const kalpler=[],kv=new T.InstancedMesh(new T.PlaneGeometry(1,1),km,24);kv.name='Sevgi kalpleri';kv.renderOrder=4;kv.frustumCulled=false;kv.instanceMatrix.setUsage(T.DynamicDrawUsage);kv.count=0;kv.visible=false;g.add(kv);
+ function kalp(pos,n=3,boy=.13){for(let i=0;i<n;i++){if(kalpler.length>=24)kalpler.shift();kalpler.push({x:pos.x,y:pos.y,z:pos.z,a:-.13*i,f:rnd()*6.3,s:boy*1.5*(.7+.6*rnd()),r:.12+.2*rnd(),yon:i%2?1:-1})}}
+ // Kalp hiçbir yüzün önüne gelmez: ekranda bir başa yaklaşan kalp o başın kenarına itilir.
+ const yuzler=[],yv=new T.Vector3(),yw=new T.Vector3(),kg=new T.Vector3(),kt=new T.Matrix4();
+ function yuzBul(){
+  yuzler.length=0;const ekle=(p,r)=>{p.applyMatrix4(c.kamera.matrixWorldInverse);if(p.z<-.2)yuzler.push({x:p.x/-p.z,y:p.y/-p.z,r:r/-p.z})};
+  const b=DV.moduller.oyuncu?.ic?.KEM?.bas;if(b){b.getWorldPosition(yv);yv.y+=.09;ekle(yv,.2)}
+  const can=DV.senaryo?.can||{};
+  for(const ad in can){const k=can[ad];if(!k?.grup?.visible||!k.nokta||!k.bas)continue;
+   k.bas.getWorldPosition(yv);k.nokta('burun',yw);const u=yv.distanceTo(yw);if(!(u>0&&u<6))continue;
+   for(const t of [.05,.5,.95])ekle(kg.lerpVectors(yv,yw,t),u*.52)}
+ }
  function kalpAdim(dt){
-  let j=0;
+  let j=0;if(kalpler.length){c.kamera.updateMatrixWorld();kt.copy(c.kamera.matrixWorld);yuzBul()}
   for(let i=kalpler.length-1;i>=0;i--){const p=kalpler[i];p.a+=dt;if(p.a>1.7){kalpler.splice(i,1);continue}if(p.a<=0)continue;
-   const u=p.a/1.7,d=p.s*DV.yum(0,.16,u)*(1-DV.yum(.72,1,u));
-   obj.position.set(p.x+p.r*sin(p.f+p.a*2.2),p.y+.72*u+.1*u*u,p.z+p.r*cos(p.f+p.a*1.7));
+   const u=p.a/1.7;let d=p.s*DV.yum(0,.16,u)*(1-DV.yum(.72,1,u));
+   kg.set(p.x+p.r*sin(p.f+p.a*2.2),p.y+.72*u+.1*u*u,p.z+p.r*cos(p.f+p.a*1.7)).applyMatrix4(c.kamera.matrixWorldInverse);
+   const z=-kg.z;if(z<.3)continue;let X=kg.x/z+p.yon*(.1+.12*u)/z,Q=kg.y/z;const yr=p.s*.5/z;
+   for(let tur=0;tur<4;tur++)for(const y of yuzler){const dx=X-y.x,dy=Q-y.y,R=y.r+yr,l=Math.hypot(dx,dy);if(l<R){const nx=l>1e-4?dx/l:p.yon,ny=l>1e-4?dy/l:0,g=Math.hypot(nx+.2*p.yon,ny+.45);X=y.x+(nx+.2*p.yon)/g*R;Q=y.y+(ny+.45)/g*R}}
+
+   // İtilen yer yumuşak izlenir; o arada hâlâ yüze değen kalp küçülür.
+   if(p.X===undefined){p.X=X;p.Q=Q}else{const e=1-Math.exp(-9*dt);p.X+=(X-p.X)*e;p.Q+=(Q-p.Q)*e}
+   let sik=1;for(const y of yuzler)sik=Math.min(sik,Math.hypot(X-y.x,Q-y.y)/(y.r+yr));d*=DV.yum(.72,.97,sik);
+   if(d<.004)continue;
+   obj.position.set(p.X*z,p.Q*z,-z).applyMatrix4(kt);
    obj.quaternion.copy(c.kamera.quaternion);obj.rotateZ(.28*sin(p.f+p.a*4));obj.scale.setScalar(d);obj.updateMatrix();kv.setMatrixAt(j++,obj.matrix)}
   kv.count=j;kv.visible=j>0;if(j)kv.instanceMatrix.needsUpdate=true
  }
