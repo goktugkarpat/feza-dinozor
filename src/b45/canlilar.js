@@ -957,7 +957,7 @@
         e.kapak.rotation.z=-e.s*.16*max(uzgun,ayakK);e.kas.position.y+=gb*.05*max(uzgun,ayakK);
         if(e.s>0&&dikenK)dikenK.scale.setScalar(dikenVar?1:.0001);
       }
-      const savur=A&&r&&r.vurus>0?sin(PI*r.vurus):0;
+      const savur=A&&r&&r.vurus>0?sin(PI*r.vurus):0,kuyG=A&&!minik&&r&&r.kuyG||0;
       for(let i=1;i<kuyruk.length;i++){
         const k0=kuyruk[i];
         k0.rotation.y=(A?.082:S&&i<4?.021:.106)*sin(t0*(A?2.4:3.8)-.65*i)+.04*k*cos(a-.49*i)-.021*acisal;
@@ -965,6 +965,7 @@
         if(DEV){k0.rotation.y+=.035*k*sin(a-.7*i-.5);k0.rotation.x+=.05*k*1.4*Math.exp(-max(0,basT-.045*i)*7)*(basT>.045*i?1:0)}
         k0.rotation.y=k0.rotation.y*(1-.8*yat)*(1-.5*uzgun)+uyku*[0,.74,.54,.4,.3,.25][i]+uzan*.13+.16*silkG*sin(t*(DEV?11.5:17)-.55*i);
         k0.rotation.x+=yat*(i===1?.36:i===2?.10:-.1)+uzgun*(i<3?.09:.02)-cekis*.05-.07*hP-ucus*.03+.03*kokP;
+        if(kuyG){k0.rotation.y=kar(k0.rotation.y,r.kuyYon*[0,.52,.42,.32,.24,.18][min(i,5)],kuyG);k0.rotation.x-=.05*kuyG}
         if(savur){
           const isabet=savur*savur;
           k0.rotation.y=kar(k0.rotation.y,i===1?.64:i===2?.28:i===3?.12:0,isabet);

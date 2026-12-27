@@ -372,6 +372,7 @@
     });
   }
   function vur(n, dogru) {
+    DV.olay('oymaVur',{n,dogru,dinle:O.durum!=='sec'});
     if(O.model){
       const k=O.model.isaretler[n];k.yas=0;k.canli=dogru;k.uc=dogru;
       if(k.uc&&O.durum==='sec')O.F.puf(k.yer,14,k.renk,.66);
@@ -440,5 +441,5 @@
   }
   DV.on('durakla',()=>{if(O){O.parmak=null;O.erte=O.yol=-1}});
   DV.on('sifirla', kapat);
-  DV.oyma45 = { ac, adim, kapat, hazirla, kaydir, tekrarla:()=>dinlet(O), bosta:()=>O?.durum==='sec'&&O.t>3.65 };
+  DV.oyma45 = { taslar:()=>O&&O.model&&O.en===innerWidth?O.model.isaretler:null, ac, adim, kapat, hazirla, kaydir, tekrarla:()=>dinlet(O), bosta:()=>O?.durum==='sec'&&O.t>3.65 };
 })();

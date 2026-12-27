@@ -8,7 +8,7 @@
   var S, C, L = [], im = [], TUR = [], doku, veri, leke, hazir = false, davulT = 9, SAY = [0, 0, 0, 0, 0];
   var API = DV.cevre = { hazir: false, liste: L };
   /* [tür, m, d, boy, koşu eşi mi, seyirci mi]   tür: 0 üçboynuz · 1 ördek gagalı · 2 zırhlı · 3 koşucu · 4 kubbe kafa. Aileler: bir büyük, bir-iki yavru */
-  var YER = DV.bolum === 3 ? [
+  var YER = DV.YER45 ? DV.YER45 : DV.bolum === 3 ? [
     [4, 20, 6.4, 1.1], [4, 22.2, 7.3, 0.65], [1, 34, -8.8, 1.1], [1, 36.6, -9.8, 0.62], [3, 66, 5.8, 1], [3, 68, 6.7, 0.8], [0, 98, -6.2, 1.1], [0, 100, -7, 0.58], [4, 132, 6, 1.1], [4, 134.2, 6.9, 0.62], [4, 136, 5.8, 0.7], [2, 176, -6.2, 1.15], [2, 178.5, -7, 0.7],
     [1, 222, 9, 1.1], [1, 224.6, 10, 0.62], [2, 256, 9.4, 1.15], [3, 282, -8.4, 1], [3, 284, -9.4, 0.8], [4, 326, 9.4, 1.1, 0, 1], [4, 328.2, 10.2, 0.65, 0, 1], [0, 330, -9.6, 0.95, 0, 1], [0, 332, -10.6, 0.55, 0, 1] // kavuşma (m612-668) ve zirve boş kalır: yavrunun yanında başka büyük dinozor 'annesi' sanılmasın
   ] : DV.bolum === 2 ? [
@@ -106,7 +106,7 @@
     e.dk += dt; e.uz = uz;
     if (e.es && o.m > e.m0 - 12 && o.m < e.m0 + 26) e.mod = 'es'; else if (e.mod === 'es') { e.mod = 'kos'; e.kos = 0.6; }
     if (e.mod === 'es') { // Feza'nın yanında koşar
-      var sm = o.m + 2.5 + (e.m0 - 470) * 0.7, sd = e.d0; hizY = kis(o.hiz + (sm - e.m) * 1.1, 0, 9); hy = Math.atan2((Y.egri(e.m + 3) + sd - e.x) , -3); hed = 1;
+      var sm = o.m + 2.5 + (e.m0 - (YER[e.no][6] || 470)) * 0.7, sd = e.d0; hizY = kis(o.hiz + (sm - e.m) * 1.1, 0, 9); hy = Math.atan2((Y.egri(e.m + 3) + sd - e.x) , -3); hed = 1;
     } else if (!e.sey) {
       var yakin = kovV && kd < 8.5 || uz < 2.7 || bk && uz < 6;
       if (yakin && e.kos <= 0 && e.kork < 1) { e.mod = 'kos'; e.kos = (e.tur === 3 ? 0.55 : 0.75) + 0.3 * iris(e); e.kork++; }

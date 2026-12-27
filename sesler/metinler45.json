@@ -191,5 +191,13 @@
   "vgeldik5": {"metin": "İşte yuva! Bütün dostlar bekliyor.","sure":2.51, "bolum": [5]},
   "vkiminmis": {"metin": "Bu, Spinozor'un yavrusuymuş! Hep onu arıyormuş.","sure":2.97, "bolum": [5]},
   "vburunburuna": {"metin": "Burun buruna! Birbirlerini çok özlemişler.","sure":3.23, "bolum": [5]},
-  "vsevindiler": {"metin": "T. reks de Stego da çok mutlu! Raptorlar zıplıyor!","sure":3.49, "bolum": [5]}
+  "vsevindiler": {"metin": "T. reks de Stego da çok mutlu! Raptorlar zıplıyor!","sure":3.49, "bolum": [5]},
+ "vkutla4": {"metin": "Kapıyı açtık! Hadi, hep birlikte dans edelim!","sure":2.83, "bolum": [4]},
+ "vhoppala4": {"metin": "Hoppala! Seni havaya atıyorlar!","sure":2.31, "bolum": [4]},
+ "vuzakta4": {"metin": "Bak, uzaktan kocaman biri geliyor!","sure":2.15, "bolum": [4]},
+ "vbirlikte4": {"metin": "Üç kardeş de yardıma geldi!","sure":1.67, "bolum": [4]},
+ "vsarkici5": {"metin": "Spinozor da şarkı söylüyor! Duydun mu?","sure":2.57, "bolum": [5]},
+ "vmeyve4": {"metin": "Kuyruğunu vurdu, meyveler yağdı!","sure":2.32, "bolum": [4]},
+ "vegil4": {"metin": "Eğil Feza! Çiçekler geliyor!","sure":2.35, "bolum": [4]},
+ "vkucukler4": {"metin": "Küçük dinozorlar da bizimle koşuyor!","sure":1.99, "bolum": [4]}
 }

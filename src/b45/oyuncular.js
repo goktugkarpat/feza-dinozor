@@ -83,7 +83,9 @@ function kur(c,F,can,aktor,paylas){
       if(B&&r.intro>0){
         sp=sin(PI*S(1.83,5.31,t))*4.4;poz=t<3.25?'bak':'sasir';h=.4*sin(PI*S(3.2+i*.18,3.84+i*.18,t));
       }
-      if(B&&r.dur==='bitir'){sp=0;poz='alkis';angle=-Math.atan(Y.egim(mm)+(r.d-dd)*.23)}
+      if(B&&r.dur==='bitir'){ // Fıstık Spinozor'a yer açar; hepsi hoplaya zıplaya kutlar
+        const yer=S(.3,1.6,r.bek),z=r.t*(5.2+i*.5)+i*2;sp=0;if(i===1){dd=DV.kar(dd,-1.55,yer);mes=DV.kar(mes,1.75,yer);mm=m-mes;sp=2.4*sin(PI*yer)}
+        poz=r.t%4.2<2.1?'alkis':'mutlu';h=S(.9,1.7,r.bek)*.26*abs(sin(z));angle=-Math.atan(Y.egim(mm)+(r.d-dd)*.23)}
       if(B&&m>1144&&m<1168){sp=0;poz='alkis'}
       const flip=B&&i===2&&(m>85&&m<91||m>1055&&m<1062)&&!once&&!r.pay.oyun;
       if(B&&(takip||once)&&!flip)({mm,dd,sp,angle,poz,h,hedef,egik}=paylas.kovala(r,n,i,mm,dd,sp,angle,poz));
@@ -120,14 +122,16 @@ function kur(c,F,can,aktor,paylas){
   if(B){
     // Kapı geçildiğinde ötede bekleyen dev yalnız durup kutlarken yaklaşır.
     if(bitis&&m>1287){
-      const q=S(1287,1312,m),x=m-20+7.15*q;
-      aktor('spino',x,2.64-2.8*q,r.dur?0:v0,-Math.atan(Y.egim(x))-.07,'sasir',0,1.04)
+      const q=S(1287,1312,m),b=r.dur?r.bek:0,yan=S(.35,2.5,b),x=m-20+7.15*q+4.1*yan-1.15*S(4.4,5.6,b),kok=b>2.1&&b<4.4;
+      // Merakla sokulur, çantadaki taşı koklar, sonra başını kaldırır.
+      if(kok&&(r.kokT||0)<b-.75){r.kokT=b;DV.ses.cal('kokla',{yol:'ic',kaz:.8});can.spino.nokta('burun',v);F.puf(v,4,0x9ff6ff,.3,.3)}
+      aktor('spino',x,2.64-2.8*q+.5*yan+.8*S(.6,2.1,b),r.dur?3.6*sin(PI*yan):v0,-Math.atan(Y.egim(x))-.07,kok?'kokla':b>=4.4?'mutlu':'sasir',0,1.04,kok?orb.position:null)
     }
     if(m>685&&m<988){
-     let mm=K(m,739,965);aktor('ankilo',mm,0,m>739&&m<965?v0:0,(m<=733?PI*(1-S(3.12,3.86,r.dur==='yem'&&r.ikram?r.t-r.ikram.t:r.yedi?r.t-r.yedi+1.22:0)):0)-Math.atan(Y.egim(mm))+sin(PI*r.vurus)*2.18,r.yavruYakin?'bak':'mutlu',api.kutuk?.yukselti(mm));
+     let mm=K(m,739,965);aktor('ankilo',mm,0,m>739&&m<965?v0:0,(m<=733?PI*(1-S(3.12,3.86,r.dur==='yem'&&r.ikram?r.t-r.ikram.t:r.yedi?r.t-r.yedi+1.22:0)):0)-Math.atan(Y.egim(mm))+sin(PI*r.vurus)*2.18+(r.kuyG||0)*(r.kuyYon||0)*.5,r.yavruYakin?'bak':'mutlu',(api.kutuk?.yukselti(mm)||0)+(api.zirhYolu?.hoppa(r)||0));
     }
   }else{
-    if(r.dur==='sahne'||kavus){}
+    if(r.dur==='sahne'||kavus||r.bilmece){}
     else if(takip||m<1249){
       const atak=.85*sin(.83*ritim);
       let u=m-13.25-atak, d=1.05+.76*sin(.66*ritim)+.19*r.d;

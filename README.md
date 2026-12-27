@@ -74,6 +74,7 @@ Yanardağdan fırlayan kristal Feza’nın çantasına düşüyor. Arkadan üç 
 |---|---|
 | ![Üç raptorla koşu](ekran/b4_raptor.jpg) | ![Ankilozor kütükleri kırıyor](ekran/b4_ankilo.jpg) |
 | ![Yaprakların arasında saklambaç](ekran/b4_saklan.jpg) | ![Tapınak kapısında şekil eşleştirme](ekran/b4_kapi.jpg) |
+| ![Üç kardeş Feza'yı havaya atıyor](ekran/b4_kutla.jpg) | |
 
 ### 5 · Kumların Kralı
 
