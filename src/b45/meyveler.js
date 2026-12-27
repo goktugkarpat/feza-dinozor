@@ -133,16 +133,39 @@ const MUREKKEP=0x1b1420;
 
 function kur(c,F,can,paylas){
  const a=new T.Vector3(),b=new T.Vector3(),v=new T.Vector3(),obj=new T.Object3D(),renk=new T.Color();
- const kiremit=new T.BoxGeometry(1,1,1);
- function havuz(geo,n){
-   const mat=new T.MeshLambertMaterial({color:0xffffff,emissive:0x140800});DV.goruntu.hazirla(mat,{cizgi:.74,lekesiz:true});
-   const o=new T.InstancedMesh(geo,mat,n);o.setColorAt(0,renk);o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);F.g.add(o);return o
+ /* Hız izleri: yola fırçayla çizilmiş üç ışıklı ok. Yolun eğimine serilir, hepsi tek çizim. */
+ function okBoya(){
+  const W=256,H=256,q=document.createElement('canvas');q.width=W;q.height=H;
+  const x=q.getContext('2d'),rn=DV.rasgele(4545);
+  const tay=(k,u,p)=>[W/2+k*u*104,54+66*p+44*u*u*.35+34*u]; // k yan, u ortadan uca 0..1, p sıra
+  [[0xffe95a,'#fff9cf','#e79a1c'],[0xff9a3a,'#ffe3a0','#d1521c'],[0xff5fae,'#ffd0e4','#b92678']].forEach((r,p)=>{
+   const ana='#'+r[0].toString(16);
+   function kol(en,renk,alfa,kay,uc){ // ucu incelen, kenarı titrek fırça vuruşu
+    x.globalAlpha=alfa;x.fillStyle=renk;x.beginPath();
+    const ust=[],alt=[];
+    for(let i=-14;i<=14;i++){const u=abs(i)/14,[X,Y0]=tay(i<0?-1:1,u*uc,p),e=en*(1-.62*u*u)*(1+.16*(rn()-.5));ust.push([X,Y0+kay-e]);alt.unshift([X,Y0+kay+e])}
+    ust.concat(alt).forEach((n,i)=>x[i?'lineTo':'moveTo'](n[0],n[1]));x.closePath();x.fill()}
+   x.lineJoin='round';
+   kol(19,ana,.22,2,1.06);kol(16.5,'#6b3a2c',.8,1.5,1);kol(13.6,r[2],1,1,.985);kol(11.6,ana,1,-1,.97);
+   // kuru fırça telleri ve ortada ışık
+   for(let i=0;i<34;i++){const k=rn()<.5?-1:1,u=.05+.78*rn(),b=.09+.16*rn(),y=(rn()-.5)*15*(1-.5*u);x.globalAlpha=.22+.35*rn();x.strokeStyle=i%3?r[1]:r[2];x.lineWidth=.8+1.6*rn();x.beginPath();let n=tay(k,u,p);x.moveTo(n[0],n[1]+y);n=tay(k,min(.95,u+b),p);x.lineTo(n[0],n[1]+y*.8);x.stroke()}
+   kol(2.6,r[1],.85,-4.5,.8);
+   for(let i=0;i<9;i++){const n=tay(rn()<.5?-1:1,.8+.3*rn(),p);x.globalAlpha=.75;x.fillStyle=i%2?ana:r[1];x.beginPath();x.arc(min(250,max(6,n[0])),n[1]+(rn()-.5)*26,1.2+2.3*rn(),0,7);x.fill()}
+  });
+  const tx=new T.CanvasTexture(q);tx.anisotropy=8;if('colorSpace' in tx)tx.colorSpace=T.SRGBColorSpace;return tx
  }
- const iz=havuz(kiremit,96);
- function ciz(o,col,x,y,z,w,h,l,rz=0,ry=0,rx=0){
-  obj.position.set(x,y,z);obj.scale.set(w,h,l);obj.rotation.set(rx,ry,rz);obj.updateMatrix();
-  o.setMatrixAt(o.count,obj.matrix);o.setColorAt(o.count++,renk.setHex(col))
- }
+ const OKX=8,OKZ=8,okYer=B?[981,999,1027,1051,1084,1103,1129]:[1125,1140,1161,1180,1206,1223],okD=[0,2.15,-1.44,0,1.82,-2.11,.1];
+ const okG=new T.BufferGeometry(),okA=okYer.map(()=>0),okN=(OKX+1)*(OKZ+1);
+ {const p=[],uv=[],ix=[];
+  okYer.forEach((x,n)=>{for(let j=0;j<=OKZ;j++)for(let i=0;i<=OKX;i++){
+    const m=x-2.2+4.4*j/OKZ;Y.dunya(m,okD[n]*.9+2.9*(i/OKX-.5),v);v.y=Y.yukseklik(v.x,v.z)+.035;
+    p.push(v.x,v.y,v.z);uv.push(i/OKX,j/OKZ);
+    if(i&&j){const k=n*okN+j*(OKX+1)+i;ix.push(k-OKX-2,k-OKX-1,k,k-OKX-2,k,k-1)}}});
+  okG.setAttribute('position',new T.Float32BufferAttribute(p,3));okG.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  okG.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(p.length/3*4),4));okG.setIndex(ix)}
+ const okM=new T.MeshBasicMaterial({map:okBoya(),vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ DV.goruntu.hazirla(okM,{cizgi:0,lekesiz:true});
+ const oklar=new T.Mesh(okG,okM);oklar.name='Hız izleri';oklar.frustumCulled=false;oklar.visible=false;oklar.renderOrder=-1;F.g.add(oklar);
  const yuz=toon(.34), azik=new T.Mesh(B?kemikKur():balikKur(),yuz),demet=new T.Mesh(yaprakKur(),yuz);
  azik.name=B?'Etli kemik':'Turkuaz balık';
  demet.name='Otobur için çiçekli yaprak demeti';
@@ -178,11 +201,10 @@ function kur(c,F,can,paylas){
    demet.rotation.set(-.16+.18*u,.22*sin(1.8*t),-.21+.08*cos(2.5*t)-.77*S(.12,.88,u),'YXZ');
    demet.scale.setScalar(boy)
  }
- function guncel(o){o.visible=o.count>0;if(o.visible){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}}
 
- const bantlar=B?[981,999,1027,1051,1084,1103,1129]:[1125,1140,1161,1180,1206,1223];
+ const bantlar=okYer,okHedef=okYer.map(()=>0);
  function adim(dt,r){
-  iz.count=0;azik.visible=demet.visible=false;
+  azik.visible=demet.visible=false;
   const m=r.m,t=r.t;
   if(r.ikram){
     const e=r.ikram,u=t-e.t,at=.367,an=DV.kis((u-at)/(1.22-at),0,1),k=S(0,1,an);
@@ -216,24 +238,26 @@ function kur(c,F,can,paylas){
   for(let i=0;i<bantlar.length;i++){
     const x=bantlar[i],h=x-m;
     if(h>43||h< -7||r.tek.has('ok'+i))continue;
-    const d=[0,2.15,-1.44,0,1.82,-2.11,.1][i];
+    const d=okD[i];
     if(abs(h)<1.51&&abs(r.d-d)<1.86){
       r.tek.add('ok'+i);r.hizlan=t;r.kanat=(r.kanat||0)+1;Y.dunya(x,d,a);a.y+=.15;
       F.puf(a,26,0,1.8);DV.ses.cal('vizz',{yol:'ic',kaz:.68,hiz:1.14});continue
     }
-    if(r.on&&h>3)continue;
-    for(let j=-1;j<=1;j++)for(let k of [-1,1]){
-      Y.dunya(x+j*.88,d+k*.55,v);
-      const rx=(Y.yukseklik(v.x+k*.5,v.z+.25)-Y.yukseklik(v.x-k*.5,v.z-.25))*.78;
-      const col=[0xff45aa,0xff942c,0xffee47][j+1];
-      ciz(iz,col,v.x,v.y+.136+.036*cos(t*5-j),v.z,1.43,.112,.372,k*rx,-k*.49,0);
-      ciz(iz,0xfffcbd,v.x,v.y+.213+.036*cos(t*5-j),v.z,1.22,.033,.095,k*rx,-k*.49,0)
-    }
+    okHedef[i]=S(43,35,h)*S(-7,-4,h)*(r.on?1-S(2,3.4,h):1);
   }
+  // Işık okların üstünden ileri doğru akar; alınan iz parlayıp usulca söner.
+  let bas=-1,son=-1;const ren=okG.attributes.color,ra=ren.array;
+  for(let n=0;n<okYer.length;n++){
+   const hd=okHedef[n];okA[n]=hd>okA[n]?min(hd,okA[n]+dt*4):max(hd,okA[n]-dt*3);okHedef[n]=0;
+   if(okA[n]<=.002)continue;if(bas<0)bas=n;son=n;
+   const al=r.tek.has('ok'+n);
+   for(let j=0;j<=OKZ;j++){const w=max(0,sin(t*5.2-j*.95)),f=al?1.45:.92+.3*w*w;for(let i=0;i<=OKX;i++){const k=(n*okN+j*(OKX+1)+i)*4;ra[k]=ra[k+1]=ra[k+2]=f;ra[k+3]=okA[n]}}
+  }
+  oklar.visible=bas>=0;if(bas>=0){ren.needsUpdate=true;okG.setDrawRange(bas*OKX*OKZ*6,(son-bas+1)*OKX*OKZ*6)}
   if(r.hizlan&&t-r.hizlan<1.52&&r.v>1&&Math.floor(t*14)!==Math.floor((t-dt)*14)){
     a.set(O.x+.32*cos(t*24),O.y+.25,O.z+.2);F.puf(a,4,0,.73)
   }
-  paylas.ciz(r,ucur,tutar);guncel(iz)
+  paylas.ciz(r,ucur,tutar)
  }
  function ikram(r){
    const bas=B?can.ankilo.bas:can.uzun2.bas;

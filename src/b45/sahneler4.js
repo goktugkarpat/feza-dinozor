@@ -321,7 +321,7 @@ ekle('kule',{
  },
  kamera(s){
   const u=s.fazT;
-  if(s.faz==='gel')s.cek(s.yer(1.9,.5,1.02,a),s.yer(-.6,-.12,1.2+.35*S(1.2,2.4,s.t),b),52,s.t<.05,2.2);
+  if(s.faz==='gel')s.cek(s.yer(1.95,1.2,1.05,a),s.yer(-.6,.3,1.2+.35*S(1.2,2.4,s.t),b),52,s.t<.05,2.2);
   else if(s.faz==='kule'){
    const n=s.sira.length,g=n===2?0:n===1?.55:1;
    s.cek(s.yer(mix(1.2,1.6,g),mix(-1.75,-.5,g),mix(.85,1.55,g),a),s.yer(-1.0,.0,mix(1.95,1.05,g),b),mix(62,54,g),u<=s.dt,2.6)

@@ -671,6 +671,10 @@ function canlilar(dt,m){
  if(kavusma())finalYuva.kavusma(dt,R);
  if(R.ride)O.y+=R.ride*oyuncular.sirt()+kutuk.yukselti(R.m)+zirh.hoppa(R);
  // Bölüm sonunda el işareti beklenirken Feza da kutlamayı sürdürür.
+ if(!B&&R.bitti&&!R.yolaCik){ // 5'in sonu: Feza yavruyla zıplar, el sallar, kendine sarılır
+  R.sonT=(R.sonT||0)+dt;R.kutT=(R.kutT??.2)-dt;
+  if(R.kutT<0){R.kutT=2.75;const n=R.kutN=(R.kutN||0)+1;DV.moduller.oyuncu.ic.tekOynat?.(['sevin','el_salla','sevin','sevgi'][(n-1)%4],2.1,1);DV.yuz?.iste?.('kahkaha',1,2.2)}
+ }
  if(B&&R.bitti&&!R.yolaCik){R.kutT=(R.kutT??1.2)-dt;if(R.kutT<0){R.kutT=3.6;R.kutN=(R.kutN||0)+1;DV.moduller.oyuncu.ic.tekOynat?.(R.kutN%2?'sevin':'el_salla',1.9,1);DV.yuz?.iste?.('kahkaha',1,2)}}
  if(kum)kum.adim(R.t,m,dt,R.d,R.surf,O.y);
  let md=B?3.4:11.8;

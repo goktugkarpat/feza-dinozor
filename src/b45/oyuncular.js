@@ -110,13 +110,15 @@ function kur(c,F,can,aktor,paylas){
     if(B)paylas.cekis(r);
   }
   const kavus=!B&&r.kavus>0&&!r.kavustu; // kavuşmada yavru, Spinozor ve raptorlar sonyuva.js'in
+  // Son şenlik: dostlar sırayla zıplar, bitiş ekranında da sürer.
+  const sen=B?0:S(17.1,18.4,son),sn=son+(r.sonT||0),dalga=(i,hz)=>sen*max(0,sin(sn*hz-i*.9));
   if(!B&&m>=1246&&r.dur==='yer'&&!kavus){
    for(let i=0;i<3;i++){
       const u=K((r.bek-.09*i)/1.98,0,1), bit=1-(1-u)*(1-u), sol=i<2?-1:1;
       const x=[-4.24,-2.82,4.12][i]+sol*(6.52-1.1*i)*(1-bit);
       // Önce koşarak iki yandan yetişirler. Dururken yuvaya dönerler.
       const yon=-sol*.89+(PI+sol*.89+i*.08-(sol>0?2*PI:0))*S(.28,1,u);
-      aktor(names[i],1300.5+i*.59-4.21*(1-bit),x,7.42*(1-u),yon,'mutlu',0,.76);
+      aktor(names[i],1300.5+i*.59-4.21*(1-bit),x,7.42*(1-u),yon+sen*.16*sin(sn*2.1+i),sen>.4?((sn*.42+i*.33)%1<.5?'zipla':'alkis'):'mutlu',.55*dalga(i,4.6),.76);
    }
   }
   if(B){
@@ -147,7 +149,7 @@ function kur(c,F,can,aktor,paylas){
     }else if(r.dur==='yer'){
       // Aile, oyuncu yuvada tamamen durduktan sonra ortaya çıkar.
       const u=K(r.bek/2.67,0,1), yanas=(1-u)*(1-u);
-      aktor('spino',1306-4.85*yanas,-5-9.5*yanas,7.92*(1-u),-1.064-1.19*S(.34,1,u),son>1?'mutlu':'normal',0,.86)
+      aktor('spino',1306-4.85*yanas,-5-9.5*yanas,7.92*(1-u),-1.064-1.19*S(.34,1,u)+sen*.13*sin(sn*1.7),son>1?'mutlu':'normal',.3*dalga(1,3.1),.86)
     }
     if(m>950&&m<1123){
       for(let i=0;i<3;i++){
@@ -156,9 +158,9 @@ function kur(c,F,can,aktor,paylas){
       }
     }
     if(m>1248){
-      aktor('trex',1307,5,0,2.27,'mutlu',0,.75);
-      aktor('stego',1313,1,0,3.23,'mutlu',0,.72);
-      aktor('ptero',1310,-2+1.7*cos(.9*t),0,PI+.33*sin(t),'normal',5+.6*sin(t*1.7),.72);
+      aktor('trex',1307,5,0,2.27+sen*.2*sin(sn*2),'mutlu',.42*dalga(2.5,3.7),.75);
+      aktor('stego',1313,1,0,3.23+sen*.12*sin(sn*2.4),'mutlu',.34*dalga(4,4.1),.72);
+      aktor('ptero',1310,-2+1.7*cos(.9*t),0,PI+.33*sin(t),'normal',5+.6*sin(t*1.7)+sen*.45*sin(sn*2.6),.72);
       if(r.cik>0&&!kavus){
         const k=S(9,12.42,son),yan=S(14.17,16.12,son), mm=1302-3.54*k-1.65*S(14.74,16.42,son);
         const geriAdim=S(13.34,14.02,son),pay=.43*geriAdim*(1-S(14.17,15.46,son));
@@ -169,7 +171,7 @@ function kur(c,F,can,aktor,paylas){
         const yon=PI-.18*S(10.74,12.34,son)-.079*cek+
           1.54*S(13.81,14.57,son)-1.32*S(14.69,15.97,son);
         const sicra=.038*(1-S(9,10.2,son))+.52*(r.minikHop||0)*(1-S(10.8,11.9,son));
-        aktor('minik',mm+pay,-.21-.12*k-1.35*S(13.98,15.46,son),hiz,yon,'mutlu',sicra,.26*r.cik)
+        aktor('minik',mm+pay,-.21-.12*k-1.35*S(13.98,15.46,son),hiz,yon+sen*.24*sin(sn*2.3),'mutlu',sicra+.3*dalga(0,5.4),.26*r.cik)
       }
       if(son){Y.dunya(1302,1.4,v);v.y+=1.19+.19*sin(t*3);orb.position.lerp(v,S(.2,1.8,son));orb.position.y+=1.75*sin(PI*S(.2,1.8,son));orb.scale.setScalar(.61+.67*S(.1,1.7,son))}
     }

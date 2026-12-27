@@ -378,8 +378,8 @@
         if(bas&&r.t-hop>.45){hop=r.t;efekt('cikSevin',.7,1+.1*sin(r.t*7));if(r.kavusYer){kA.copy(r.kavusYer);kA.y+=.3;kalpSac(kA,5,.17)}}
         return true;
       }
-      if(!r.final||r.bitti||DV.durum.durdu||r!==ayni)return true;
-      const s=r.final;
+      if(!r.final||DV.durum.durdu||r!==ayni)return true;
+      const s=r.final+(r.sonT||0);
       if(s<1.65)return true;
       konum(r);
       const p=F.kare(hedef),d=Math.hypot(p.x-x,p.y-y);
@@ -494,7 +494,7 @@
     }
     function hikaye(dt,r){
       if(ayni!==r||eski>r.final)temiz(r);
-      const s=r.final||0,a=s-acil;
+      const s=(r.final||0)+(r.sonT||0),a=s-acil; // bölüm bitince de şenlik saati işler
       etki=max(0,etki-dt*2.41);
       r.cik=S(0,.78,a);
       r.oksa=max(1-S(.05,.97,s-sonSev),S(11.9,12.43,s)*(1-S(12.87,13.45,s)));
@@ -507,6 +507,7 @@
         const atim=14.54+i*1.73;
         if(eski<atim&&s>=atim&&s-sonAt>.74)at(s,innerWidth*(i%2?.791:.307),innerHeight*(i%2?.246:.241),.223,true);
       }
+      if(r.bitti&&!r.yolaCik&&s-sonAt>2.1){const i=sira%4;at(s,innerWidth*[.3,.62,.44,.7][i],innerHeight*[.2,.17,.12,.3][i],.2,true)}
       kutla(s);
     }
     g.visible=false;
