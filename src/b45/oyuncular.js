@@ -23,6 +23,19 @@ function kur(c,F,can,aktor,paylas){
   if(iz){grup.updateMatrix();iz.matrix.premultiply(ters.copy(grup.matrix).invert())}
   grup.updateMatrixWorld(true)
  }
+ // Üçüncü sarmaşıkta Boncuk ipin ucunu ağzıyla yakalar, Feza'nın altında sallanır.
+ const uc=new THREE.Vector3(),ag=new THREE.Vector3(),el=new THREE.Vector3();
+ function asil(p,r,m){
+  const q=m-454,w=S(-10,-4.4,q)*(1-S(5.2,8.2,q));r.boncukIp=null;if(w<=0)return;
+  const k=DV.moduller.oyuncu.ic.KEM;if(!k.el_R)return;
+  k.el_R.getWorldPosition(uc);k.el_L.getWorldPosition(el);uc.lerp(el,.5);
+  uc.x+=.95+.16*sin(r.t*3);uc.y-=.95;uc.z+=.55+.3*sin(q*.5);
+  const g=p.grup,yer=g.position.clone();
+  p.adim(r.t,0,w>.4?'dal':'zipla');g.rotation.x=w*(1.02+.16*sin(r.t*3.4)-.2*q/6);g.rotation.y+=w*.35;g.updateMatrixWorld(true);
+  p.nokta('agiz',ag);g.position.x+=uc.x-ag.x;g.position.y+=uc.y-ag.y;g.position.z+=uc.z-ag.z;
+  g.position.lerpVectors(yer,g.position,w);g.position.y+=.5*sin(PI*w);g.updateMatrixWorld(true);
+  p.nokta('agiz',ag);r.boncukIp={x:ag.x,y:ag.y,z:ag.z,w}
+ }
  function sirt(){
    const z=can.ankilo;
    return z?z.sirt-.025:2
@@ -33,12 +46,12 @@ function kur(c,F,can,aktor,paylas){
   r.adimT=(r.adimT||0)+dt*Math.min(1,v0/2.3);
   for(let i in can)can[i].grup.visible=false;
   orb.visible=true;orb.scale.setScalar(.298);orb.rotation.set(.1,t*2.4,.14*sin(t*3));
-  orb.position.set(O.x-.235*sin(O.yon)+.109*cos(O.yon),O.y+.58+.015*sin(t*7),O.z-.235*cos(O.yon)-.109*sin(O.yon));glow.material.opacity=.24+.12*sin(t*3);
+  orb.position.set(O.x-.2*sin(O.yon),O.y+.86+.006*sin(t*7),O.z-.2*cos(O.yon));glow.material.opacity=.24+.12*sin(t*3);
   if(B&&r.intro>0&&!D.kristal){
     const u=S(1.03,3.14,t),uc=sin(u*PI);
     Y.dunya(9.5,.16,v);v.y+=5.65;
     orb.position.lerp(v,1-u);orb.position.y+=.62*uc;
-    orb.scale.setScalar(1.07-.772*S(2.46,3.14,t));
+    orb.scale.setScalar(1.07-.905*S(2.46,3.14,t));
     glow.material.opacity=.38+.3*uc;
     if(t>1.06&&t<3.16&&(!r.parilti||t-r.parilti>.075)){F.puf(orb.position,3,0x9bfaff,.23);r.parilti=t}
     if(t>=3.14){D.kristal=true;F.puf(orb.position,25,0x68efff,1.28);DV.ses.cal('tasAl3',{yol:'ic',kaz:.77});r.alma=t}
@@ -48,7 +61,8 @@ function kur(c,F,can,aktor,paylas){
   // Koşu sırasında işaretli üç kulvar değişse de hiçbir hayvan Feza'yı geçemez.
   // Kütükler, saklambaç ve tapınak bulmacası güvenli duraklardır.
   const ritim=r.adimT;
-  if(B&&(takip||dis)||!B&&(m>=6&&m<84||m>1100&&m<1246||m>298&&m<368)){
+  if(r.dur==='sahne'){}
+  else if(B&&(takip||dis)||!B&&(m>=6&&m<84||m>1100&&m<1246||m>298&&m<368)){
     const hiz=r.hizlan?1-S(.78,2.42,t-r.hizlan):0;
     for(let i=0;i<3;i++){
       const n=names[i],x=i-1,c=can[n];
@@ -74,7 +88,7 @@ function kur(c,F,can,aktor,paylas){
       const flip=B&&i===2&&(m>85&&m<91||m>1055&&m<1062)&&!once&&!r.pay.oyun;
       if(B&&(takip||once)&&!flip)({mm,dd,sp,angle,poz,h}=paylas.kovala(r,n,i,mm,dd,sp,angle,poz));
       // Yolu izlerken kamera kuyruğun içine girmesin.
-      const arka=1-S(.08,.64,r.cadre??(on?1:0));
+      const arka=1-S(.08,.9,r.cadre??(on?1:0));
       const pay= B?1.61:2.28, bosluk=B?9.38:10.55;
       mm=min(mm,m-pay);
       mm-=arka*max(0,bosluk-(m-mm));
@@ -83,12 +97,17 @@ function kur(c,F,can,aktor,paylas){
         // Sarmaşıkta Feza'nın peşinden dört hendeği birer sıçrayışla aşarlar.
         if(u>0&&u<1){h+=sin(PI*u)*(1.15+.21*i);poz='zipla'}
       }
+      // Kovalama penceresi açılıp kapanırken yer bir karede değişmesin: Feza'ya göre arası usulca kapanır.
+      const e=c.ara45;if(e&&t>e.t&&t-e.t<.12){const u=9*(t-e.t);mm=m-K(m-mm,e.a-u,e.a+u);dd=K(dd,e.d-.7*u,e.d+.7*u)}
+      c.ara45={a:m-mm,d:dd,t};
       if(flip){poz='sakar';if(m>1058||m<100&&m>88)r.taklaSes=t}
       const p=aktor(n,mm,dd,sp,angle,poz,h,B?1:.76);
+      p.grup.rotation.x=0;if(B&&i===2)asil(p,r,m);
       if(flip)takla(p.grup,(m-(m<100?85:1055))/(m<100?6:7));
     }
   }
-  if(!B&&m>=1246&&r.dur==='yer'){
+  const kavus=!B&&r.kavus>0&&!r.kavustu; // kavuşmada yavru, Spinozor ve raptorlar sonyuva.js'in
+  if(!B&&m>=1246&&r.dur==='yer'&&!kavus){
    for(let i=0;i<3;i++){
       const u=K((r.bek-.09*i)/1.98,0,1), bit=1-(1-u)*(1-u), sol=i<2?-1:1;
       const x=[-4.24,-2.82,4.12][i]+sol*(6.52-1.1*i)*(1-bit);
@@ -104,10 +123,11 @@ function kur(c,F,can,aktor,paylas){
       aktor('spino',x,2.64-2.8*q,r.dur?0:v0,-Math.atan(Y.egim(x))-.07,'sasir',0,1.04)
     }
     if(m>685&&m<988){
-     let mm=K(m,739,965);aktor('ankilo',mm,0,m>739&&m<965?v0:0,(m<=733?PI*(1-S(1.28,2.02,r.dur==='yem'&&r.ikram?r.t-r.ikram.t:r.yedi?r.t-r.yedi+1.22:0)):0)-Math.atan(Y.egim(mm))+sin(PI*r.vurus)*2.18,'mutlu');
+     let mm=K(m,739,965);aktor('ankilo',mm,0,m>739&&m<965?v0:0,(m<=733?PI*(1-S(1.28,2.02,r.dur==='yem'&&r.ikram?r.t-r.ikram.t:r.yedi?r.t-r.yedi+1.22:0)):0)-Math.atan(Y.egim(mm))+sin(PI*r.vurus)*2.18,r.yavruYakin?'bak':'mutlu',api.kutuk?.yukselti(mm));
     }
   }else{
-    if(takip||m<1249){
+    if(r.dur==='sahne'||kavus){}
+    else if(takip||m<1249){
       const atak=.85*sin(.83*ritim);
       let u=m-13.25-atak, d=1.05+.76*sin(.66*ritim)+.19*r.d;
       if(m<24)d+=.5*(1-S(6,24,m));
@@ -134,7 +154,7 @@ function kur(c,F,can,aktor,paylas){
       aktor('trex',1307,5,0,2.27,'mutlu',0,.75);
       aktor('stego',1313,1,0,3.23,'mutlu',0,.72);
       aktor('ptero',1310,-2+1.7*cos(.9*t),0,PI+.33*sin(t),'normal',5+.6*sin(t*1.7),.72);
-      if(r.cik>0){
+      if(r.cik>0&&!kavus){
         const k=S(9,12.42,son),yan=S(14.17,16.12,son), mm=1302-3.54*k-1.65*S(14.74,16.42,son);
         const geriAdim=S(13.34,14.02,son),pay=.43*geriAdim*(1-S(14.17,15.46,son));
         const hiz=2.96*Math.sqrt(k*(1-k))+3.01*Math.sqrt(yan*(1-yan))+1.87*Math.sqrt(geriAdim*(1-geriAdim));
@@ -152,10 +172,11 @@ function kur(c,F,can,aktor,paylas){
  }
  function canta(r){
     if(!D.kristal||r.final)return;
-    const kem=DV.moduller.oyuncu.ic.KEM.gogus;
-    if(kem){kem.getWorldPosition(orb.position);orb.position.x-=.235*sin(O.yon);orb.position.y-=.071;orb.position.z-=.235*cos(O.yon)}
+    // Kristalin sivri ucu çantanın açık ağzında, parlak tepesi dışarıda.
+    const kem=DV.moduller.oyuncu.ic.KEM.canta||DV.moduller.oyuncu.ic.KEM.gogus;
+    if(kem){kem.getWorldPosition(orb.position);orb.position.x-=.055*sin(O.yon);orb.position.y+=.135;orb.position.z-=.055*cos(O.yon);orb.scale.setScalar(.165)}
  }
- return {adim,sirt,canta}
+ const api={adim,sirt,canta};return api
 }
 DV.oyuncular45={kur};
 })();

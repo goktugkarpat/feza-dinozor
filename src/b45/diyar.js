@@ -2,6 +2,100 @@
    Sık bitkiler aynı kalıbı paylaşır. Görüş alanına giren kalıplar uzaktan büyür. */
 (function () {
   'use strict';
+  /* İlk üç bölümün elle boyanmış zemin katmanları (toprak, çim, kaya, kum)
+     burada da kullanılır: aynı defterin sayfası gibi görünsün. */
+  document.write('<script src="model/arazi.js"><\/script><script src="model/bitki.js"><\/script>');
+  let resimBitki=null;
+  const boyaDizi={value:null};
+  DV.modul('bitki',{async kur(){   // bu ad, kurulum sırasında sahneden önce gelir
+    const K=(window.DV_MODEL||{}).arazi,s=DV.pc?1024:512,sec=[0,1,2,5],R=new Uint8Array(s*s*16);
+    if(K){
+      const cv=document.createElement('canvas');cv.width=cv.height=s;
+      const g=cv.getContext('2d',{willReadFrequently:true});
+      for(let i=0;i<4;i++){
+        const t=atob(K[sec[i]].renk),u=new Uint8Array(t.length);
+        for(let j=0;j<u.length;j++)u[j]=t.charCodeAt(j);
+        const b=new Blob([u],{type:'image/webp'});
+        let im;
+        try{im=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});}
+        catch(e){im=await new Promise((tamam,ret)=>{const o=new Image();o.onload=()=>tamam(o);o.onerror=ret;o.src=URL.createObjectURL(b);});}
+        g.drawImage(im,0,0,s,s);R.set(g.getImageData(0,0,s,s).data,i*s*s*4);
+        if(im.close)im.close();
+      }
+      cv.width=cv.height=1;window.DV_MODEL.arazi=null;
+    }else for(let i=0;i<s*s*4;i++)R[i*4+2]=128;
+    const t=new THREE.DataArrayTexture(R,s,s,4);
+    t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=THREE.NoColorSpace;
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
+    t.generateMipmaps=true;t.anisotropy=DV.pc?8:4;t.needsUpdate=true;
+    boyaDizi.value=t;
+    const gl=await DV.model('bitki');
+    if(!gl)return;
+    const G={};let yap,kab;
+    gl.scene.traverse(o=>{if(o.isMesh){G[o.name]=o.geometry;if(o.material.name==='yaprak')yap=o.material.map;else kab=o.material.map;}});
+    if(!DV.pc&&window.createImageBitmap&&yap.image.width>1024){
+      try{yap.image=await createImageBitmap(yap.image,{resizeWidth:1024,resizeHeight:1024,resizeQuality:'high',premultiplyAlpha:'none'});yap.needsUpdate=true;}catch(e){/* tam boy kalır */}
+    }
+    yap.anisotropy=kab.anisotropy=DV.pc?8:4;
+    resimBitki={G,yap,kab};
+  }});
+  const R3=h=>{const c=new THREE.Color(h);return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`};
+  // Keskin ama tırtıksız fırça kenarı ve üç parmaklı küçük iz.
+  const GLSL45=`
+    precision highp sampler2DArray; uniform sampler2DArray uKat45;
+    float kes45(float e,float v){float f=fwidth(v)*.7+1e-5;return smoothstep(e-f,e+f,v);}
+    float kol45(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 q=b-a;float t=clamp(dot(p-a,q)/dot(q,q),0.,1.);return length(p-a-q*t)-mix(r0,r1,t);}
+    float ayak45(vec2 p,float s){
+      p/=s;p.x=abs(p.x);
+      float d=length((p-vec2(0.,-.42))*vec2(1.,1.1))-.44;
+      d=min(d,kol45(p,vec2(0.,-.2),vec2(0.,1.05),.25,.07));
+      return min(d,kol45(p,vec2(.2,-.35),vec2(.92,.48),.23,.065))*s;
+    }
+    // Boyanmış ton: yumuşak parlaklık geçişini üç düz fırça alanına indirir.
+    vec3 bant45(vec3 c,float n){
+      float l=sqrt(max(dot(c,vec3(.3,.59,.11)),1e-4)),b=l*7.+(n-.5)*1.5,f=floor(b),k=(f+smoothstep(.38,.62,b-f)+.12)/7.;
+      return c*mix(1.,k*k/(l*l),.72);
+    }
+    // Üst üste binen yuvarlak yaprak öbekleri. x: tepe ışığı, y: mürekkep, z: öbeğin tonu.
+    vec3 obek45(vec2 p){
+      vec2 h=floor(p);vec3 r=vec3(.5,0.,.5);float en=1e3;
+      for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        vec2 o=h+vec2(x,y);float a=fract(sin(dot(o,vec2(12.99,78.23)))*43758.55),b=fract(a*57.3);
+        vec2 q=p-o-vec2(.5+.36*(a-.5),.5+.36*(b-.5));
+        float yay=atan(q.y,q.x),R=.64+.12*b+.045*sin(yay*7.+a*6.)+.02*sin(yay*13.);
+        float d=length(q*vec2(.92,1.12))-R,s=o.y+.35*b;
+        if(d<0.&&s<en){en=s;r=vec3(q.y/R-.28*q.x*q.x,1.-smoothstep(.018,.05,-d),a);}
+      }
+      return r;
+    }
+    vec4 kaya45(vec3 p,vec3 n,float s){
+      vec3 a=pow(abs(n),vec3(4.));
+      vec2 u=a.x>a.y&&a.x>a.z?p.zy:a.y>a.z?p.xz:p.xy;
+      return texture(uKat45,vec3(u*s,2.));
+    }
+    float pen45(float a,float b,float c,float d,float x){return smoothstep(a,b,x)*(1.-smoothstep(c,d,x));}
+  `;
+  /* Öbür dosyaların köşe renkli parçaları da aynı fırçadan çıksın: düz tonlar, ince mürekkep çatlak, açık fırça izi.
+     Yüzeyin kendi ölçüsünü kullanır; dönen, sallanan parçada boya kaymaz. guc: mürekkebin payı. */
+  function boyali(m,guc=.55,olcek=.17){
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.uKat45=boyaDizi;
+      const v='varying vec3 vBp45,vBn45;\n';
+      sh.vertexShader=v+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBp45=position;vBn45=normal;');
+      sh.fragmentShader=v+sh.fragmentShader.replace('void main() {',GLSL45+'\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
+        {
+          vec4 ka=kaya45(vBp45+7.3,normalize(vBn45+1e-4),${olcek.toFixed(3)});
+          vec3 c=bant45(diffuseColor.rgb,ka.b);
+          float sicak=smoothstep(.02,.12,diffuseColor.r-diffuseColor.g*1.02),yak=1.-smoothstep(26.,60.,length(vViewPosition));
+          c*=mix(.90,1.12,smoothstep(.3,.7,ka.b));
+          c=mix(c,c*1.35+.03,ka.g*.6);
+          c=mix(c,c*.22+vec3(.02,.008,.02),ka.r*${guc.toFixed(2)}*yak*(.45+.55*sicak));
+          diffuseColor.rgb=c;
+        }`);
+    };
+    m.customProgramCacheKey=function(){return THREE.Material.prototype.customProgramCacheKey.call(this)+'boyali45'+guc+'/'+olcek;};
+    m.needsUpdate=true;return m;
+  }
   const T = THREE, {sin, cos, PI, abs, pow} = Math, TAU = PI*2;
   const yum = (x,a,b) => {const v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)};
   function kur(scene,bolum,yol){
@@ -11,6 +105,13 @@
     const grup=new T.Group(), hareket=[], ufuk=[], kaliplar=[];
     scene.add(grup);
     const hazirla=(m,o)=>{if(DV.goruntu)DV.goruntu.hazirla(m,o);return m};
+    // Vaha: yolun iki yanında birer küçük gölcük. e<1 suyun içi.
+    const goller=col?[{m:479,d:-12.9,rm:15,rd:5.4,sel:1},{m:470,d:12.3,rm:10.5,rd:4.5}]:[];
+    for(const w of goller)w.y=yol.taban(w.m)+.06;
+    function golde(w,m,d){
+      const a=(m-w.m)/w.rm,b=(d-w.d)/w.rd,t=Math.atan2(b,a);
+      return Math.hypot(a,b)*(1+.07*sin(3*t+w.m)+.045*sin(5*t));
+    }
     function yuk(x,m,d){
       const a=abs(d);
       let h=yol.yukseklik(x,-m);
@@ -36,25 +137,11 @@
         const ac=yum(a,9,31)*yum(abs(x-.23*m),13+.16*m,1+.08*m)*yum(m,239,166);
         h-=Math.max(0,h-44)*ac*.91;
       }
+      for(const w of goller)if(abs(m-w.m)<w.rm*2&&abs(d-w.d)<w.rd*2.2){
+        const e=golde(w,m,d);
+        h+=(w.y-.75*(1-yum(e,.45,1.0))+.10*yum(e,.96,1.1)-h)*(1-yum(e,1.12,1.85));
+      }
       return h;
-    }
-    function doku(){
-      const c=document.createElement('canvas'); c.width=c.height=1024;
-      const g=c.getContext('2d');
-      g.fillStyle='#ededed';g.fillRect(0,0,1024,1024);
-      for(let i=0;i<4200;i++){
-        const a=r()*1024,b=r()*1024,w=i<180?ar(15,80):ar(1,9),h=w*ar(.15,.75);
-        g.fillStyle=sec(['#ffffff','#b28978','#fdfceb','#bf8863']);g.globalAlpha=i<180?.10:ar(.1,.55);
-        g.beginPath();g.ellipse(a,b,w,h,ar(-.23,.23),0,TAU);g.fill();
-      }
-      for(let i=0;i<75;i++){
-        const a=ar(5,860),b=ar(5,980),w=ar(25,135);
-        for(let k=0;k<3;k++){
-          g.strokeStyle=k===0?'#a46346':'white';g.globalAlpha=k===0?.22:.6;g.lineWidth=k===0?2:1.5;
-          const y=b+k*5;g.beginPath();g.moveTo(a+k*8,y);g.quadraticCurveTo(a+w*.4,y+6,a+w-k*10,y-6);g.stroke();
-        }
-      }
-      const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=4;return tx;
     }
     // İnce toprak fırçası, taş mürekkebi ve döküntüler. Malzeme üç maske
     // kullanır. Hepsi çizimden önce, tek seferde aynı döşemeye işlenir.
@@ -93,76 +180,148 @@
       const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=4;return tx;
     }
     const iz=boya();
-    const zemin=hazirla(new T.MeshLambertMaterial({vertexColors:true,map:doku()}),{cizgi:0,lekesiz:col});
+    const zemin=hazirla(new T.MeshLambertMaterial({vertexColors:true}),{cizgi:0,lekesiz:true,zemin45:true});
     zemin.onBeforeCompile=function(sh){
       if(!col){
         sh.uniforms.uMurekkep45={value:cila};
         sh.vertexShader='attribute float oyuk; varying float vOyuk;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vOyuk=oyuk;');
         sh.fragmentShader='varying float vOyuk; uniform sampler2D uMurekkep45;\n'+sh.fragmentShader;
       }
-      sh.uniforms.uBoya45={value:iz};sh.uniforms.uEs45=saat;
-      sh.vertexShader='varying vec2 vIz;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vIz=uv;');
-      sh.fragmentShader='uniform float uEs45; uniform sampler2D uBoya45; varying vec2 vIz;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      sh.uniforms.uBoya45={value:iz};sh.uniforms.uEs45=saat;sh.uniforms.uKat45=boyaDizi;
+      sh.vertexShader='varying vec2 vIz;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vIz=uv45;').replace('void main() {','attribute vec2 uv45;\nvoid main() {');
+      sh.fragmentShader='uniform float uEs45; uniform sampler2D uBoya45; varying vec2 vIz;\n'+sh.fragmentShader.replace('void main() {',GLSL45+'\nfloat yol45=0.;\nvoid main() {')
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(.06+.15*yol45);')
+      .replace('#include <color_fragment>',`#include <color_fragment>
         vec2 k=vIz*12.;
         float m=k.y;
+        vec3 P=vSisV+cameraPosition;
+        vec3 N45=normalize(vNormal)*mat3(viewMatrix);
+        float dik=1.-smoothstep(.70,.86,abs(N45.y));
+        vec4 g2=texture2D(uDVDoku,P.xz*.0083),g=texture2D(uDVDoku,P.xz*.071+.3);
+        vec3 omuz=diffuseColor.rgb;
+        vec4 tc=texture(uKat45,vec3(k*.19,1.)),tk=texture(uKat45,vec3(k*.18,3.));
+        vec3 yer=omuz;
+        `+(col?`
+        // Kum: iri düz renk alanları, rüzgâr çizgileri ve benekler.
+        float yesil=max(pen45(424.,446.,498.,520.,m+9.*(g.r-.5)),.86*pen45(896.,930.,1090.,1130.,m+9.*(g.r-.5)));
+        yer=mix(yer,yer*vec3(1.08,1.14,1.12),kes45(.55,g2.r+(g.r-.5)*.1));
+        yer=mix(yer,yer*vec3(.93,.76,.74),kes45(.555,g2.g+(g.g-.5)*.1));
+        yer*=.96+.09*tk.b;
+        yer=mix(yer,yer*1.24+.03,tk.g*.8);
+        yer=mix(yer,yer*vec3(.56,.40,.44),tk.r*.62);
+        float sicak=smoothstep(900.,930.,m);
+        vec3 cim=mix(${R3('#7cc74e')},${R3('#a9cf5c')},sicak);
+        cim=mix(cim,mix(${R3('#a9de55')},${R3('#d3dd78')},sicak),kes45(.54,g2.r+(g.r-.5)*.08));
+        cim=mix(cim,mix(${R3('#4faf56')},${R3('#86bb58')},sicak),kes45(.56,g2.g+(g.g-.5)*.08));
+        cim=mix(cim,${R3('#f0f08a')},tc.g*.7);
+        cim=mix(cim,mix(${R3('#2f8a4c')},${R3('#6f9a3c')},sicak),tc.r*.7);
+        float yama=kes45(.40,g.g*.6+g2.b*.12+yesil*.62-.17-.42*dik);
+        yer=mix(yer,cim,yama*step(.01,yesil));
+        vec3 cicek=mix(${R3('#ff8fb8')},${R3('#ffffff')},step(.5,g.r));cicek=mix(cicek,${R3('#b98cff')},step(.57,g.r));
+        yer=mix(yer,cicek,smoothstep(.80,.90,tc.b)*yama*step(.4,yesil));
+        `:`
+        // Çim: iri temiz renk alanları, az tutam, çiçek lekesi.
+        float var=smoothstep(.40,.56,g.g);
+        yer=${R3('#8ace4a')};
+        yer=mix(yer,${R3('#a6da4c')},kes45(.55,g2.r+(g.r-.5)*.08));
+        yer=mix(yer,${R3('#66b94a')},kes45(.57,g2.g+(g.g-.5)*.08));
+        yer=mix(yer,${R3('#4aa04a')},kes45(.60,smoothstep(6.,19.,abs(k.x))*.6+(g.r-.5)*.5+.1)*.72);
+        float cic=smoothstep(.80,.90,tc.b)*step(.51,g2.b);
+        yer*=.95+.10*min(tc.b,.66);
+        yer=mix(yer,${R3('#cdee66')},tc.g*var*.8*(1.-cic));
+        yer=mix(yer,${R3('#33803a')},tc.r*var*.75);
+        vec3 cr=mix(${R3('#ffffff')},${R3('#ff9fc0')},step(.47,g.r));cr=mix(cr,${R3('#c9a0ff')},step(.57,g.r));
+        yer=mix(yer,cr,cic);yer=mix(yer,${R3('#ffd23a')},tc.g*cic);
+        float bolge=.5*pen45(170.,215.,300.,350.,m);
+        yer*=mix(vec3(1.),vec3(.80,1.02,.98),bolge);
+        yer*=mix(vec3(1.),vec3(1.10,1.0,.86),pen45(930.,990.,1230.,1245.,m));
+        float kumda=kes45(.5,smoothstep(1243.,1253.,m)+(g.r-.5)*.8);
+        vec3 kum45=mix(${R3('#f3bd74')},${R3('#ffd896')},kes45(.55,g2.r+(g.r-.5)*.1));
+        kum45=mix(kum45,${R3('#dc8f5c')},smoothstep(6.,17.,abs(k.x)+4.*(g.g-.5))*.8);
+        kum45=mix(kum45,${R3('#fff0c0')},tk.g*.8);kum45=mix(kum45,${R3('#a8623e')},tk.r*.6);
+        yer=mix(yer,kum45,kumda);
+        `)+`
+        // Dik yamaçta kaya boyası: düz yüzler ve mürekkepli çatlaklar.
+        if(dik>.01){
+          vec4 ka=texture(uKat45,vec3((abs(N45.x)>abs(N45.z)?P.zy:P.xy)*.10,2.));
+          vec3 ky=mix(omuz*vec3(1.02,.62,.50),omuz*vec3(1.26,.98,.80),ka.b);
+          ky=mix(ky,omuz*1.4+.05,ka.g*.7);ky=mix(ky,omuz*vec3(.24,.16,.28),ka.r*.85);
+          yer=mix(yer,ky,dik*`+(col?'1.':'.0')+`);
+        }
+        diffuseColor.rgb=yer;
+        // Yol: açık sıcak toprak, çim dilleri, kesik mürekkep kenar.
+        float yw=2.7+(g2.g-.5)*.95+(g.r-.5)*.5+.22*sin(m*.19);
+        float sd=abs(k.x+.3*sin(m*.12)+(g.g-.5)*.5)-yw;
+        `+(col?`
+        // Yolculuğun sonu: yol yuvanın çevresinde yuvarlak, fırçayla boyanmış bir açıklığa karışır.
+        float son45=smoothstep(1284.,1291.,m),alan45=0.;
+        if(son45>0.){
+          vec2 q=vec2(k.x*1.06,m-1302.);float ac=atan(q.y,q.x);
+          alan45=length(q)+.55*sin(ac*3.+1.)+.35*sin(ac*7.)+(g2.g-.5)*2.4+(g.g-.5)*1.1;
+          float yolu=sd+smoothstep(1290.,1296.,m)*6.;
+          float h=clamp(.5+.5*(alan45-8.2-yolu)/2.6,0.,1.);
+          sd=mix(alan45-8.2,yolu,h)-2.6*h*(1.-h)*son45;
+        }
+        `:'')+`
+        if(sd<1.){
+          vec4 t=texture(uKat45,vec3(k*.21,0.));
+          float dis=abs(fract(m*1.9+g.r*2.)-.5)*2.;
+          float sq=sd+(1.-dis)*(1.-dis)*.34*smoothstep(.38,.62,g.g)-.05;
+          float fq=fwidth(sq)+1e-4,ic=1.-smoothstep(-fq,fq,sq),tb=min(t.b,.66);
+          vec3 y=${R3('#f2c67e')};
+          y=mix(y,${R3('#f9d696')},kes45(.57,g2.r*.5+tb*.5));
+          y=mix(y,${R3('#e9b470')},1.-kes45(.43,tb));
+          y=mix(y,${R3('#e3aa66')},smoothstep(-.95,-.1,sq)*.85);
+          y=mix(y,${R3('#fbdc9e')},(1.-kes45(.95,abs(k.x+.5*sin(m*.21))+(g.r-.5)*3.2+(g.g-.5)*1.6))*.62);
+          vec3 yr=`+(col?`mix(${R3('#e8794a')},${R3('#ffd87a')},step(.5,g.r))`:`mix(${R3('#8fc33e')},${R3('#f08a32')},step(.48,g.r))`)+`;
+          yr=mix(yr,`+(col?R3('#f49ab4'):R3('#ff9fc4'))+`,step(.55,g.g));
+          y=mix(y,${R3('#fff0c4')},t.g*.85);y=mix(y,yr,smoothstep(.82,.90,t.b));y=mix(y,${R3('#8a5232')},t.r*.7);
+          float no=floor(m/1.7),yan=mod(no,2.)*2.-1.;
+          if(fract(no*.0917)<.42){
+            vec2 q=vec2(k.x-.9-yan*.2,m-(no+.5)*1.7);
+            y=mix(y,${R3('#fde0a6')},1.-kes45(0.,ayak45(q+vec2(0.,.045),.21)));
+            y=mix(y,${R3('#cf9255')},1.-kes45(0.,ayak45(q,.21)));
+          }
+          `+(col?`
+          y*=mix(vec3(1.),vec3(1.0,.93,.86),pen45(-20.,0.,180.,215.,m));
+          y=mix(y,y*vec3(.84,.74,1.32),pen45(700.,728.,866.,896.,m));
+          y=mix(y,y*vec3(1.0,.80,.90),smoothstep(1120.,1180.,m));
+          `:`
+          float harabe=smoothstep(727.,746.,m)*(1.-smoothstep(936.,962.,m))+smoothstep(1137.,1166.,m)*(1.-smoothstep(1240.,1248.,m));
+          // Toprağa gömülü eski döşeme taşları; çoğu yerde yarısı örtülü.
+          vec2 dd=vec2(.73*k.x,.92*m)+.05*(g.rg-.5);dd.x+=.5*mod(floor(dd.y),2.);
+          vec2 hu=floor(dd),oo=abs(fract(dd)-.5);float hr=fract(sin(dot(hu,vec2(12.99,78.23)))*43758.55);
+          float kk=max(oo.x,oo.y),kf=fwidth(kk)+1e-4;
+          float var2=harabe*step(hr,.62)*kes45(.44,g.g*.7+.16*tb);
+          vec3 karo=mix(${R3('#f6dcae')},${R3('#cfd9c4')},step(.4,hr));karo=mix(karo,${R3('#e6b48c')},step(.52,hr));
+          karo*=.93+.12*tb;karo=mix(karo,karo*1.12,kes45(.0,fract(dd.y)-.76));
+          karo=mix(karo,${R3('#7a5648')},smoothstep(.43-kf,.43+kf,kk)*(1.-smoothstep(.07,.2,kf)));
+          y=mix(y,karo,var2*step(kk,.465));
+          `)+`
+          `+(col?`
+          if(son45>0.){   // halka halka süpürülmüş kum, açık merkez, kenarda gül rengi yapraklar
+            float hr=alan45+(tb-.4)*1.3;
+            vec3 z=mix(${R3('#f6cf8c')},${R3('#fbe0a6')},1.-kes45(3.9,hr));
+            z=mix(z,${R3('#eeb878')},kes45(6.1,hr)*.8);
+            z=mix(z,${R3('#fff0c8')},t.g*.8);z=mix(z,${R3('#a8623e')},t.r*.45);
+            z=mix(z,mix(${R3('#f49ab4')},${R3('#ffe07a')},step(.5,g.r)),smoothstep(.74,.84,t.b)*kes45(3.2,hr));
+            y=mix(y,z,(1.-smoothstep(8.4,10.4,alan45))*son45);
+          }
+          `:'')+`
+          float dis_ot=(1.-ic)*(1.-kes45(.5,sq+(g.r-.5)*.4));
+          diffuseColor.rgb=mix(diffuseColor.rgb,`+(col?`mix(yer*1.18+.03,${R3('#c6e062')},yama*step(.01,yesil))`:`mix(${R3('#b4e256')},${R3('#ffe7a8')},kumda)`)+`,dis_ot*.85);
+          diffuseColor.rgb=mix(diffuseColor.rgb,y,ic);
+          float lw=.055*smoothstep(.44,.64,g.b+(g.g-.5)*.6);
+          `+(col?'lw*=1.-smoothstep(1284.,1290.,m);':'')+`
+          float cz=clamp((lw-abs(sq))/fq+.5,0.,1.)*step(.004,lw);
+          diffuseColor.rgb=mix(diffuseColor.rgb,`+(col?`mix(${R3('#8a5a48')},${R3('#6a5a2a')},yama*step(.01,yesil))`:R3('#6a5a2a'))+`,cz*.9);
+          yol45=ic*(1.-cz);
+        }
+        `+(col?'':`
         vec3 iz=texture2D(uBoya45,vIz+vec2(.17*sin(.14*m),.011*k.x)).rgb;
         vec3 fir=texture2D(uBoya45,vec2(.131*k.x+.036*m,.129*m-.041*k.x)).rgb;
-        float yakin=1.-smoothstep(11.,32.,abs(m+cameraPosition.z));
-        float kaba=.27*sin(1.44*m)+.095*cos(4.*m+k.x)+.19*sin(.28*m+k.x);
-        float e=abs(k.x+.42*sin(m*.24)+.36*cos(m*.12))+kaba+.32*cos(.18*m)+.56*(iz.r-.51)+.25*(fir.r-.51);
-        float boya=1.+.39*(iz.r-.52)+.16*(fir.g-.5);
         float w=sin(k.x*1.3+k.y*.22)+.25*cos(k.x*2.1-k.y*.61);
-        float kum=.99+.17*(iz.g-.5)+.046*w;
-        float ken=smoothstep(3.,5.2,e);
-        vec3 tane=texture2D(map,vMapUv).rgb;
-        `+(col?`
-        float t=sin(7.6*m+2.5*sin(k.x*.9+m*.8)+w);
-        float dalga=(.21*smoothstep(.46,.91,t)-.12*smoothstep(.8,1.,-t))*yakin;
-        float kivrim=iz.r+.34*fir.g+.25*sin(1.2*k.x+.41*m);
-        float toz=smoothstep(3.18,4.3,e+.46*kivrim);
-        vec3 akis=mix(vec3(1.,.95,.97),vec3(.97,.52,.45),toz);
-        akis=mix(akis,vec3(1.05,.78,.44),toz*smoothstep(.9,1.12,kivrim));
-        float ova=smoothstep(203.,224.,m)*(1.-smoothstep(354.,393.,m));
-        float yatak=smoothstep(696.,721.,m)*(1.-smoothstep(867.,891.,m));
-        akis*=mix(vec3(1.),vec3(.89,.87,1.61),yatak*(.36+.64*ken));
-        float savrul=sin(.86*m+2.04*k.x+sin(3.02*k.x+.36*m)+uEs45*1.26);
-        float sirt=.5+.5*sin(.84*m+sin(1.46*k.x+.52*m)+.52*k.x);
-        // Aydınlık, uzun rüzgâr taramaları. Yalnız kumulun eteklerinde.
-        float hava=smoothstep(206.,219.,m)*(1.-smoothstep(487.,511.,m));
-        float cizgi=sin(4.69*m+.64*k.x+sin(1.81*m+.49*k.x)+1.17*uEs45);
-        float esinti=smoothstep(.78,.96,cizgi)*smoothstep(.31,.89,savrul)*hava;
-        akis+=esinti*ken*vec3(.26,.24,.18)*yakin;
-        float sir=smoothstep(.68,.83,sirt)-smoothstep(.82,.91,sirt);
-        akis*=1.+(.19*sir+.095*smoothstep(.56,1.,savrul))*ova;
-        akis*=mix(vec3(1.),vec3(.91,.69,.42),ova*smoothstep(.87,.98,sirt));
-        akis*=mix(vec3(1.),vec3(1.03,.72,.52),ova*smoothstep(2.17,3.56,e));
-        float son=smoothstep(1126.,1194.,m)*(1.-smoothstep(1235.,1262.,m));
-        akis=mix(akis,vec3(.79,.42,.72),son*ken*.61);
-        vec3 kumYol=diffuseColor.rgb*akis*(kum+dalga*(.61+.73*ova)+.041*sin(3.4*k.x+.4*m))*boya;
-        kumYol*=1.+.21*smoothstep(.72,.96,kivrim)*ken;
-        kumYol=mix(kumYol,vec3(1.28,.85,.42),smoothstep(.17,.94,fir.b)*ken);
-        diffuseColor.rgb=kumYol;`:`
-        float harabe=smoothstep(727.,746.,m)*(1.-smoothstep(936.,962.,m))+smoothstep(1137.,1166.,m)*(1.-smoothstep(1246.,1250.,m));
-        vec3 sol=mix(vec3(1.,.64,.29),vec3(.86,.455,.174),ken)*tane*boya;
-        sol*=.98+.09*w+.07*cos(k.x*3.2-m*.8)+.23*(fir.r-.52);
-        // Pahlı, değişken boyda pişmiş toprak döşeme. Derzler ve
-        // kenardaki renkli ikinci sıra yerle aynı yüzeyde, titremez.
-        vec2 d=vec2(.73*k.x,.92*m)+.036*(fir.rg-.5);
-        d.x+=.5*mod(floor(d.y),2.);
-        vec2 o=abs(fract(d)-.5);
-        float kes=max(max(o.x,o.y),.5*(o.x+o.y)+.043);
-        float parcali=smoothstep(.27,.52,iz.r+.12*sin(k.x));
-        float dose=harabe*mix(.56,1.,ken)*(1.-smoothstep(3.21,4.45,e))*(.37+.63*parcali);
-        vec3 karo=mix(vec3(.94,.66,.354),vec3(.35,.58,.52),smoothstep(2.21,2.29,abs(k.x)));
-        karo*=.91+.24*iz.r+.24*smoothstep(.397,.436,kes)-.61*smoothstep(.434,.48,kes);
-        sol=mix(sol,karo*tane,dose*yakin);
-        vec3 ot=diffuseColor.rgb*boya*(.89+.33*fir.r+.35*(iz.g-.55));
-        ot=mix(ot,vec3(.83,1.03,.25),.49*smoothstep(.55,.73,iz.r));
-        ot=mix(ot,vec3(1.31,1.18,.74),smoothstep(.14,.77,fir.b));
-        float dis=e+.18*fir.b+.05*sin(18.*m)+.15*(texture2D(uBoya45,k*.48).r-.5);
-        float f=smoothstep(3.61,3.655,dis);
-        sol*=1.-.67*smoothstep(3.502,3.61,dis)*yakin;
-        diffuseColor.rgb=mix(sol,ot*(1.+.15*(1.-smoothstep(3.69,4.02,dis))),f);
+        vec3 tane=vec3(1.);
         // Kırmızı topraklı oyuk. Derinlik, yolun düşey kesitinden
         // gelir. Üstte aşınan aydınlık dudak, dipte genç yaprak yatağı.
         if(vOyuk>.001){
@@ -182,37 +341,28 @@
           toprak*=1.-.69*smoothstep(.096,.116,h)*(1.-smoothstep(.134,.21,h));
           diffuseColor.rgb=mix(diffuseColor.rgb,toprak*tane,smoothstep(.031,.059,h));
         }
-
-        float esik=smoothstep(1245.,1251.,m+.32*kaba);
-        if(esik>0.){
-          float t=sin(7.6*m+2.5*sin(k.x*.9+m*.8)+w);
-          vec3 dunes=mix(vec3(1.,.66,.27),vec3(1.,.36,.13),smoothstep(3.4,5.8,e));
-          dunes*=tane*(kum+.15*smoothstep(.46,.91,t)*yakin)*boya;
-          diffuseColor.rgb=mix(diffuseColor.rgb,dunes,esik);
-        }`));
+        `));
     };
 
     // Merkezde koşunun rengi, yamaçlarda bir sonraki durağın silüeti
     // daha uzaktan okunur. İki komşu palet arasında aynı yönde geçiş.
     const palet=col?[
-      [-400,0xffc05a,0xffdf96,0xc4483b],
-      [173,0xffbd51,0xffd68b,0xdb4432],
-      [214,0xffb748,0xffe391,0xef853c],
-      [357,0xffba54,0xffe391,0xe17a2c],
-      [396,0xf88a44,0xffbf57,0xa13835],
-      [507,0xf69647,0xffc372,0xb84837],
-      [542,0xf7b151,0xffdf9c,0xea8242],
-      [665,0xffb964,0xffdb88,0xf18546],
-      [719,0xdb936c,0xffc488,0xae4a74],
-      [860,0xc08674,0xffc98b,0xaf5058],
-      [903,0xffc85f,0xffe698,0xdf7442],
-      [957,0xffc669,0xffda8c,0xdd8049],
-      [1011,0xf49048,0xffc36b,0xaf353c],
-      [1106,0xf58c4b,0xffac5b,0xae313f],
-      [1162,0xe56c6f,0xff9f64,0x974b56],
-      [1216,0xe68561,0xffbe6c,0x914768],
-      [1260,0xf49c66,0xffcb7d,0x885979],
-      [1810,0xf49c66,0xffcb7d,0x885979]
+      [-400,0xffcb8c,0xffe4b2,0xe08468],
+      [173,0xffc985,0xffe2ac,0xe4886a],
+      [214,0xffd27a,0xfff0b4,0xf2b27a],
+      [385,0xffd07c,0xffecb0,0xeea476],
+      [424,0xf6c98c,0xffe6b4,0xdc8a70],
+      [520,0xf8cd98,0xffe8c0,0xe09a7c],
+      [548,0xf6cfa6,0xffeccc,0xe8a894],
+      [676,0xf4c8a4,0xffe4c8,0xdf9c98],
+      [722,0xc99ad8,0xe6c2f0,0xa47ad0],
+      [862,0xcb9cd2,0xecc6e6,0xa87cc8],
+      [905,0xf2d08a,0xffebae,0xdf9a72],
+      [1106,0xf4c884,0xffe2a4,0xde8e70],
+      [1160,0xf0a08e,0xffc6a4,0xc06c90],
+      [1220,0xdc92b4,0xf6b8bc,0xa86aa8],
+      [1262,0xf7a578,0xffd08a,0xb8628c],
+      [1810,0xf7a578,0xffd08a,0xb8628c]
     ].map(([m,a,b,c])=>[m,new T.Color(a),new T.Color(b),new T.Color(c)]):null;
     const toprak=new T.Color(),katman=new T.Color(),tepe=new T.Color();
     function tonla(m){
@@ -266,7 +416,7 @@
           if(i&&j)idx.push(k-n-1,k-n,k,k-n-1,k,k-1);
         });
       }
-      const g=geo(p,idx,c);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      const g=geo(p,idx,c);g.setAttribute('uv45',new T.Float32BufferAttribute(uv,2));
       if(!col)g.setAttribute('oyuk',new T.Float32BufferAttribute(oyuk,1));
       const o=new T.Mesh(g,zemin);o.receiveShadow=true;grup.add(o);
       // Uzak yüzeyin ortak sınırlarını koru. Yalnız ara sıraları seyrelt.
@@ -406,6 +556,7 @@
 
     function koy(k,m,d,s=1,a=0,h=s,b=0){
       let x=yol.egri(m)+d;
+      if(goller.length&&goller.some(w=>golde(w,m,d)<(/bacaları|kuleler|Peribacası|ağacı|katmanlar|uzunboyun/.test(k.ad)?1.75:1.13)))return;
       if(!col&&m>5&&m<211&&abs(x-m*.232)<5+m*.126){
         if(k.ad==='Orman tepeleri'&&m>40)return;
         if(k.ad==='Falez çağlayanı'&&m>103&&m<150){
@@ -463,7 +614,25 @@
         d+=Math.sign(d)*6;x=yol.egri(m)+d;
       }
       if(col&&m>544&&m<692&&abs(d)<20&&abs(d)>8&&[560,582,614,650,681].some(a=>abs(a-m)<7))return;
-      mat.compose(v.set(x,yuk(x,m,d)+b,-m),q.setFromAxisAngle(dikey,a),olcek.set(s,h,s));
+      if(goller.length&&abs(d)<12&&abs(d)>4.4&&!/Boyalı eğrelti$|Boyalı yaprak|Lale|Otlar/.test(k.ad)&&goller.some(w=>w.d*d>0&&abs(m-w.m)<w.rm*.86))return;
+      if(/Lale/.test(k.ad)&&goller.some(w=>w.d*d>0&&abs(m-w.m)<w.rm*.8&&abs(d)<9)&&sin(m*9.1)<.72)return;
+      // Sürü ovası: devlerin çevresi açık kalsın, çiçekler küme küme dursun.
+      if(col&&m>940&&m<1116){
+        const f=abs(sin(m*127.1+d*311.7)*43758.5453)%1,kume=.5+.5*sin(m*.19+(d<0?2:0)),
+          dev=[1026,1055,1084].some((z,i)=>abs(z-m)<11&&(i===1?d>0:d<0));
+        const pay=/Lale/.test(k.ad)?.24+.5*kume:/eğreltiağacı|Boyalı ağacı|Akasya/.test(k.ad)?(abs(d)<13?.4:.8):/kaktüs/.test(k.ad)?.38:/Boyalı|gülü|Resim/.test(k.ad)?.5:/bacaları|katmanlar/.test(k.ad)&&abs(d)<27?.5:1;
+        const f1=/Boyalı ağacı/.test(k.ad)?abs(sin(m*127.1)*43758.5453)%1:f;
+        if(f1>pay*(dev?.45:1))return;
+      }
+      let yer0=yuk(x,m,d);
+      // Oyulan vaha yamacında geniş kayanın altı boşta kalmasın.
+      if(goller.length&&/bacaları|kuleler|Peribacası$|katmanlar/.test(k.ad)&&goller.some(w=>w.d*d>0&&abs(m-w.m)<w.rm*2.6)){
+        const g=3.4*s;let en=yer0;
+        for(let i=0;i<8;i++){const dx=g*sin(i*PI/4),dm=g*cos(i*PI/4);en=Math.min(en,yuk(yol.egri(m+dm)+d+dx,m+dm,d+dx));}
+        if(yer0-en>6.5)return;
+        yer0=Math.min(yer0,en+1.2);
+      }
+      mat.compose(v.set(x,yer0+b,-m),q.setFromAxisAngle(dikey,a),olcek.set(s,h,s));
       k.l.push({m,mat:mat.clone()});
       if(abs(d)>4.8&&abs(d)<21){
         const t=k.ad;
@@ -471,6 +640,102 @@
         else if(/kaktüs|Yelpaze|Prizma|gülü|Bambu/.test(t))dipBoya(m,x,s*1.88,.37);
         else if(/taşları|çakıllar/.test(t)&&s>.46)dipBoya(m,x,1.44*s,.47);
       }
+    }
+    // İlk üç bölümün fırçayla boyanmış ağaçları, çalıları ve eğreltileri.
+    function resimli(){
+      if(!resimBitki)return;
+      const {G}=resimBitki,rr=DV.rasgele(9021+bolum),u=(a,b)=>a+(b-a)*rr();
+      function kal(ad,geo,uzak,golge,bitki,secim={}){
+        const g=G[geo];if(!g)return null;
+        const o={ad,g,uzak:uzak*(pc?1.42:1),golge,bitki,cift:true,l:[],resim:Object.assign({kabuk:/_g$/.test(geo)},secim)};
+        kaliplar.push(o);return o;
+      }
+      const govde=kal('Boyalı ağacı gövde','agacC'+(pc?0:1)+'_g',95,true,.1),tac=kal('Boyalı ağacı','agacC'+(pc?0:1)+'_y',95,true,.1),
+        kart=kal('Resim ağacı','uzakC',235,false,.05,{kart:true}),cali=kal('Boyalı çalı','cali1',pc?62:52,false,.2,{cali:true}),
+        egri=kal('Boyalı eğrelti',pc?'egrelti0':'egrelti1',46,false,.5),
+        palm=kal('Boyalı eğreltiağacı',pc?'agacegr0':'agacegr1',88,true,.25),sikad=kal('Boyalı sikad',pc?'sikad0':'sikad1',60,false,.3),
+        genis=kal('Boyalı yaprak',pc?'genisA0':'genisA1',44,false,.4);
+      const laleler=[[0xff5fa2,0xffa3cb],[0xffb928,0xffe06a],[0x9a62f0,0xcfa4ff]].map(([b,t],no)=>{
+        for(let i=0;i<4;i++){
+          const a=i*2.3+no,q=i?.24+.09*i:0,x=sin(a)*q,z=cos(a)*q,h=i?.44+.13*((i*7+no)%3):.86,w=i?.8:1.05;
+          dal(x*.5,-.06,z*.5,x,h,z,.026,.019,0x3f9f49,4);
+          for(let j=0;j<6;j++)palmiye(x,h-.02,z,j*TAU/6+i,.115*w*(j%2?.8:1.2),.27*w,.088*w,.05,j%2?b:t,t,pc?3:2);
+          palmiye(x*.5,-.04,z*.5,a+1.2,.3,.36,.055,.16,0x2f9a52,0x9ddb52,2);
+        }
+        return kalip('Lale'+no,52,false,.42);
+      });
+      const agac=(m,d,w,h=w)=>{const a=u(0,TAU);koy(govde,m,d,w,a,h,-.35);koy(tac,m,d,w,a,h,-.35);};
+      for(const s of [-1,1]){
+        if(!col){
+          for(let m=4;m<1235;m+=u(17,31))if(!(m>715&&m<960&&s>0&&m%40<14))agac(m,s*u(12.2,15.5),u(.62,.84));
+          for(let m=-40;m<1330;m+=u(3.2,6.5)){const w=u(.9,1.75);koy(kart,m,s*u(24,58),w,u(-.25,.25),w*u(.85,1.15),-1.2);}
+          for(let m=6;m<1240;m+=u(6,13))koy(cali,m,s*u(8.4,10.6),u(.42,.72),u(0,TAU),u(.5,.86),-.05);
+          for(let m=3;m<1240;m+=u(2.6,5.4))koy(rr()<.62?egri:genis,m,s*u(4.6,7.6),u(.7,1.25),u(0,TAU));
+          for(let m=20;m<1240;m+=u(13,29)){const k=laleler[Math.floor(rr()*3)];for(let j=0;j<3;j++)koy(k,m+j*u(.6,1),s*u(5.1,8.2),u(.8,1.35),u(-.6,.6));}
+          for(let m=9;m<1230;m+=u(21,43))koy(palm,m,s*u(9.4,12),u(.8,1.2),u(0,TAU));
+        }else{
+          // Vaha ve çiçekli bozkır. Kuru kanyonda yalnız seyrek birkaç küme.
+          for(const [a,b,k] of [[424,520,1],[892,1118,.62]]){
+            for(let m=a;m<b;m+=u(6,11)/k)koy(palm,m,s*u(7.6,12.5),u(.85,1.42),u(0,TAU));
+            for(let m=a;m<b;m+=u(8,15)/k)koy(cali,m,s*u(8.2,11.5),u(.42,.75),u(0,TAU),u(.45,.8),-.05);
+            for(let m=a;m<b;m+=u(1.7,3.6)/k)koy(rr()<.5?egri:rr()<.6?genis:sikad,m,s*u(4.7,9),u(.62,1.2),u(0,TAU));
+            for(let m=a;m<b;m+=u(5,11)/k)koy(kart,m,s*u(19,44),u(.72,1.25),u(-.25,.25),u(.7,1.2),-1);
+          }
+          for(const [a,b,e] of [[430,512,3],[896,1115,2.1]])for(let m=a;m<b;m+=u(.8,2)*e){const k=laleler[Math.floor(rr()*3)];for(let j=0;j<4;j++)koy(k,m+j*u(.4,.9),s*u(4.9,9.5),u(.8,1.4),u(-.6,.6));}
+          for(let m=915;m<1105;m+=u(27,43))agac(m,s*u(13,17),u(.6,.8));
+          for(const w of goller)if(w.d*s>0)for(let t=0;t<TAU;t+=u(.16,.36)){
+            const q=u(1.16,1.34),k=t<2.1||t>4.2?rr():rr()*.7,mm=w.m+w.rm*q*cos(t),dd=w.d+w.rd*q*sin(t);
+            koy(k<.45?egri:k<.62?sikad:k<.8?genis:laleler[Math.floor(rr()*3)],mm,dd,u(.8,1.3),u(0,TAU));
+            if(abs(dd)>abs(w.d)&&rr()<.45)koy(palm,mm,dd,u(1.1,1.6),u(0,TAU));
+          }
+          // Çağlayanın yamacı çıplak kalmasın: tepesinde koru, yüzünde sarkan yeşillik. Kendi rastgelesi var, öteki dizilişler değişmez.
+          for(const w of goller)if(w.d*s>0){
+            const q=DV.rasgele(4711+Math.round(w.m)),v=(x,y)=>x+(y-x)*q(),bas=w.rd*.86+13,suda=m=>abs(m-w.m-1.5)<2.6;
+            for(let m=w.m-20;m<w.m+22;m+=v(1.1,2.1)){
+              if(!suda(m)){koy(cali,m,w.d+s*(bas+v(-.8,1.4)),v(.7,1.25),v(0,TAU),v(.7,1.2),-.15);if(q()<.55)koy(palm,m,w.d+s*(bas+v(.3,3)),v(1.5,2.5),v(0,TAU),undefined,-.1)}
+              for(let j=0;j<2;j++){const t=v(.12,.92);if(!suda(m))koy(q()<.5?sikad:q()<.6?genis:egri,m+v(-.5,.5),w.d+s*(w.rd*.95+t*12),v(.9,1.7),v(0,TAU))}
+            }
+          }
+          for(let m=8;m<420;m+=u(13,29))koy(sikad,m,s*u(6.6,9.5),u(.6,1.05),u(0,TAU));
+          for(let m=528;m<705;m+=u(10,22))koy(sikad,m,s*u(6.6,9.5),u(.6,1.05),u(0,TAU));
+        }
+      }
+    }
+    function resimMalzemesi(k,saat,merkez){
+      const {kabuk,kart,cali}=k.resim,m=new T.MeshLambertMaterial(kabuk?{map:resimBitki.kab}:{map:resimBitki.yap,side:T.DoubleSide,alphaTest:kart?.4:.5});
+      if(!kabuk)m.alphaToCoverage=true;
+      hazirla(m,kabuk?{cizgi:1}:{bitki:.5,cizgi:kart||cali?1:0,tarama:false,lekesiz:true});
+      m.onBeforeCompile=sh=>{
+        Object.assign(sh.uniforms,{u45T:saat,u45M:merkez,u45R:{value:k.uzak},u45B:{value:k.bitki}});
+        const v='varying vec3 vTon45; varying float vBahar45;\n';
+        sh.vertexShader='uniform float u45T,u45M,u45R,u45B; attribute vec4 color;\n'+v+sh.vertexShader.replace('#include <beginnormal_vertex>',kabuk?'#include <beginnormal_vertex>':`
+          // Bütün küme tek yuvarlak gövde gibi ışık alır: yapraklar kumlanmaz.
+          vec3 objectNormal=normalize(vec3(position.x,`+(kart?'position.y*.12-.4':'.55*abs(position.y)+.35')+`,position.z`+(kart?'+3.':'')+`)+.35*normal);`)
+        .replace('#include <begin_vertex>',`
+          vec3 yer45=instanceMatrix[3].xyz;
+          float w45=1.-smoothstep(.72,1.,abs(yer45.z+u45M)/u45R);
+          float hs=fract(sin(dot(yer45.xz,vec2(12.99,78.23)))*4375.5);
+          vec3 transformed=position;
+          float yuk=max(position.y,0.);
+          transformed.x+=.05*u45B*min(yuk,3.)*sin(1.7*u45T+yer45.x+.5*yer45.z+position.y*.4)*color.a;
+          transformed*=w45;
+          vTon45=mix(vec3(1.),color.rgb*1.35,.45)`+(kabuk?'*vec3(1.12,.98,.92)':'*mix(vec3(.84,1.02,1.08),vec3(1.32,1.10,.68),hs)*'+(kart?'1.12':'1.22'))+`;
+          `+(cali?'vTon45*=mix(vec3(.62,.72,.88),vec3(1.24,1.20,1.),smoothstep(.1,1.5,position.y));':'')+`
+          vBahar45=`+(kart?`hs<.24?1.+floor(hs*12.5):0.`:'0.')+`;`);
+        sh.fragmentShader=v+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          diffuseColor.rgb*=vTon45;`+(kabuk?'':`
+          {vec2 tx=vMapUv*`+(pc?'2048.':'1024.')+`,dx=dFdx(tx),dy=dFdy(tx);diffuseColor.a*=1.+.22*clamp(.5*log2(max(dot(dx,dx),dot(dy,dy))),0.,5.);}`)
+          +(kart?`
+          if(vBahar45>.5){
+            float ye=smoothstep(0.,.05,diffuseColor.g-diffuseColor.r),ay=dot(diffuseColor.rgb,vec3(.2,.75,.05));
+            vec3 br=vBahar45<1.5?vec3(1.,.36,.55):vBahar45<2.5?vec3(1.,.66,.74):vec3(.74,.46,1.);
+            diffuseColor.rgb=mix(diffuseColor.rgb,br*(.16+1.75*ay),ye);
+          }`:''));
+        if(kart)sh.fragmentShader=sh.fragmentShader.replace('#include <alphatest_fragment>','#undef DV_BITKI\n#include <alphatest_fragment>\n#define DV_BITKI .4');
+        if(!kabuk)sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'));
+      };
+      m.customProgramCacheKey=function(){return T.Material.prototype.customProgramCacheKey.call(this)+'resim45'+[kabuk,kart,cali].join();};
+      return m;
     }
     const kaya=col?0xc65e43:0x557978, acik=col?0xffb057:0x9dac81;
     kat(0,0,0,8,[[-1.54,.83,kaya,.7],[.23,1,kaya,.77],[.58,.71,acik,.64],[.72,.38,acik,.38],[.74,.001,acik]],.18);
@@ -553,7 +818,7 @@
           for(const [dy,l,t] of (pc?[[-.1,w,b],[0,w*1.25,0xd2ea61],[.074,w*1.22,zumrut],[.13,w,b]]:[[-.14,w,b],[0,w*1.3,0xd2ea61],[.11,w,zumrut]]))tab.push([h+dy,l,t,l,eg*(h+dy)]);
           if(h>3&&r()<.64)for(let i=0;i<5;i++)yap(x+eg*h,h,z,2*j+i*.42,.16,ar(1,2),ar(-.42,1.48),yesil,fistik);
         }
-        kat(x,0,z,pc?8:5,tab);
+        kat(x,0,z,pc?7:5,tab);
       }
       const bambu=kalip('Bambu korusu',85,true,.37);
       function sarkac(x,y,z,h,b){
@@ -566,11 +831,15 @@
       }
       // Taçlar basık kubbeler. En alt halkada morumsu gölge,
       // üstte parlak güneş kenarı. Ağaçların altında gök kapanmaz.
-      function tac(x,y,z,w,h,t,b,n){
-        kat(x,y,z,n,[
-          [-h,.001,b],[-.58*h,w*.69,b,w*.65],[0,w,t,.88*w],
-          [.67*h,w*.78,t,.71*w,-.08*w],[h,.001,t,.001,-.14*w]
-        ],.095);
+      function tac(x,y,z,w,h,t,b,n,t2=t){
+        // Ortada yuvarlak gövde, çevresinde ve üstünde küçük yaprak topları: dış çizgi bulut gibi kıvrılır.
+        kat(x,y,z,n,[[-.9*h,.001,b],[-.62*h,w*.68,b],[-.1*h,w*.92,b],[.42*h,w*.82,t],[.8*h,w*.46,t],[.93*h,.001,t]],.03);
+        const say=pc?5:4,ilk=x*1.7+z*.9+y;
+        for(let j=0;j<say;j++){
+          const ust=j===say-1,a=ilk+j*TAU/(say-1),q=ust?.1:.74+.08*sin(j*3.1+ilk),l=w*(ust?.58:.47+.07*sin(j*2.7+ilk)),g=l*(.76+.08*sin(j*1.9));
+          kat(x+sin(a)*w*q,y+(ust?.62*h:h*(.02+.24*sin(j*2.1+ilk))),z+cos(a)*w*q,pc?8:6,
+            [[-g,.001,b],[-.62*g,l*.77,b],[.02*g,l,ust||j%2?t2:t],[.62*g,l*.79,t2],[g,.001,t2]],.03,a);
+        }
       }
       function agac(t){
         const b=0x824434;
@@ -580,11 +849,9 @@
           kat(0,0,0,5,[[-1.58,.51,b,.51,x*1.18,z*1.18],[.23,.53,0xb9572e,.53,x*.63,z*.63],[2,.61,b,.61,x*.23,z*.23]]);
           dal(.22,4.3,0,x,y,z,.58,.3,b);
           if(!t&&j%2===0)sarkac(x,y,z,ar(3.6,6.4),zumrut);
-          tac(x,y,z,2.89,1.44,t?0xc950c8:0x5bc347,t?0x723479:0x17543d,pc?13:9);
-          tac(x-.53,y+.94,z,2.34,1.32,t?0xfb88d9:fistik,t?0xa543be:0x45a334,pc?11:8);
-          if(pc||j%2===0)tac(x*1.36,y+.16,z*1.36,1.31,.65,t?0xff98cb:0x96d73d,t?0xa84292:0x327233,pc?9:6);
+          tac(x*1.08,y+.3,z*1.08,2.72,1.62,t?0xc950c8:0x5bc347,t?0x723479:0x17543d,pc?12:8,t?0xfb88d9:fistik);
         }
-        tac(0,10,0,3.76,2.31,t?0xffb9ed:0xa5e645,t?0xcf54b3:0x4da139,pc?14:10);
+        tac(0,10,0,3.5,2.2,t?0xe078d6:0x7fd044,t?0xa543be:0x2f8a34,pc?13:9,t?0xffb9ed:0xa5e645);
         return kalip(t?'Mor çiçekli ağaç':'Sarmaşık ağacı',pc?140:115);
       }
 
@@ -1091,6 +1358,7 @@
 
     }
     if(col)kumVadisi();
+    resimli();
     // Patikanın kenarı yamaçların altında kıvrılır, yüksek taşlar ayağın erişemeyeceği yerde.
     for(const s of [-1,1])for(let m=1;m<1350;m+=ar(2.6,5.6)){
       const oran=.5+.5*sin(.18*m+s*.41);
@@ -1099,6 +1367,66 @@
     }
     if(!col){gecit=true;kumVadisi();gecit=false;}
     // Yakındaki kalıplarla kadrajdaki uzak kalıplar aynı çizimde.
+    /* Vaha suyu: turkuaz düz boya, kıyıda köpük ve mürekkep, üstünde kayan ışık çizgileri. Derinlik yerin kendisinden gelir. */
+    function gol(w,saat){
+      const p=[],de=[],idx=[],N=pc?56:36,K=pc?26:18;
+      for(let i=0;i<=N;i++)for(let j=0;j<=K;j++){
+        const m=w.m+(i/N-.5)*w.rm*2.5,d=w.d+(j/K-.5)*w.rd*2.5,x=yol.egri(m)+d;
+        p.push(x,w.y,-m);de.push(golde(w,m,d));
+        if(i&&j){const k=i*(K+1)+j,a=k-K-2,b=k-K-1;if(Math.min(de[k],de[k-1],de[a],de[b])<1.12)idx.push(a,b,k,a,k,k-1);}
+      }
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+      g.setAttribute('derin',new T.Float32BufferAttribute(de,1));g.setIndex(idx);g.computeVertexNormals();
+      const mal=hazirla(new T.MeshLambertMaterial({side:T.DoubleSide}),{cizgi:0,lekesiz:true,tarama:false,zemin45:true});
+      mal.onBeforeCompile=sh=>{
+        sh.uniforms.u45T=saat;sh.uniforms.uKat45=boyaDizi;
+        sh.vertexShader='attribute float derin; varying float vD45;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vD45=derin;');
+        sh.fragmentShader='varying float vD45; uniform float u45T;\n'+sh.fragmentShader.replace('void main() {',GLSL45+'\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
+          vec3 P=vSisV+cameraPosition;
+          vec4 a=texture2D(uDVDoku,P.xz*.061+vec2(.011,.007)*u45T),b=texture2D(uDVDoku,P.xz*vec2(.045,.17)-vec2(.0,.016)*u45T);
+          float e=vD45+(a.g-.5)*.10;
+          vec3 c=mix(${R3('#2fb6cf')},${R3('#1f93c4')},1.-kes45(.52,e+(a.r-.5)*.35));
+          c=mix(c,${R3('#62d8d6')},kes45(.76,e));
+          c=mix(c,${R3('#a5efe0')},kes45(.905,e+.02*sin(u45T*1.3+P.x)));
+          c=mix(c,${R3('#e9fff6')},kes45(.60,b.r)*(1.-kes45(.86,e))*.85);
+          c=mix(c,vec3(.97,1.,1.),1.-kes45(.016,abs(e-.955-.012*sin(u45T*1.6+P.z))));
+          c=mix(c,${R3('#2a5a6a')},kes45(1.005,e)*.75);
+          diffuseColor.rgb=c;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.22;');
+      };
+      const o=new T.Mesh(g,mal);o.name='Vaha suyu';o.receiveShadow=true;grup.add(o);
+      ufukGol.push({o,m:w.m});
+      if(!w.sel)return;
+      // Arkadaki yamaçtan inen küçük çağlayan: yerin biçimini izler, köpükle suya karışır.
+      // Zemin döşemesi geniş aralıklı; suyun yamacın içinde kalmaması için aynı köşelerden ölç.
+      const agYuk=(m,d)=>{let i=1;while(i<ds.length-1&&ds[i]<d)i++;const a=ds[i-1],b=ds[i],o=yol.egri(m),t=(d-a)/(b-a);
+        return yuk(o+a,m,a)*(1-t)+yuk(o+b,m,b)*t;};
+      const P=[],U=[],I=[],A=pc?34:22,B=6,yan=Math.sign(w.d);
+      for(let i=0;i<=A;i++){
+        const t=i/A,d=w.d+yan*(w.rd*.86+(1-t)*13);
+        for(let j=0;j<=B;j++){
+          const q=j/B*2-1,m=w.m+1.5+q*(1.35+.5*t+.2*sin(t*9+q)),x=yol.egri(m)+d;
+          P.push(x,Math.max(w.y+.03,agYuk(m,d-yan*.5),agYuk(m,d),agYuk(m,d+yan*.5))+.30-.2*q*q,-m);U.push(q,t);
+          if(i&&j){const k=i*(B+1)+j;I.push(k-B-2,k-B-1,k,k-B-2,k,k-1);}
+        }
+      }
+      const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(P,3));h.setAttribute('sel45',new T.Float32BufferAttribute(U,2));h.setIndex(I);h.computeVertexNormals();
+      const sm=hazirla(new T.MeshLambertMaterial({side:T.DoubleSide}),{cizgi:0,lekesiz:true,tarama:false,zemin45:true});
+      sm.onBeforeCompile=sh=>{
+        sh.uniforms.u45T=saat;sh.uniforms.uKat45=boyaDizi;
+        sh.vertexShader='attribute vec2 sel45; varying vec2 vS45;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vS45=sel45;');
+        sh.fragmentShader='varying vec2 vS45; uniform float u45T;\n'+sh.fragmentShader.replace('void main() {',GLSL45+'\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
+          vec4 a=texture2D(uDVDoku,vec2(vS45.x*.16,vS45.y*.55-u45T*.23)),b=texture2D(uDVDoku,vec2(vS45.x*.31+.4,vS45.y*.8-u45T*.36));
+          float e=abs(vS45.x)+(a.g-.5)*.5;
+          if(e>.93)discard;
+          vec3 c=mix(${R3('#49bfe0')},${R3('#8fe6ee')},kes45(.53,a.r));
+          c=mix(c,vec3(.96,1.,1.),kes45(.57,b.g));
+          c=mix(c,vec3(.97,1.,1.),kes45(.90,vS45.y+(b.r-.5)*.4));
+          c=mix(c,${R3('#2a6a8a')},kes45(.84,e)*.8);
+          diffuseColor.rgb=c;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.2;');
+      };
+      const so=new T.Mesh(h,sm);so.name='Vaha çağlayanı';grup.add(so);ufukGol.push({o:so,m:w.m});
+    }
+    const ufukGol=[];
     const saat={value:0},merkez={value:0},yaya={value:new T.Vector3()},gorunen=new T.Frustum(),birlesik=new T.Matrix4();
     // R: dik kabuk lifleri, G: çatlak ve keski çizgileri, B: yaprak
     // demetleri. Üç boyayı tek kanvasın kanallarında tut.
@@ -1160,6 +1488,7 @@
       const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=2;return tx;
     }
     const cila=murekkep();
+    for(const w of goller)gol(w,saat);
     function boyaTuru(ad){
       if(/çağlayanı/.test(ad))return 8;
       if(/ağacı|koru$/.test(ad))return 1;
@@ -1171,83 +1500,117 @@
       if(/taşları|çakıllar/.test(ad))return 7;
       return 0;
     }
+    // Bitki ve kayaların boyası: mat düz alanlar, mürekkep çatlak, yaprak öbekleri.
     function cilala(sh,ad){
-      sh.uniforms.uCila45={value:cila};sh.uniforms.uTur45={value:boyaTuru(ad)};
-      const rota='varying vec3 vHam45; varying vec2 vBoya45; varying float vYakin45;\n';
+      const tur=boyaTuru(ad);
+      sh.uniforms.uCila45={value:cila};sh.uniforms.uKat45=boyaDizi;
+      const rota='varying vec3 vHam45,vNor45,vYer45; varying vec2 vBoya45; varying float vYakin45;\n';
       sh.vertexShader=rota+sh.vertexShader.replace('transformed*=w45;',`
-        vHam45=position;
+        vHam45=position;vNor45=normal;
         // Yüzeyin üzerinde duran boya, sallanan dalla birlikte hareket eder.
+        float boy45=length(instanceMatrix[1].xyz);
+        vYer45=position*boy45+yer45.zxy*.37;
         vBoya45=vec2(position.x+.67*position.z,position.y-.29*position.z)+yer45.xz*.32;
-        vYakin45=1.-smoothstep(14.,48.,abs(yer45.z+u45M));
+        vYakin45=1.-smoothstep(20.,64.,abs(yer45.z+u45M));
         transformed*=w45;`);
-      sh.fragmentShader=rota+'uniform sampler2D uCila45; uniform float uTur45,u45M,u45T;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        vec3 ham=vHam45;
-        vec2 ciz=vBoya45;
-        float y=ham.y;
-        vec3 renk45=diffuseColor.rgb;
-        if(uTur45==1.){
-          bool odun=renk45.r>renk45.g*1.33&&renk45.b<renk45.r*.72;
-          vec2 ip=vec2(ciz.x*.29+.027*sin(3.*ciz.y),ciz.y*.198);
-          float lif=texture2D(uCila45,ip).r;
-          float aydin=texture2D(uCila45,ip+vec2(.008,.001)).r;
-          float yaprak=texture2D(uCila45,ciz*.146).b;
-          float gom=odun?(.61+.58*smoothstep(0.,4.,y)):1.;
-          float gol=odun?(1.-lif*.86+aydin*.41):(.83+yaprak*.46-.71*smoothstep(.76,.89,yaprak));
-          diffuseColor.rgb*=gom*mix(1.,gol,.39+.61*vYakin45);
-        }else if(uTur45==2.||uTur45==7.){
-          vec2 uv=vec2(ham.x+.83*ham.z,ham.y+.35*ham.z)+.1*vec2(ciz);
-          vec3 ks=texture2D(uCila45,uv*.18).rgb;
-          float kirec=texture2D(uBoyaTas45,uv*.24).r;
-          float yosun=ks.b*smoothstep(.51,.71,kirec)*.55;
-          diffuseColor.rgb*=.79+.49*kirec-.65*ks.g*vYakin45;
-          if(uTur45==2.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.64,.095),yosun);
-        }else if(uTur45==3.){
+      const yaprak=`
+          vec3 an=abs(normalize(vNor45));
+          vec2 uv=an.y>.82?vYer45.xz:(an.x>an.z?vYer45.zy:vYer45.xy);
+          vec3 ob=obek45(uv*OLCEK);
+          float ust=smoothstep(-.7,.9,vNor45.y);
+          vec3 c=renk45;float l=dot(c,vec3(.3,.59,.11));
+          c=mix(vec3(l),c,.94)*(.72+.17/max(l,.10));
+          c*=mix(vec3(.74,.92,.98),vec3(1.34,1.20,.74),smoothstep(.15,.95,ust));
+          c*=.90+.24*ob.z;
+          c=mix(c,c*vec3(1.42,1.30,.96)+vec3(.02,.03,0.),kes45(.30,ob.x)*(.45+.55*ust));
+          c=mix(c,c*vec3(.62,.72,.82),1.-kes45(-.42,ob.x));
+          c=mix(c,vec3(.018,.055,.045),ob.y*.72*(1.-smoothstep(-.35,.30,ob.x))*(.18+.82*vYakin45));
+          diffuseColor.rgb=c;`;
+      const kaya=`
+          vec4 ka=kaya45(vYer45,vNor45,OLCEK);
+          vec3 c=bant45(renk45,ka.b);
+          vec3 kc=mix(c*vec3(.74,.72,.90),c*1.20+.015,smoothstep(.25,.75,ka.b));
+          kc=mix(kc,c*1.45+.05,ka.g*.7);
+          kc=mix(kc,vec3(.035,.018,.045)+c*.12,ka.r*.86*(.35+.65*vYakin45));
+          kc*=mix(vec3(.80,.78,.98),vec3(1.12,1.08,1.),smoothstep(-.2,.75,vNor45.y));`;
+      const boya=tur===1?`
+          if(renk45.r>renk45.g*1.18&&renk45.b<renk45.r*.8&&ODUN){
+            vec2 ip=vec2(ciz.x*.29+.027*sin(3.*ciz.y),ciz.y*.198);
+            float lif=texture2D(uCila45,ip).r,aydin=texture2D(uCila45,ip+vec2(.010,.001)).r;
+            float l=dot(renk45,vec3(.3,.59,.11));
+            vec3 c=mix(renk45*(.85+.085/max(l,.045)),vec3(.44,.17,.062),.45);
+            c=mix(c,c*1.42+vec3(.03,.012,0.),kes45(.34,aydin-lif*.7));
+            c=mix(c,vec3(.055,.018,.024),kes45(.42,lif)*.82*(.3+.7*vYakin45));
+            c*=.72+.28*smoothstep(0.,2.6,ham.y);
+            diffuseColor.rgb=c;
+          }else{`.replace('ODUN',/Mor|Akasya|Sarmaşık|Bambu/.test(ad)?'true':'true')+yaprak.replace('OLCEK',/koru$/.test(ad)?'.42':'1.05')+`}`
+        :tur===6&&/Orman tepeleri/.test(ad)?yaprak.replace('OLCEK','.20')
+        :tur===2?kaya.replace('OLCEK','.21')+`
+          float yosun=texture2D(uCila45,(vYer45.xy+vYer45.zz)*.18).b*kes45(.60,texture2D(uDVDoku,vYer45.xy*.09+vYer45.z*.05).r+.12*vNor45.y);
+          kc=mix(kc,vec3(.20,.50,.09)*(1.+.5*ka.b),yosun*.8);
+          diffuseColor.rgb=kc;`
+        :tur===7?kaya.replace('OLCEK','.30')+`
+          float yos=kes45(.52,vNor45.y+.35*(ka.b-.5)+.2*sin(vYer45.x*3.)-.12)*`+(col?'0.':'1.')+`;
+          kc=mix(kc,mix(vec3(.10,.36,.07),vec3(.30,.62,.10),smoothstep(.4,.6,ka.b)),yos*.85);
+          diffuseColor.rgb=kc;`
+        :tur===3?kaya.replace('OLCEK','.095')+`
+          // Renkli katlar: kiremit, gül, krem, eflatun. Her kat düz boya, arada mürekkep.
           float boy=-vSisV.z-cameraPosition.z;
-          float gece=smoothstep(1078.,1188.,boy);
-          float colGunes=smoothstep(171.,229.,boy)*(1.-smoothstep(330.,382.,boy));
-          float kes=texture2D(uCila45,ciz*.125).g;
-          vec2 kum=texture2D(uBoyaTas45,ciz*.116).rg;
-          float s=y+.225*sin(.71*ham.x+.38*ham.z)+.115*sin(ham.z*2.+ham.x);
-          float t=fract(.89*s+.15*kum.y);
-          float v=fract(2.32*s+.12*kum.x);
-          float str=1.-.28*smoothstep(.81,.88,t)+.27*smoothstep(.78,.92,v);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.14,1.73,1.56),smoothstep(.28,.32,t)*(1.-smoothstep(.38,.49,t)));
-          diffuseColor.rgb*=mix(1.,str*(.82+.34*kum.r-.73*kes),.22+.78*vYakin45);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.28,.79),colGunes);
-          float yat=smoothstep(.48,.82,t);
-          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.57,.38,1.32),vec3(.94,.5,1.),yat),gece);
-        }else if(uTur45==4.){
-          // Bir sıradan diğerine yayılan parlaklık. Zirvelerde gün ışığı.
+          vec3 D3=vSisV+cameraPosition;
+          float s=D3.y*.42+.32*sin(D3.x*.21+D3.z*.13)+.16*sin(D3.z*.47)+.22*(ka.b-.5),f=fract(s),h=fract(sin(floor(s)*12.99)*43758.55);
+          vec3 kat=h<.26?vec3(1.10,.80,.72):h<.48?vec3(1.30,1.34,1.26):h<.70?vec3(1.02,.74,1.10):vec3(1.12,1.04,.80);
+          kc*=mix(vec3(1.),kat,.85);
+          kc*=1.+.20*kes45(.74,f);
+          float fw=fwidth(s);
+          kc=mix(kc,kc*vec3(.42,.32,.44),(1.-smoothstep(.055,.075+fw,f))*(.3+.7*vYakin45)*(1.-smoothstep(.25,.6,fw)));
+          kc*=BOLGE45(boy);
+          diffuseColor.rgb=kc;`
+        :tur===4?`
+          // Kristal: düz yüzler, beyaz kenar, içinde yavaş bir ışık.
           float d=vSisV.z+cameraPosition.z+u45M;
-          float dalga=.5+.5*cos(.58*d+2.5*y-u45T*2.2);
-          float kor=pow(dalga,6.)*smoothstep(.4,3.,y);
-          diffuseColor.rgb*=1.+kor*.57;
-          diffuseColor.rgb+=vec3(.042,.091,.19)*smoothstep(.16,2.7,y)+kor*vec3(.29,.46,.82);
-        }else if(uTur45==5.){
+          float dalga=.5+.5*cos(.58*d+2.5*ham.y-u45T*1.7);
+          vec3 c=bant45(renk45,.5+.35*sin(ham.y*1.7+ham.x*2.));
+          c=mix(c,c*vec3(1.25,1.15,1.1)+.05,kes45(.55,fract(dot(ham,vec3(.31,.47,.23)))));
+          diffuseColor.rgb=c*(1.+.35*dalga*dalga*smoothstep(.3,3.,ham.y));`
+        :tur===5?`
           float hat=.5+.5*cos(74.*(ham.x+.69*ham.z));
-          float isik=smoothstep(.48,.72,hat);
-          diffuseColor.rgb*=1.+(.38*isik-.17)*vYakin45;
-        }else if(uTur45==8.){
+          vec3 c=bant45(renk45,.5);
+          c=mix(c*1.12,c*vec3(.55,.62,.70),(1.-kes45(.16,hat))*vYakin45);
+          diffuseColor.rgb=c*1.1;`
+        :tur===8?`
           if(ham.z>1.54&&abs(ham.x)<2.75&&renk45.g>.46&&renk45.b>.54){
-            float su=sin(y*1.56+u45T*5.+6.*sin(ham.x*13.));
-            diffuseColor.rgb+=vec3(.36,.48,.54)*smoothstep(.42,.82,su);
-          }else if(renk45.b>renk45.r){
-            float bant=fract(.46*y+.045*sin(ham.x*2.47+ham.z));
-            float kaz=texture2D(uCila45,ciz*.149).g;
-            diffuseColor.rgb*=.94+.17*smoothstep(.09,.36,bant)-.39*smoothstep(.94,.99,bant)-.54*kaz;
-          }
-        }else if(uTur45==6.){
-          float yaprak=texture2D(uCila45,ciz*.38).b;
-          diffuseColor.rgb*=.94+.28*yaprak;
+            float su=sin(ham.y*1.56+u45T*5.+6.*sin(ham.x*13.));
+            diffuseColor.rgb+=vec3(.36,.48,.54)*kes45(.62,su);
+          }else if(renk45.b>renk45.r){`+kaya.replace('OLCEK','.12')+`diffuseColor.rgb=kc;}`
+        :`
+          vec3 c=bant45(renk45,.5+.3*sin(vYer45.x*5.+vYer45.y*4.));
+          float l=dot(c,vec3(.3,.59,.11));
+          diffuseColor.rgb=mix(c,c*vec3(1.1,1.06,.9)*(.8+.05/max(l,.06)),.6);`;
+      const BOLGE=`vec3 BOLGE45(float m){
+        vec3 c=vec3(1.04,.92,.90);
+        c=mix(c,vec3(1.16,1.34,1.10),smoothstep(190.,225.,m));
+        c=mix(c,vec3(1.05,1.02,1.12),smoothstep(385.,425.,m));
+        c=mix(c,vec3(1.18,1.40,1.36),smoothstep(525.,560.,m));
+        c=mix(c,vec3(.74,.80,1.75),smoothstep(690.,722.,m));
+        c=mix(c,vec3(1.12,1.18,.98),smoothstep(872.,905.,m));
+        c=mix(c,vec3(1.02,.72,1.18),smoothstep(1105.,1160.,m));
+        return c;}
+      `;
+      sh.fragmentShader=rota+'uniform sampler2D uCila45; uniform float u45M,u45T;\n'+sh.fragmentShader.replace('void main() {',GLSL45+BOLGE+'\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
+        {
+        vec3 ham=vHam45,renk45=diffuseColor.rgb`+(col&&(tur===3||tur===7)?'*vec3(1.34,1.52,1.55)+.012':ad==='Akasya ağacı'?'*vec3(.98,1.35,1.)':'')+`;
+        vec2 ciz=vBoya45;
+        `+boya+`
         }`);
       sh.uniforms.uBoyaTas45={value:iz};
       sh.fragmentShader='uniform sampler2D uBoyaTas45;\n'+sh.fragmentShader;
     }
 
-    for(const {ad,g,uzak,golge,bitki,cift,l} of kaliplar){
+    for(const kalipO of kaliplar){
+      const {ad,g,uzak,golge,bitki,cift,l,resim}=kalipO;
       if(!l.length)continue;
-      const mal=hazirla(new T.MeshLambertMaterial({vertexColors:true,side:cift?T.DoubleSide:T.FrontSide}),bitki?{bitki,cizgi:bitki>.7?0:1}:{});
-      mal.onBeforeCompile=function(sh){
+      const mal=resim?resimMalzemesi(kalipO,saat,merkez):hazirla(new T.MeshLambertMaterial({vertexColors:true,side:cift?T.DoubleSide:T.FrontSide}),bitki?{bitki,cizgi:bitki>.7?0:1}:{});
+      if(!resim)mal.onBeforeCompile=function(sh){
         Object.assign(sh.uniforms,{u45T:saat,u45M:merkez,u45Yaya:yaya,u45R:{value:uzak},u45B:{value:bitki}});
         sh.vertexShader='uniform vec3 u45Yaya; uniform float u45T,u45M,u45R,u45B;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
           vec3 yer45=instanceMatrix[3].xyz;
@@ -1269,6 +1632,7 @@
           transformed*=w45;`);
         cilala(sh,ad);
       };
+      if(!resim)mal.customProgramCacheKey=function(){return T.Material.prototype.customProgramCacheKey.call(this)+'diyar45'+ad;};
       const o=new T.InstancedMesh(g,mal,l.length);o.name=ad;o.frustumCulled=false;
       o.castShadow=golge;o.receiveShadow=true;grup.add(o);
       o.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -1292,7 +1656,7 @@
         while(a<b){const j=(a+b)>>>1;if(l[j].m<m)a=j+1;else b=j}
         return a;
       }
-      const alan=pc?uzak:Math.min(uzak,32);
+      const alan=pc?Math.min(uzak,/Bambu|Sarmaşık/.test(ad)?62:uzak):Math.min(uzak,32);
       const secili=new Int32Array(l.length).fill(-1);
       const aralik={start:0,count:0};
       let ilk,son;
@@ -1366,6 +1730,7 @@
       saat.value=t;merkez.value=m;
       const o=DV.durum.oyuncu;
       if(o&&Number.isFinite(o.x))yaya.value.set(o.x,o.y,o.z);
+      for(const w of ufukGol)w.o.visible=abs(w.m-m)<180;
       for(let i=0;i<ufuk.length;i++){
         const {o,start,yakin,uzak}=ufuk[i],f=abs(start+20-m);
         o.visible=f<(pc?370:285);
@@ -1373,7 +1738,7 @@
       }
     }
     adim(0,0,0);
-    return {adim,grup};
+    return DV.diyar45.son={adim,grup,goller};
   }
-  DV.diyar45={kur};
+  DV.diyar45={kur,boyali};
 })();

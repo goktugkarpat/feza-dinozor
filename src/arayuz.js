@@ -425,24 +425,42 @@
       Y('M46 37 L67 10 L86 30Z', '#a7fffc') + Y('M14 35 L36 43 L47 91 L22 74Z', '#04b6b9') +
       Y('M28 21 L32 35 L45 39 L32 42 L28 58 L24 42 L10 39 L24 35Z', '#fff');
   }
+  // Oyundaki yeni yüzler: tüy taç, renkli iris, açık gülen ağız, kısa dişler, krem boğaz.
   function raptor(i) {
-    var ana = ['#ff5754','#aeed36','#c09aff'][i], golge = ['#c52749','#66bb33','#8c61db'][i];
-    return P('M28 59 Q6 53 4 34 L21 35 Q7 27 7 13 Q25 11 39 22 Q33 13 35 4 Q58 5 64 31Z', golge, 5) +
-      Y('M13 18 Q33 20 47 38 Q22 33 13 18Z', '#ffcf52') +
-      P('M24 62 Q20 29 51 24 Q76 20 83 47 Q110 47 109 67 Q107 90 80 96 Q39 105 17 85 L8 73 L21 74 L12 59Z', ana, 5) +
-      Y('M25 78 Q41 68 63 75 Q87 83 106 61 Q101 94 72 94 Q37 97 25 78Z', '#fff2bf') +
-      Y('M28 48 L43 48 L27 56Z M30 40 L36 33 L46 40Z', golge) + goz(59, 51, 17) +
-      E(40, 72, 9, 5, '#ff946c') + E(95, 58, 4, 3, M) + P('M56 74 Q79 86 105 68', null, 4) +
-      C(80, 63, 2, '#fff') + C(87, 66, 2, '#fff');
+    var ana = ['#f8503a','#97d433','#7b8cff'][i], koyu = ['#9e2943','#1d9460','#4444b1'][i], acik = ['#ff8a4d','#c9ea62','#a9c0ff'][i],
+      iris = ['#27b8bd','#7a4fc0','#f49322'][i], uc = ['#ffc831','#ff9d27','#66fff7'][i];
+    function tuy(x, y, a, w, h) {
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')">' + P('M-4 4 C' + -w + ' ' + -h * .45 + ' ' + -w * .9 + ' ' + -h + ' 0 ' + -h + ' C' + w * .9 + ' ' + -h + ' ' + w + ' ' + -h * .45 + ' 4 4Z', koyu, 4) +
+        Y('M' + -w * .52 + ' ' + -h * .82 + ' Q0 ' + -h * 1.08 + ' ' + w * .52 + ' ' + -h * .82 + ' Q0 ' + -h * .72 + ' ' + -w * .52 + ' ' + -h * .82 + 'Z', uc) + P('M0 0 V' + -h * .68, null, 2) + '</g>';
+    }
+    var tac = i === 0 ? tuy(30, 40, -72, 8, 32) + tuy(33, 35, -48, 8, 35) + tuy(39, 32, -24, 8, 34) + tuy(46, 31, -2, 8, 31) :
+      i === 1 ? tuy(31, 40, -66, 11, 33) + tuy(47, 31, 6, 10, 29) + tuy(37, 34, -28, 13, 38) :
+      tuy(26, 48, -92, 9, 27) + tuy(28, 42, -68, 9, 32) + tuy(32, 37, -45, 9, 34) + tuy(38, 34, -23, 9, 34) + tuy(46, 32, -2, 9, 31) + tuy(53, 34, 18, 8, 25);
+    return tac +
+      P('M22 60 Q10 78 14 100 H50 Q52 88 48 78Z', ana, 5) + Y('M33 82 Q29 92 31 98 H47 Q49 88 46 80Z', '#ffefc9') +
+      P('M36 72 Q62 80 97 76 Q104 80 100 87 Q92 97 68 95 Q43 93 36 72Z', ana, 5) + Y('M48 88 Q68 96 95 89 Q86 94 68 93.500 Q56 93 48 88Z', '#ffefc9') +
+      P('M38 70 Q66 74 101 68 Q100 80 94 81 Q66 86 46 80Z', '#8a2440', 3) + Y('M56 81 Q70 72 90 77 Q92 80 88 81 Q70 84 56 81Z', '#ff9aa7') +
+      P('M20 62 Q15 32 42 28 Q64 25 72 43 Q79 50 94 49 Q110 50 109 63 Q108 73 94 72 Q74 78 40 73 Q24 72 20 62Z', ana, 5) +
+      Y('M25 46 Q28 31 44 31 Q60 30 67 41 L70 49 L60 42 L56 50 L47 40 L40 48 L35 41Z', koyu) + Y('M80 54 Q94 51 103 57 Q93 55 82 59Z', acik) +
+      P('M66 73.500 L69 80 L73 73 M80 72.500 L83 79 L87 72 M94 71 L96 77 L100 70', '#fff', 2.500) +
+      E(39, 66, 7, 4, i === 2 ? '#d58be0' : '#ff9a52') + E(98, 56, 3.500, 2.500, M) + gozI(55, 50, 13, iris) + P('M44 33 Q54 28 65 34', null, 4);
+  }
+  function gozI(x, y, r, iris) {
+    return E(x, y, r, r * 1.08, '#fff', 4) + C(x + r * .12, y + r * .1, r * .76, iris) + C(x + r * .14, y + r * .12, r * .5, M) + C(x - r * .1, y - r * .22, r * .25, '#fff') + C(x + r * .36, y + r * .4, r * .1, '#fff');
   }
   function spino() {
-    return P('M7 100 Q-4 48 10 20 Q23 4 42 5 Q58 3 74 13 L74 50 L64 94Z', '#ff5362', 5) +
-      P('M10 84 L12 25 L29 70 L26 13 L44 62 L47 9 L55 45 L68 14 L66 64Z', '#ffcb42', 3) +
-      P('M9 99 Q17 76 23 47 Q27 28 43 28 L50 18 L58 29 Q68 32 68 47 Q80 57 93 52 Q112 47 111 65 Q110 86 85 87 L57 86 L48 104Z', '#18c0ba', 5) +
-      Y('M49 82 Q68 66 108 65 Q104 88 55 83 L46 101 L29 99Z', '#fff2bf') +
-      Y('M19 74 L36 79 L17 84Z M23 61 L35 67 L22 68Z', '#147196') +
-      E(37, 64, 7, 4, '#ff9652') + goz(49, 47, 13) + E(100, 59, 4, 3, M) +
-      P('M54 66 Q70 78 109 66', null, 4) + P('M68 72 L74 80 L79 73', '#fff', 2);
+    return P('M6 100 Q-5 46 12 18 Q24 3 42 5 Q60 4 72 20 L70 52 L62 94Z', '#ff9d30', 5) +
+      Y('M7 78 Q6 52 13 36 Q36 48 66 40 L64 92 L9 97Z', '#f2622e') + Y('M8 90 Q8 72 12 62 Q36 72 64 62 L62 96 L9 98Z', '#d8304f') +
+      P('M14 90 L15 22 M27 80 L29 9 M41 60 L43 8 M54 50 L57 13', null, 3) +
+      E(21, 46, 3, 5, '#ffcf4a', 2) + E(36, 40, 3, 5, '#ffcf4a', 2) +
+      '<g>' + [[-34, 34, 35], [-12, 39, 30], [12, 47, 29]].map(function (q) { return '<g transform="translate(' + q[1] + ' ' + q[2] + ') rotate(' + q[0] + ')">' + P('M-3 5 C-9 -7 -8 -18 0 -19 C8 -18 9 -7 3 5Z', '#165da2', 3.5) + '</g>'; }).join('') + '</g>' +
+      P('M22 60 Q9 80 13 104 H46 Q49 90 46 78Z', '#1fb4d8', 5) + Y('M31 80 Q27 92 28 102 H43 Q46 90 43 80Z', '#ffefc9') +
+      P('M36 70 Q66 82 102 80 Q109 85 104 90 Q88 97 66 92 Q42 88 36 70Z', '#1fb4d8', 5) + Y('M50 85 Q74 94 100 90 Q86 94 68 91 Q56 89 50 85Z', '#ffefc9') +
+      P('M38 68 Q70 74 104 72 Q104 82 100 84 Q68 86 47 78Z', '#8a2440', 3) + Y('M58 80 Q76 74 95 80 Q92 84 82 84 Q68 84 58 80Z', '#ff9aa7') +
+      P('M21 60 Q18 34 41 31 Q60 29 67 45 Q76 57 91 57 Q96 53 103 55 Q112 58 110 67 Q109 76 98 75 Q70 78 40 71 Q24 70 21 60Z', '#1fb4d8', 5) +
+      Y('M26 46 Q29 34 42 34 Q56 33 62 45 Q70 58 88 61 L72 62 L64 55 L60 60 L52 44 L42 50 L36 43Z', '#165da2') +
+      P('M62 73 L65 80 L69 74 M75 74 L78 81 L82 75 M88 75 L91 82 L95 75', '#fff', 2.5) +
+      E(37, 64, 6, 3.500, '#ff9652') + E(101, 61, 3.500, 2.500, M) + gozI(50, 50, 11.500, '#e66c1a') + P('M40 35 Q49 31 58 36', null, 4);
   }
   function hedef45() { return SON ? yuva() + cizim(15, -14, .74, kristal()) : tapinak(); }
   function tapinak() {
@@ -1006,7 +1024,7 @@
   function yolaCik() {
     if (el.bitis.classList.contains('cikiyor')) return; el.bitis.classList.add('cikiyor'); var n = DV.bolum + 1, o = D.oyuncu, k = DV.ctx.kamera.position;
     if (YENI) DV.olay('gecisKos'); else { var dx = k.x - o.x, dz = k.z - o.z, u = Math.hypot(dx, dz) || 1; DV.olay('sahneIstek', { ad: 'gecis', sure: 9, feza: { x: o.x + dx / u * (u + 1.5) + dz / u * 1.2, z: o.z + dz / u * (u + 1.5) - dx / u * 1.2 } }); }
-    if (SON) { setTimeout(function () { ust.classList.add('gidiyor'); }, 1150); setTimeout(function () { istek('baslikaDon'); ust.classList.remove('gidiyor'); }, 1450); return; }
+    if (SON) { setTimeout(function () { kartTazele(); el.baslik.classList.remove('git'); goster('baslik', true); }, 1050); setTimeout(function () { istek('baslikaDon'); }, 1900); return; } // harita sahnenin üstünde belirir, arada düz renk ekran yok
     setTimeout(function () { var y = window.DV_ACILIS && DV_ACILIS.yolKat && DV_ACILIS.yolKat(n); if (y) { void y.offsetWidth; y.classList.add('gir'); } setTimeout(function () { bolumGit(n, '1', !!y); }, y ? 900 : 0); }, 950);
   }
   function davetYeri() { var o = D.oyuncu, e = ekran(o.x, o.y + .75, o.z); if (e) el.davet.style.transform = 'translate(' + DV.kis(e.x, 90, innerWidth - 90).toFixed(1) + 'px,' + DV.kis(e.y, 90, innerHeight - 110).toFixed(1) + 'px)'; }

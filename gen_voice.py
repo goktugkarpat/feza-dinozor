@@ -25,7 +25,7 @@ Kurulum (bir kez; NVIDIA kartlı bilgisayar, ~8 GB ekran belleği): ATOLYE klas�
     dino-atolye/araclar/comfy/ComfyUI_windows_portable/python_embeded/python.exe -s dino-atolye/ses_tts/kayit.py [seçenekler]
 ATOLYE yeri: DINO_SES ortam değişkeni, yoksa <kullanıcı>/dino-atolye/ses_tts
 
-İlk üç bölümde sözler sesler/metinler.json içinde. 4 ve 5’in ayrı ses bankaları için metin ve süre kaydı sesler/metinler45.json içinde.
+İlk üç bölümde sözler sesler/metinler.json içinde. 4 ve 5’in ayrı ses bankaları için metin ve süre kaydı sesler/metinler45.json içinde; onları tools/ses45.py kaydeder.
 Hangi metnin kaydedildiği sesler/.metinler.json'da tutulur.
 Kural: "Aa", "Oo" gibi kısaltmaya benzeyen sözcük yok. "T. rex" → "Ti reks" okunur.
 """
@@ -274,7 +274,7 @@ def sureleri_yaz(metinler):
     sure45 = {}
     if os.path.isfile(ek):
         with open(ek, encoding="utf-8") as f:
-            sure45 = {k: v["sure"] for k, v in json.load(f).items()}
+            sure45 = {k: v["sure"] for k, v in json.load(f).items() if "sure" in v}
     with open(SURELER, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümlelerinin süresi (saniye). */\n")
         f.write("window.SES_SURE = {\n" + satirlar + "\n};\n")

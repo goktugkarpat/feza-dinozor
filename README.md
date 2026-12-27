@@ -63,10 +63,12 @@ Pterodaktil Feza’yı kocaman bir yanardağın karşısına bırakıyor. Yanard
 
 Yanardağdan fırlayan kristal Feza’nın çantasına düşüyor. Arkadan üç çift ayak sesi geliyor. Kızıl, Fıstık ve Boncuk peşinde!
 
-- **Etli kemiği arkana at.** Üç raptordan biri havaya sıçrayıp kemiği kapar. Yavaşlarsan yanına sokulanın burnunu gıdıklayabilirsin.
-- **Ormanda saklambaç oyna.** Kırmızı mantarlardan sek, sarmaşıklara asıl. Hangi yapraklar kıpırdıyor?
-- **Ankilozorla yol aç.** Dostuna yaprak verip sırtına bin. Kütüklere dokununca topuzlu kuyruğunu savuruyor.
-- **Kapının sırrını çöz.** Renkli okları izleyerek damalı bayraklara ulaş. Tapınaktaki şekillerin eşlerini bul. Kapı açılınca arkana bak. Raptorlar kimin ayak sesini duydu?
+- **Etli kemiği arkana at.** Üç raptordan biri havaya sıçrayıp kemiği kapar.
+- **Fıstık’ın dikenini çıkar.** Topallayarak yanına gelir, patisini uzatır. Diken çıkınca teşekkür öpücüğü hazır.
+- **Boncuk’la çekiş, Kızıl’ı uyandırma.** Boncuk çantayı merak edip çekiştirir. Kızıl’ın yanından parmak ucunda geçmek gerekir. Burnu gıdıklanırsa hapşırır!
+- **Ormanda saklambaç oyna.** Mantarlardan sek, sarmaşıklara asıl. Hangi yapraklar kıpırdıyor?
+- **Ankilozorla yol aç.** Dostuna yaprak verip sırtına bin. Topuzlu kuyruğuyla üç kütüğe vurur, her kütükte başka bir şey olur. Birinin içinde biri var!
+- **Kapının sırrını çöz.** Yolda üst üste çıkmış üç meraklıyı okşa. Sonra kapının üstünde parlayan şeklin eşine dokun.
 
 | Kızıl, Fıstık ve Boncuk | Zırhlı yol arkadaşı |
 |---|---|
@@ -75,12 +77,14 @@ Yanardağdan fırlayan kristal Feza’nın çantasına düşüyor. Arkadan üç 
 
 ### 5 · Kumların Kralı
 
-Spinozor kanyonun girişinde Feza’nın peşine düşüyor. Gökkuşağı renkli yelkeni bir sağa bir sola yatıyor. Balığı geriye atınca Spinozor yavaşlıyor. Çantandaki kristali neden bu kadar istiyor?
+Kapının arkasında kocaman bir çöl var. Yolda da dev yelkenli bir Spinozor! Feza’nın peşinden geliyor, balığı görünce yavaşlıyor. Çantadaki kristale neden hep öyle bakıyor?
 
-- **Kumda sörf yap.** Kabuğa dokun, renkli rampalardan havalan. Dönen rüzgârı yakala.
-- **Fosil yolunu geç.** Dev kemerlerin arasındaki renkli ayak izlerine bas.
+- **Koca burunla tanış.** Spinozor Feza’yı koklar, burnundan balon çıkarır, sonra bir hapşırır ki herkes sırılsıklam olur.
+- **Kumda sörf yap.** Kabuğa dokun, renkli rampalardan havalan. Vahaya varınca Spinozor’un yelkenine su sıçrat ve renklerini ortaya çıkar.
+- **Fosil yolunu geç.** Dev kemerlerin arasındaki renkli izlere bas, çanlara dokunup Spinozor’u dans ettir.
+- **Fırtınada saklan.** Kum uçuşunca Spinozor yelkenini siper eder. Dokundukça onun arkasında ilerlersin.
 - **Kristalleri dinle.** Mağarada hangi kristallerin sırayla parladığını hatırla, sonra aynı sırayla dokun.
-- **Kumları süpür.** Parmağınla kumların altındaki sürprizleri ortaya çıkar. Uzun boyunlu dinozora bir dal taze yaprak uzat.
+- **Dev ayak izinde zıpla, kumları süpür.** İzin sahibi uzakta değil. Kumun altından da sürprizler çıkıyor.
 - **Gün batımında yarış.** Raptorlarla yuvaya ulaş, kristali yerine koy ve gökyüzüne dokun.
 
 | Kum tepelerinde sörf | Dev fosillerin arasında |

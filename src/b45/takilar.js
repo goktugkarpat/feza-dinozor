@@ -49,11 +49,11 @@ function kur(c){
  vol.frustumCulled=false;vol.instanceMatrix.setUsage(T.DynamicDrawUsage);vol.count=0;g.add(vol);
  const color=new T.Color(),rnd=DV.rasgele(993);
  vol.setColorAt(0,color);
- function puf(pos,n=14,col=0xffc937,k=1){
+ function puf(pos,n=14,col=0xffc937,k=1,boy=1){
   for(let i=0;i<n;i++){
    const a=rnd()*2*PI,r=(.51+2.2*rnd())*k;
    if(parcalar.length>=max)parcalar.shift();
-   parcalar.push({x:pos.x,y:pos.y,z:pos.z,vx:cos(a)*r,vy:(.88+rnd()*3.24)*k,vz:sin(a)*r,s:.05+.118*rnd(),age:0,omur:.54+.7*rnd(),col:col||(renkler[i%7])});
+   parcalar.push({x:pos.x,y:pos.y,z:pos.z,vx:cos(a)*r,vy:(.88+rnd()*3.24)*k,vz:sin(a)*r,s:(.05+.118*rnd())*boy,age:0,omur:.54+.7*rnd(),col:col||(renkler[i%7])});
   }
  }
  function renk(dt){
@@ -61,12 +61,28 @@ function kur(c){
    for(let i=parcalar.length-1;i>=0;i--){
     let p=parcalar[i];p.age+=dt;
     if(p.age>p.omur){parcalar.splice(i,1);continue}
-    const a=p.age,d=p.s*(1-a/p.omur);
-    obj.position.set(p.x+p.vx*a,p.y+p.vy*a-2.6*a*a,p.z+p.vz*a);
+    obj.position.set(p.x+p.vx*p.age,p.y+p.vy*p.age-2.6*p.age*p.age,p.z+p.vz*p.age);
+    // Kameraya yaklaşan parça küçülür, dibine gelen hiç çizilmez; ekranı kapatmasın.
+    const a=p.age,uz=obj.position.distanceTo(c.kamera.position),yk=Math.max(0,Math.min(1,(uz-1.6)/3.4));if(yk<=0)continue;
+    const d=Math.min(p.s*yk,uz*.024)*(1-a/p.omur);
     obj.rotation.set(a*4,i*.89,a*6);obj.scale.set(d,d*2.3,d);obj.updateMatrix();
     vol.setColorAt(j,color.setHex(p.col));vol.setMatrixAt(j++,obj.matrix)
    }
    vol.count=j;vol.visible=j>0;if(j){vol.instanceMatrix.needsUpdate=true;vol.instanceColor.needsUpdate=true}
+ }
+ // Sevgi kalpleri: yüze dönük, usulca yükselir.
+ const ks=new T.Shape();ks.moveTo(0,-.5);ks.bezierCurveTo(-.9,.1,-.55,.75,0,.32);ks.bezierCurveTo(.55,.75,.9,.1,0,-.5);
+ const kg=new T.ExtrudeGeometry(ks,{depth:.12,bevelSize:.08,bevelThickness:.08,bevelSegments:2,steps:1,curveSegments:8});kg.center();
+ const km=new T.MeshLambertMaterial({color:0xff5f97,emissive:0xff5f97,emissiveIntensity:.35});DV.goruntu.hazirla(km,{cizgi:.6,lekesiz:true});
+ const kalpler=[],kv=new T.InstancedMesh(kg,km,24);kv.frustumCulled=false;kv.instanceMatrix.setUsage(T.DynamicDrawUsage);kv.count=0;kv.visible=false;g.add(kv);
+ function kalp(pos,n=3,boy=.13){for(let i=0;i<n;i++){if(kalpler.length>=24)kalpler.shift();kalpler.push({x:pos.x,y:pos.y,z:pos.z,a:-.13*i,f:rnd()*6.3,s:boy*(.7+.6*rnd()),r:.12+.2*rnd()})}}
+ function kalpAdim(dt){
+  let j=0;
+  for(let i=kalpler.length-1;i>=0;i--){const p=kalpler[i];p.a+=dt;if(p.a>1.7){kalpler.splice(i,1);continue}if(p.a<=0)continue;
+   const u=p.a/1.7,d=p.s*DV.yum(0,.16,u)*(1-DV.yum(.72,1,u));
+   obj.position.set(p.x+p.r*sin(p.f+p.a*2.2),p.y+.72*u+.1*u*u,p.z+p.r*cos(p.f+p.a*1.7));
+   obj.quaternion.copy(c.kamera.quaternion);obj.rotateZ(.28*sin(p.f+p.a*4));obj.scale.setScalar(d);obj.updateMatrix();kv.setMatrixAt(j++,obj.matrix)}
+  kv.count=j;kv.visible=j>0;if(j)kv.instanceMatrix.needsUpdate=true
  }
  function topla(i){
   if(DV.durum.meyve.renkler[i])return;
@@ -86,7 +102,7 @@ function kur(c){
    if(r.on){u.position.y+=.84*cerca;u.scale.setScalar(.79*aciklik*aciklik)}else u.scale.setScalar(aciklik);p.rotation.y=(r.on?PI:0)+sin(t*2.2+i)*.39;p.rotation.z=.125*sin(t*3.6);
    if(Math.abs(l)<1.28&&Math.abs(o.d-e.d)<(o.hal==='bin'||o.hal==='suzul'?3.3:2.08))topla(i)
   }
-  renk(dt)
+  renk(dt);kalpAdim(dt)
  }
  function kare(x){
    const pos=v.copy(x).project(c.kamera);return {x:(1+pos.x)*innerWidth*.5,y:(1-pos.y)*innerHeight*.5,z:pos.z}
@@ -101,8 +117,8 @@ function kur(c){
   ipucu.style.display='block';ipucu.style.transform='translate('+(q.x-42)+'px,'+(q.y-42)+'px) scale('+(1+.084*sin(t*5))+')';
   ipucu.lastChild.lastChild.setAttribute('transform','translate(0 '+(7*cos(t*5))+')')
  }
- DV.on('sifirla',()=>{parcalar.length=0;isaret(null)});
- return {g,kap,kristal,puf,adim,ekle,yeni,grup,kutu,top,cub,uc,isik,kare,isaret,topla,yedi,renkler};
+ DV.on('sifirla',()=>{parcalar.length=kalpler.length=0;isaret(null)});
+ return {g,kap,kristal,puf,kalp,adim,ekle,yeni,grup,kutu,top,cub,uc,isik,kare,isaret,topla,yedi,renkler};
 }
 DV.takilar45={kur};
 })();

@@ -1236,7 +1236,7 @@
   }
   /* prosedürel üst gövde: mantarda kollar iki yana açık; meyve atarken sağ kol omuzdan arkaya savrulur, göğüs ve baş geriye döner */
   var sus = 0, asil = 0;
-  function parmakUcu(hal) { return !IKI && DR.mod === 'gizlilik' && (DR.trex.hal === 'uyu' || KN.git) && !IS.ad && !A.var && hal !== 'kay' && hal !== 'zipla' && hal !== 'yuvarlan'; } // anne uyuyor: tatlı tatlı parmak ucunda
+  function parmakUcu(hal) { if (DV.bolum >= 4) { var u45 = DV.yaris45 && DV.yaris45.sahnePoz; return !!(u45 && u45.parmakUcu) && (hal === 'yuru' || hal === 'dur'); } return !IKI && DR.mod === 'gizlilik' && (DR.trex.hal === 'uyu' || KN.git) && !IS.ad && !A.var && hal !== 'kay' && hal !== 'zipla' && hal !== 'yuvarlan'; } // anne uyuyor: tatlı tatlı parmak ucunda
   function kolYonu(ust, alt, x, y, z, w) { // üst kolu gövde eksenlerinde (x,y,z) yönüne çevir (+x = Feza'nın solu)
     if (!ust || !alt || w < 0.01) return; grup.updateMatrixWorld(true);
     ust.getWorldPosition(vA); alt.getWorldPosition(vB).sub(vA).normalize(); vC.set(x, y, z).normalize().transformDirection(grup.matrixWorld);
@@ -1327,6 +1327,25 @@
   }
   // Hortum: rüzgârı karşıla, yüksel, tek elle göğe uzan, iki kolla dengelen.
   // Dönüşün her orta noktasında yüz kameraya döner. Hareket, uçuşun gerçek yüzdesiyle ilerler.
+  // Yakın sahneler (src/b45/sahneler45.js): çömelme, uzanma, gövdeyi verme, elleri gerçek bir noktaya değdirme.
+  var SP45={cok:0,uz:0,R:0,L:0,egim:0,yat:0,tR:null,tL:null};
+  function sahnePoz45(p,dt) {
+    if(!SP45.tR){SP45.tR=new THREE.Vector3();SP45.tL=new THREE.Vector3()}
+    var hiz=ANI?999:9;
+    SP45.egim=yaklas(SP45.egim,p&&p.egim||0,hiz,dt);SP45.yat=yaklas(SP45.yat,p&&p.yat||0,hiz,dt);
+    if(Math.abs(SP45.egim)+Math.abs(SP45.yat)>.002){grup.rotation.x+=SP45.egim;grup.rotation.z+=SP45.yat}
+    for(var i=0;i<2;i++){
+      var y=i?'L':'R',h=p&&p['el'+y],s=i?1:-1,t=SP45['t'+y];
+      if(h){if(SP45[y]<.05)t.copy(h);else t.lerp(h,1-Math.exp(-22*dt))}
+      SP45[y]=yaklas(SP45[y],h?1:0,h?8:7,dt);
+      if(SP45[y]>.01&&KEM['el_'+y]){
+        // Bilek hedefin bir avuç gerisinde durur: değen yer parmaklardır.
+        KEM['kol_'+y].getWorldPosition(kV);kP.copy(t);
+        kV.sub(kP);var u=kV.length();if(u>.01)kP.addScaledVector(kV,Math.min(.075,u*.4)/u);
+        kolUzan(KEM['kol_'+y],KEM['onkol_'+y],KEM['el_'+y],kP,s*.8,-.75,-.25,SP45[y]);
+      }
+    }
+  }
   function esinti45(r) {
     var u=r.ucusPay, yan=r.ucusYan, bahar=yum(0,.063,u)*(1-yum(.90,1,u));
     if(!bahar)return;
@@ -1915,7 +1934,8 @@
         if(!r.vurus)r.kutlaVur=false;
       }
       r.oncekiHal=h;
-      canlandir(dt,h);tabanDestegi45(h); O.hal=h;if(r.final)yavruSev45(r);
+      var sp45=r.sahnePoz||null;if(sp45||SP45.cok>.001){SP45.cok=yaklas(SP45.cok,sp45&&sp45.comel?1:0,7,dt);SP45.uz=yaklas(SP45.uz,sp45&&sp45.uzat?1:0,7,dt);YM.cok=SP45.cok;YM.uzat=SP45.uz}
+      canlandir(dt,h);if(sp45||SP45.R+SP45.L+Math.abs(SP45.egim)>.01)sahnePoz45(sp45,dt);tabanDestegi45(h); O.hal=h;if(r.final)yavruSev45(r);
       if(h==='asili')asiliPoz(DV.yum(0,.72,DV.yaris45.salGuc||0));
       if(h==='suzul')esinti45(r);
       if(r.dur==='bitir'&&r.bek>2.04&&r.bek<3.92&&KEM.gogus){
@@ -1925,7 +1945,7 @@
       }
       grup.updateMatrixWorld(true);
     },
-    guncelle: DV.bolum>=4 ? null : guncelle, hapsir: yuvarlanBasla, isinla: function (m, d) { isinla(m, d); isinSon = true; }, kucakYeri: kucakYeri, stegoKucak: stegoKucak, jest: jest, ic: { OTY: OTY, ZP: ZP, KCK: KCK, BN: BN, HK: HK, IZ: IZ, UST: UST, oto: function (ac, cocuk, tohum, sabit) { OTO = ac; B.sabit = sabit; COCUK = cocuk; rnd = DV.rasgele(tohum || 7); B.t = 0; birak(); }, zemin: zemin, S: S, A: A, G: G, UY: UY, IS: IS, HIZ: HIZ, KN: KN, AT: AT, GZ: GZ, DVL: DVL, TEK: TEK, KL: KL, KEM: KEM, DAIRE: DAIRE, KPR: KPR, KT: KT, YR: YR, KR: KR, KU3: KU3, AY: AY },
+    guncelle: DV.bolum>=4 ? null : guncelle, hapsir: yuvarlanBasla, isinla: function (m, d) { isinla(m, d); isinSon = true; }, kucakYeri: kucakYeri, stegoKucak: stegoKucak, jest: jest, ic: { tekOynat: tekOynat, OTY: OTY, ZP: ZP, KCK: KCK, BN: BN, HK: HK, IZ: IZ, UST: UST, oto: function (ac, cocuk, tohum, sabit) { OTO = ac; B.sabit = sabit; COCUK = cocuk; rnd = DV.rasgele(tohum || 7); B.t = 0; birak(); }, zemin: zemin, S: S, A: A, G: G, UY: UY, IS: IS, HIZ: HIZ, KN: KN, AT: AT, GZ: GZ, DVL: DVL, TEK: TEK, KL: KL, KEM: KEM, DAIRE: DAIRE, KPR: KPR, KT: KT, YR: YR, KR: KR, KU3: KU3, AY: AY },
     basYeri: function (v) { if (KEM.bas) { KEM.bas.getWorldPosition(v); v.y += 0.12; } else v.set(S.x, S.y + 1, S.z); return v; }
   });
 })();

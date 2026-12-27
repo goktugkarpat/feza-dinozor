@@ -5,7 +5,7 @@
   function kur(ctx,F,can){
     DV.oyma45.hazirla(F,false);
     const g=F.grup(F.g),v=new T.Vector3(),c=new T.Color(),b=new T.Object3D(),rnd=DV.rasgele(2653);
-    const mal=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+    const mal=DV.diyar45.boyali(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
     let p=[],idx=[],ren=[];
     function nokta(x,y,z,h){
       p.push(x,y,z);c.setHex(h);ren.push(c.r,c.g,c.b);
@@ -23,7 +23,7 @@
     function asmaBahceleri(){
       const orman=F.grup(g),yerler=[],say=DV.rasgele(75396),pc=!!DV.pc;
       const uzak=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
-      DV.goruntu.hazirla(uzak,{cizgi:.55,lekesiz:true,sis:.85,tarama:false});
+      DV.goruntu.hazirla(uzak,{cizgi:.55,lekesiz:true,sis:.85,tarama:false});DV.diyar45.boyali(uzak,.35);
       const gunes=0xffb529,sari=0xffec75,su=0x22cfae,deniz=0x116171,tas=0x567397,mavi=0x7ca5b3,
         orum=0x64352b,agac=0x974932,sap=0xc17a3b,dip=0x155c4a,yesil=0x50b53a,filiz=0xb3e42d,
         gul=0xed3274,lav=0xa352eb,kizil=0xed502f,bal=0xff9031,krem=0xffe6ad;
@@ -827,22 +827,24 @@
         if(!bas)a.bak=etkin?S(0,.49,dongu)*(1-S(.82,1.48,dongu)):0;
         const bak=a.bak*(1-S(0,.41,yas));
         if(bas&&bas!==a.son){a.son=ipucu=bas;F.isaret(null)}
-        if(can&&zaman>=0&&m<600&&acildi<0&&git<1){
+        if(can&&zaman>=0&&m<600&&acildi<0&&t-zaman<3.2){
           r.saklaPoz=true;
           const aktor=can[isim[a.oyun]],u=aktor.grup;
           u.visible=true;
           const kac=S(.08,1.15,t-zaman),adim=sin(kac*PI),hop=sin(PI*S(.065,.79,yas));
           const uzak=1.64-.32*ac,n=a.kok.rotation.y;
-          const z=-a.m-uzak*cos(n)-(i===1?1.22:.38)*kac;
-          const x=DV.kar(a.kok.position.x-uzak*sin(n),Y.egri(-z)+(i===0?-4.26:i===1?3.07:4.82),kac);
+          // Bulunan üçü Feza'nın iki yanından geçip arkaya, kadraj dışına koşar; göz önünde kaybolmaz.
+          const gk=t-zaman-.62-.12*i,gz=gk>0?gk*gk/(gk+.35)*6.4:0,gd=S(0,.5,gk);
+          const z=-a.m-uzak*cos(n)-(i===1?1.22:.38)*kac+gz;
+          const x=(i===0?-1:1)*.5*gd+DV.kar(a.kok.position.x-uzak*sin(n),Y.egri(-z)+(i===0?-4.26:i===1?3.07:4.82),kac);
           const esne=.82+.18*Math.max(ac,bak)-.083*sin(PI*ac);
           const son=etkin&&r.sonra?sin(PI*S(.41+.09*i,1.07+.09*i,1.28-r.sonra)):0;
           const zip=Math.max(.72*hop,.53*sevinc,.89*bak,.47*son);
           u.position.set(x,Y.yukseklik(x,z)+zip+.47*adim,z);
-          u.rotation.set(0,PI+n+(i===0?-1:1)*kac*1.86+(1-i)*S(1.16,1.84,t-zaman)*1.5+.12*sin(t*2+i),.094*sin(PI*ac)*(i-1));
+          u.rotation.set(0,PI+n*(1-gd)+(i===0?-1:1)*kac*1.86*(1-gd)+.12*sin(t*2+i),.094*sin(PI*ac)*(i-1));
           u.scale.set(.93,.94*esne,.93);
           const poz=bas?zip>.19?'zipla':a.oyun===0?'selam':a.oyun===1?'mutlu':'gulumse':bak>.19?'sasir':'otur';
-          aktor.adim(t,adim*3.8,etkin?poz:'normal',etkin?bakis:false);
+          aktor.adim(t,Math.max(adim*3.8,6*gd),etkin?poz:'normal',etkin?bakis:false);
         }
         if(!a.kok.visible)continue;
         if(!el){a.it*=Math.exp(-9*dt);a.buk*=Math.exp(-9*dt)}

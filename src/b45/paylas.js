@@ -25,7 +25,7 @@ function kur(F,can){
      a.dolum=t+dolum
    }
    // Koşu, sörf ve hız şeridinde son lokma da kamera değişmeden ulaşsın.
-   const hiz=r.surf?8.4:r.m>970?6.55:B&&r.m>326&&r.m<525?8.25:4.2;
+   const hiz=r.surf?8.4:r.m>970?6.55:B&&r.m>326&&r.m<525?8.25:B?5.6:4.2;
    const asma=B&&r.m>332&&r.m<514&&((r.m-329)%50)>7.5&&((r.m-329)%50)<34.6;
    const izin=aktif&&!asma&&!r.salGuc&&bolge[1]-r.m>max(9.5,hiz*1.87);
    const yakin=on&&DV.kamera.on>.55;

@@ -7,7 +7,7 @@
     const pc=!!DV.pc,r=DV.rasgele(1376887),kok=new T.Group(),renk=new T.Color();
     kok.name='Kanyonun sakinleri';sahne.add(kok);
     const bolge=[],hareket=[],mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-    DV.goruntu.hazirla(mat,{cizgi:1,sis:.91});
+    DV.goruntu.hazirla(mat,{cizgi:1,sis:.91});DV.diyar45.boyali(mat,.4,.24);
     const gece=0x35233e,al=0x752637,kizil=0xb63a23,tar=0x974422,kehribar=0xff942d,
       kil=0xe7612c,kum=0xfbb45d,sari=0xffdc44,krem=0xffecae,ak=0xfffae5,
       lac=0x17475a,cam=0x31c5b0,deniz=0x19796d,yesil=0x59ab56,

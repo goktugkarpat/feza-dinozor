@@ -9,7 +9,7 @@
     let pos=[],idx=[],ren=[];
     const altin=0xffac28,bal=0xffd460,akuamarin=0x45e2ca,yesim=0x12666b,
       tas=0x416878,koyu=0x25395a,acik=0x72a493,kum=0xe8aa60,krem=0xffe3a4,kem=0xfff2c6;
-    const mal=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+    const mal=DV.diyar45.boyali(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
     function kapa(ad,grup,golge=true,m=mal){
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
       g.setAttribute('color',new T.Float32BufferAttribute(ren,3));g.setIndex(idx);g.computeVertexNormals();

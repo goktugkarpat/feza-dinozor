@@ -111,7 +111,7 @@
     mesh.setAttribute('color',new T.Float32BufferAttribute(renk,3));
     mesh.setIndex(ind.concat(isikli));mesh.addGroup(0,ind.length,0);mesh.addGroup(ind.length,isikli.length,1);mesh.computeVertexNormals();
     const boyali=new T.MeshLambertMaterial({vertexColors:true});
-    DV.goruntu.hazirla(boyali,{lekesiz:true});
+    DV.goruntu.hazirla(boyali,{lekesiz:true});DV.diyar45.boyali(boyali,.6,.62);
     const parlak=new T.MeshBasicMaterial({vertexColors:true});
     DV.goruntu.hazirla(parlak,{lekesiz:true,cizgi:.56});
     // İnce dallar iki yönden de gölge verir. Yelkenle aynı hazır gölge programı kullanılır.
@@ -135,7 +135,7 @@
     yumurta.name='Yelkenlinin yumurtası';yumurta.position.set(ex,ey,ez);
     // Tek kesiti komşu parçalar da kullanır. Açılınca bal rengi iç ve kalın kırık kenarı görünür.
     const dis=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x412008});
-    DV.goruntu.hazirla(dis,{lekesiz:true,cizgi:.75});dis.shadowSide=T.DoubleSide;
+    DV.goruntu.hazirla(dis,{lekesiz:true,cizgi:.9});DV.diyar45.boyali(dis,.34,.7);dis.shadowSide=T.DoubleSide;
     const catlak=a=>.174+.129*(2/PI)*Math.asin(sin(14*a))+.046*sin(9*a)-.074*cos(a);
     const yaricap=y=>.715*cos(y)*(1-.136*sin(y));
     const parcaciklar=[];
@@ -322,7 +322,62 @@
       e.boy=boy*uz*Math.tan(k.fov*PI/360);e.t=s;e.renk=sira*3%7;e.sekil=sira%3;
       sira++;sonAt=s;efekt('isik',otomatik?.23:.36,.89+.08*e.sekil);
     }
+    /* Kavuşma: yavru dev burna koşar, burun buruna gelirler, dostlar tek tek sevinir. */
+    const KAV=12.6,kA=V(),kB=V(),kC=V(),bY=V(),bN=V();let kSon=-1,hop=-9;
+    const yon2=(x,z)=>Math.atan2(-x,-z);
+    function kalpSac(p,n,boy){F.kalp(p,n,boy)}
+    function kavusma(dt,r){
+      const u=r.kavus,Y=DV.yol,m=can.minik,sp=can.spino,an=z=>u>=z&&u-dt<z,O=DV.durum.oyuncu;
+      const koy=(x,mm,d,hiz,yon,poz,hd,olc,h)=>{const g=x.grup;g.visible=true;Y.dunya(mm,d,g.position);g.position.y+=h||0;g.rotation.set(0,yon,0);g.scale.setScalar(olc);x.adim(r.t,hiz,poz,hd)};
+      // Yavru Feza'nın yanından dev burna koşar.
+      const k=S(1.9,3.5,u),mm=1298.55+.75*k,d=-.6-1.85*k,hz=1.5*sin(PI*k);
+      Y.dunya(1302.7,-7.9,kA);Y.dunya(mm,d,kB);const yY=yon2(kA.x-kB.x,kA.z-kB.z),yS=yon2(kB.x-kA.x,kB.z-kA.z);
+      const zip=max(0,sin(PI*S(0,.5,r.t-hop)))*.42+(u<1.8?.10*abs(sin(u*9)):0)+(u>4.6&&u<6?.16*abs(sin((u-4.6)*8)):0);
+      m.nokta('bas',bY);sp.nokta('burun',kC);
+      const bak=u<1?O:kC;
+      koy(m,mm,d,hz,yY+(1-S(.5,1.3,u))*1.9,u>3.4?'gulumse':'mutlu',{x:bak.x,y:bak.y+(u<1?1:0),z:bak.z},.26,zip);
+      m.grup.updateMatrixWorld(true);m.nokta('burun',kB);bN.copy(kB);
+      koy(sp,1302.7,-7.9,0,yS,u<1.5?'sasir':u<6.4?'kokla':'mutlu',kB,.86,0);
+      // Burunlar değer ama iç içe geçmez: dev, taşan pay kadar geride durur.
+      sp.grup.updateMatrixWorld(true);sp.nokta('burun',kC);
+      {const nx=-sin(yS),nz=-cos(yS),ara=(bN.x-kC.x)*nx+(bN.z-kC.z)*nz,tas=max(0,.5-ara);sp.grup.position.x-=nx*tas;sp.grup.position.z-=nz*tas;sp.grup.updateMatrixWorld(true)}
+      m.nokta('bas',bY);sp.nokta('burun',kC);r.kavusYer=bY;r.kavusAra=bN.distanceTo(kC);
+      // Raptorlar öbür yanda sıralanır, sonra sırayla zıplar.
+      ['kizil','fistik','boncuk'].forEach((n,i)=>{const M=[1299.3,1300.6,1302][i],D2=[3,3.9,4.6][i],q=u-6.2,f=(q*1.25+i*.33)%1,z=q>0?.62*sin(PI*min(1,f*1.7)):0;
+        Y.dunya(M,D2,kA);koy(can[n],M,D2,0,yon2(bY.x-kA.x,bY.z-kA.z),q>0?(f<.6?'zipla':'alkis'):u<3.5?'bak':'gulumse',bY,.76,max(0,z))});
+      if(an(.12))DV.olay('soz',{ad:'vkiminmis'});
+      if(an(.5))efekt('cikMerak',.8);
+      if(an(3.55)){efekt('kavus',.8);DV.olay('soz',{ad:'vburunburuna'})}
+      for(const z of [3.6,4.3,5,5.7])if(an(z)){kA.lerpVectors(bY,kC,.5);kA.y+=.25;kalpSac(kA,4,.16)}
+      if(an(4.2))efekt('mirilti',1);
+      if(an(4.7)){efekt('cikSevin',.9);DV.yuz?.iste?.('hayran',1,3)}
+      if(an(6.6)){DV.olay('soz',{ad:'vsevindiler'});efekt('kukreYavru',.35);DV.yuz?.iste?.('kahkaha',1,3)}
+      if(an(8.6))efekt('sevin1',.8);if(an(10.25)){DV.yuz?.iste?.('kahkaha',1,2.4);DV.moduller.oyuncu.jest('gidik',1.6)}if(an(10.9))DV.moduller.oyuncu.ic.tekOynat?.('sevin',1.5,1);
+      // Dostlar: T. rex yaylanır, raptorlar sırayla zıplar, kanatlı taklalar atar.
+      if(u>6.2){
+        const q=u-6.2,T1=can.trex?.grup,s1=can.stego?.grup,p1=can.ptero?.grup;
+        if(T1){T1.position.y+=.32*abs(sin(q*4.2));T1.rotation.z=.07*sin(q*4.2);T1.rotation.y+=.22*sin(q*2.1)}
+        if(s1){s1.position.y+=.16*abs(sin(q*5+1));s1.rotation.z=.06*sin(q*5+1)}
+        if(p1){p1.position.y+=.9*sin(q*1.7);p1.rotation.z=.45*sin(q*2.3)}
+      }
+      kSon=u;return u<KAV
+    }
+    function kavusKamera(r,goz,hedefK,cam,dt){
+      const u=r.kavus,Y=DV.yol,cek=u<2.7?0:u<6.3?1:u<8.2?2:u<10.2?3:4,kes=cek!==r.kavusCek;r.kavusCek=cek;let f=46;
+      if(cek===0){Y.dunya(1295.9+.12*u,2.2,kA);kA.y+=.72;Y.dunya(1301.2,-4.4,kB);kB.y+=2.0;f=58}
+      else if(cek===1){Y.dunya(1296.1+.1*(u-2.7),-4.1,kA);kA.y+=1.15;kB.copy(bY);kB.y+=.28;Y.dunya(1300,-3.2,kC);kB.lerp(kC.setY(kB.y),.35);f=46-1.2*(u-2.7)}
+      else if(cek===2){Y.dunya(1299.6,2.1,kA);kA.y+=1.9;Y.dunya(1307,5,kB);kB.y+=3.0+.2*sin(u);f=62}
+      else if(cek===3){Y.dunya(1296.1,1.1,kA);kA.y+=1.15;kB.set(0,0,0);let n=0;for(const a of ['kizil','fistik'])if(can[a].grup.visible){kB.add(can[a].grup.position);n++}if(n)kB.multiplyScalar(1/n);kB.y+=1.0;f=48}
+      else{const O=DV.durum.oyuncu;kA.set(O.x+2.2*sin(O.yon-.1),O.y+1.12,O.z+2.2*cos(O.yon-.1));kB.set(O.x,O.y+.95,O.z);f=42}
+      const w=1-Math.exp(-3*dt);if(kes){goz.copy(kA);hedefK.copy(kB);cam.fov=f}else{goz.lerp(kA,w);hedefK.lerp(kB,w);cam.fov+=(f-cam.fov)*w}
+      goz.y=max(goz.y,Y.yukseklik(goz.x,goz.z)+.3);const en=innerWidth/innerHeight;if(en<1.3)cam.fov=2*Math.atan(Math.tan(f*PI/360)*1.3/en)*180/PI;
+      return kes
+    }
     function dokun(r,x,y,bas){
+      if(r.kavus>0&&r.kavus<KAV){
+        if(bas&&r.t-hop>.45){hop=r.t;efekt('cikSevin',.7,1+.1*sin(r.t*7));if(r.kavusYer){kA.copy(r.kavusYer);kA.y+=.3;kalpSac(kA,5,.17)}}
+        return true;
+      }
       if(!r.final||r.bitti||DV.durum.durdu||r!==ayni)return true;
       const s=r.final;
       if(s<1.65)return true;
@@ -488,7 +543,7 @@
       if(son>=2.8&&eski<2.8){v.copy(g.position);v.x+=ex;v.y+=1.73;F.puf(v,14,0,.89);}
       eski=son;parilti.count=n;parilti.instanceMatrix.needsUpdate=true;
     }
-    return {adim,dokun};
+    return {adim,dokun,kavusma,kavusKamera,KAV};
   }
   DV.sonyuva45={kur};
 })(window.DV,THREE);

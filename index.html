@@ -22,7 +22,7 @@
 <script>
 /* Bölümden bölüme geçiş: yol resmi sayfa ilk kez çizilmeden gelir, zemin de o manzaranın renkleridir. Yoksa arada ekran bir an kararır. */
 try { if (sessionStorage.getItem('feza-dinozor-basla')) (function (b) {
-  var z = ['#c2cfbb,#b3b97b,#b1b566,#bad356,#dad05f,#edcb76,#f3c387', '#81b8e5,#8ebfb4,#8dbe93,#a3d460,#d3d45a,#efcc82,#f4c991', '#84c9e9,#bad0ca,#b1bf8f,#a0d763,#b1ce53,#cdca5a,#e4c46e', '#7261d6,#71719a,#3f677c,#7a8e80,#a29e91,#bda1a2,#c9a4ab', '#c195c5,#c98475,#b2664d,#bd734c,#d98854,#d78f61,#d29368'][b - 1]; if (!z) return;
+  var z = ['#c2cfbb,#b3b97b,#b1b566,#bad356,#dad05f,#edcb76,#f3c387', '#81b8e5,#8ebfb4,#8dbe93,#a3d460,#d3d45a,#efcc82,#f4c991', '#84c9e9,#bad0ca,#b1bf8f,#a0d763,#b1ce53,#cdca5a,#e4c46e', '#6d6bc8,#6b7a92,#466b7b,#74986e,#9fb07a,#c0b98e,#d4ba9f', '#cd96c0,#d6928c,#b4796e,#e4a982,#f9c08d,#f9c18c,#f3be8a'][b - 1]; if (!z) return;
   document.write('<style>html, body { background: linear-gradient(' + z + ') !important; }</style><script src="model/yol' + b + '.js"><\/script>');
 })(+(new URLSearchParams(location.search).get('bolum') || sessionStorage.getItem('feza-dinozor-bolum') || 1)); } catch (e) { }
 </script>
@@ -42,7 +42,7 @@ try { if (sessionStorage.getItem('feza-dinozor-basla')) (function (b) {
       ['src/b3/dunya3', 'src/yuz', 'src/oyuncu', 'src/b3/yavru3', 'src/b3/stego', 'src/b3/dostlar3', 'src/selam']),
     ['src/cevre', 'src/meyve', 'src/gokkusagi', 'src/atmosfer', x('src/senaryo', 'src/b2/senaryo2', 'src/b3/senaryo3'), 'src/kamera', 'src/pencere', 'src/efekt'], x([], [], ['src/b3/patlama']), ['sesler/sureler', 'src/ses', 'src/arayuz']);
   if (B>=4) L = ['src/acilis','lib/three','model/feza','model/feza_klip','src/cekirdek','src/b45/yol','src/goruntu','src/yuz','src/oyuncu','src/gokkusagi']
-    .concat(B===4?['src/yanardag','src/b45/sarmasik']:['model/trex','model/trex_klip','model/ptero','model/ptero_klip','model/stego','model/stego_klip','model/dostlar','src/b45/dost','src/b45/kum','src/b45/izler','src/b45/kanyon'], ['src/b45/diyar','src/b45/canlilar','src/b45/kemer','src/b45/takilar','src/b45/oyuncular','src/b45/oyma','src/b45/yuva','src/b45/sonyuva','src/b45/orman','src/b45/meyveler','src/b45/damali','src/b45/adimlar','src/b45/paylas','src/b45/yaris','sesler/sureler','src/ses','src/arayuz']);
+    .concat(B===4?['src/yanardag','src/b45/sarmasik']:['model/trex','model/trex_klip','model/ptero','model/ptero_klip','model/stego','model/stego_klip','model/dostlar','src/b45/dost','src/b45/kum','src/b45/izler','src/b45/kanyon'], ['src/b45/diyar','src/b45/canlilar','src/b45/kemer','src/b45/takilar','src/b45/oyuncular','src/b45/oyma','src/b45/yuva','src/b45/sonyuva','src/b45/orman','src/b45/meyveler','src/b45/damali','src/b45/adimlar','src/b45/paylas','src/b45/sahneler45','src/b45/sahneler'+B]).concat(B===4?['src/b45/kutukler45']:[],['src/b45/yaris','sesler/sureler','src/ses','src/arayuz']);
   /* bölümden bölüme geçişte yükleme ekranı yoldur (resmi yukarıda, sayfa çizilmeden yüklendi) */
   try { if (sessionStorage.getItem('feza-dinozor-basla')) { window.DV_GECIS_VAR = true; } } catch (e) { }
   document.write(L.map(function (a) { return '<script src="' + a + '.js"><\/script>'; }).join(''));

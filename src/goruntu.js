@@ -199,8 +199,14 @@ float dvTaraK = 1.0;
 			#endif
 			);
 	#endif
-	dvG = mix( 0.16, 1.0, smoothstep( 0.32, 0.68, dvG ) );              // gölge de aydınlık kalır
-	#if defined( USE_FOG ) && ! defined( DV_LEKESIZ )
+` + ( DV.bolum >= 4 ? `
+	#ifdef DV_ZEMIN45   /* yerde iri koyu leke yok: gölge açık kalır, içine fırça fırça güneş düşer */
+		dvG = smoothstep( 0.32, 0.68, dvG ); { vec4 dvY = texture2D( uDVDoku, dvP.xz * 0.043 ); float dvGi = dvY.r * 0.6 + texture2D( uDVDoku, dvP.zx * 0.115 ).g * 0.4; dvG = mix( 0.60, 1.0, max( dvG, smoothstep( 0.47, 0.50, dvGi ) ) ); }
+	#else
+		dvG = mix( 0.34, 1.0, smoothstep( 0.32, 0.68, dvG ) );
+	#endif
+` : `	dvG = mix( 0.16, 1.0, smoothstep( 0.32, 0.68, dvG ) );              // gölge de aydınlık kalır
+`) + `	#if defined( USE_FOG ) && ! defined( DV_LEKESIZ )
 		dvG *= mix( 1.0, smoothstep( 0.42, 0.62, dvLeke( dvP ) ), 0.85 );   // yaprak arası ışık da çizgi film lekesi
 	#endif
 	/* normal haritasının pürüzü basamak kenarını kirletmesin */
@@ -342,7 +348,7 @@ float dvTaraK = 1.0;
     if (m.blending === THREE.AdditiveBlending && !m.premultipliedAlpha) { /* toplamalı ışıklar sahnenin alfasındaki mürekkep maskesini bozmasın: ışık huzmesi önünden geçince dinozorların çizgisi tek karede sönüp yanıyordu */
       m._dvK = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; }
     if (m._dvK || m.blending === THREE.AdditiveBlending) t += '#define DV_KATKI\n';
-    if (o) { if (o.bitki) t += '#define DV_BITKI ' + (+o.bitki).toFixed(3) + '\n'; if (o.deri) t += '#define DV_DERI ' + (+o.deri).toFixed(3) + '\n'; if (o.lekesiz) t += '#define DV_LEKESIZ\n'; if (o.kenar) t += '#define DV_KENAR ' + (+o.kenar).toFixed(3) + '\n'; if (o.sis !== undefined) t += '#define DV_SIS ' + (+o.sis).toFixed(3) + '\n'; if (o.tarama === false) t += '#define DV_TARAMASIZ\n'; if (o.islak) t += '#define DV_ISLAK ' + (+o.islak).toFixed(3) + '\n'; }
+    if (o) { if (o.bitki) t += '#define DV_BITKI ' + (+o.bitki).toFixed(3) + '\n'; if (o.deri) t += '#define DV_DERI ' + (+o.deri).toFixed(3) + '\n'; if (o.lekesiz) t += '#define DV_LEKESIZ\n'; if (o.zemin45) t += '#define DV_ZEMIN45\n'; if (o.kenar) t += '#define DV_KENAR ' + (+o.kenar).toFixed(3) + '\n'; if (o.sis !== undefined) t += '#define DV_SIS ' + (+o.sis).toFixed(3) + '\n'; if (o.tarama === false) t += '#define DV_TARAMASIZ\n'; if (o.islak) t += '#define DV_ISLAK ' + (+o.islak).toFixed(3) + '\n'; }
     var cz = o && o.cizgi !== undefined ? +o.cizgi : (o && o.kenar && !o.lekesiz ? 2 : m.isMeshToonMaterial ? 0.5 : 1); // alfa = çizgi maskesi (2 bit): 0 kahraman, 1/3 toplanan, 2/3 çizgisiz, 1 olağan
     if (cz !== 1 && !m.transparent && !m.alphaToCoverage && m.blending === THREE.NormalBlending) t += '#define DV_MASKE ' + (cz <= 0 ? '0.6667' : cz > 1 ? '0.0' : '0.3333') + '\n';
     if (t) sh.fragmentShader = t + sh.fragmentShader;
@@ -493,8 +499,8 @@ float dvTaraK = 1.0;
         ton:[.84,.87,1.02],it:[1.01,1,1.04],gt:[.89,.95,1.14],kon:1.12,doy:1.21,poz:.972,altin:.28,hale:.11 },
       suru:{isik:R('#ffd59a',2.42),ort:R('#acacf2',.92),yan:R('#9387df',.88),yer:R('#bf80a2',.46),sis:R('#ffa667',.66),
         sisY:.0018,sisB:27,tepe:R('#415ae4'),ufuk:R('#ff9d78'),gt:[.9,.96,1.09],it:[1.06,1,.92],kon:1.117,doy:1.19,poz:.972},
-      yuva:{isik:R('#c3c9ff',2.15),ort:R('#8aa8f9',.89),yan:R('#8f79d9',.84),yer:R('#d2899c',.47),sis:R('#908aca',.72),
-        sisB:30,sisU:.0016,sisY:.002,kon:1.11,poz:.959,doy:1.16,yildiz:1.24,tepe:R('#2a37b7',.9),ufuk:R('#c286ff',.96)}
+      yuva:{isik:R('#ffd3bd',2.3),ort:R('#8aa8f9',.89),yan:R('#8f79d9',.84),yer:R('#e0928c',.5),sis:R('#d79abb',.72),
+        sisB:30,sisU:.0016,sisY:.002,kon:1.11,poz:.959,doy:1.16,yildiz:1.24,tepe:R('#4a46c4',.95),ufuk:R('#ff9f8c',1.0)}
     };
   }
   function vadi45(m) {
@@ -765,7 +771,7 @@ float dvTaraK = 1.0;
     mSon = gecis(`uniform sampler2D tG; uniform sampler2D tP; uniform sampler2D tI; uniform highp sampler2D tD; uniform vec2 uT; uniform vec4 uA; uniform vec4 uO;
       uniform vec4 uK;            // x,y: çizgi yarıçapı (uv, 1 ekran pikseli), z: yakın, w: uzak
       uniform mat4 uTers; uniform float uA2; uniform float uPar; uniform float uUzak; uniform vec4 uM; uniform vec4 uG[ 3 ];   // uM: toplanacakların ekran kutusu; uG: temas gölgesi (x, y, z, yarıçap)
-      ` + KUT + `
+      ` + ( DV.bolum >= 4 ? 'uniform float uKum;' : '' ) + KUT + `
       vec4 T( vec2 p ) { return texture2D( tG, min( p * uO.xy, uO.zw ) ); }
       vec3 o( float x, float y ) { return texture2D( tG, min( vU * uO.xy + vec2( x, y ) * uT, uO.zw ) ).rgb; }
       float W( vec2 p ) { float d = texture2D( tD, min( p * uO.xy, uO.zw ) ).r; return ( uK.w - d * ( uK.w - uK.z ) ) / ( uK.z * uK.w ); }   // 1 / uzaklık: düzlemde ekran boyunca doğrusal
@@ -857,7 +863,8 @@ float dvTaraK = 1.0;
         vec3 sv = pg * ( zy / max( z, 0.01 ) ) * mat3( viewMatrix );
         float sis = dvSisOran( sv ) * ( 1.0 - 0.8 * kahY );      // kahramanın konturu uzakta da net
         vec3 renk = mix( vec3( 0.106, 0.078, 0.125 ), sRGBTransferOETF( vec4( dvFilm( dvSisRenk( normalize( sv ) ) ), 1.0 ) ).rgb, sis * 0.85 );
-        return vec4( renk, min( g, 1.0 ) * ( 1.0 - sis * 0.6 ) * ( 1.0 - smoothstep( 300.0, 600.0, zy ) ) );
+` + ( DV.bolum >= 4 ? `        g *= 1.0 - uKum * mix( 0.45, 1.0, smoothstep( 6.0, 22.0, zy ) ) * ( 1.0 - 0.6 * kahY );   /* kum fırtınası: çizgiler de tozun içinde erir */
+` : '' ) + `        return vec4( renk, min( g, 1.0 ) * ( 1.0 - sis * 0.6 ) * ( 1.0 - smoothstep( 300.0, 600.0, zy ) ) );
       }
       void main(){
         vec4 t0 = T( vU );
@@ -888,7 +895,8 @@ float dvTaraK = 1.0;
           c *= 1.0 - gl * vec3( 0.30, 0.31, 0.17 );
         }
         c = mix( c, vec3( 1.0, 1.0, 0.86 ), parIl );
-        c = mix( c, m.rgb, m.a * uA2 );
+` + ( DV.bolum >= 4 ? `        c = mix( c, vec3( 0.93, 0.74, 0.49 ), uKum * 0.72 * smoothstep( 9.0, 42.0, zm ) * ( 1.0 - kahr ) );
+` : '' ) + `        c = mix( c, m.rgb, m.a * uA2 );
         vec3 p = sqrt( max( texture2D( tP, vU ).rgb, 0.0 ) ) ;
         p = p * p * uA.x + texture2D( tI, vU ).rgb * uA.w;
         c = 1.0 - ( 1.0 - c ) * ( 1.0 - min( p, 0.9 ) );
@@ -897,7 +905,7 @@ float dvTaraK = 1.0;
         float g = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
         if ( uPar != 1.0 ) c = pow( max( c, 0.0 ), vec3( uPar ) );      // ayarlardaki parlaklık (1 = dokunulmaz)
         gl_FragColor = vec4( c + ( g - 0.5 ) / 255.0, 1.0 );
-      }`, { uDag: { value: new THREE.Vector4() }, uPar: PAR, uUzak: UZK, tG: { value: null }, tP: { value: null }, tI: { value: null }, tD: { value: null }, uK: { value: new THREE.Vector4( 0.001, 0.001, 0.12, 700 ) }, uTers: { value: new THREE.Matrix4() }, uA2: { value: 0.94 }, uM: { value: new THREE.Vector4(2, 2, -2, -2) }, uG: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uDV: u.uDV, uDVDoku: u.uDVDoku, uO: { value: new THREE.Vector4( 1, 1, 1, 1 ) }, uT: { value: new THREE.Vector2() }, uA: { value: new THREE.Vector4(0.25, 0.08, 0.12, 0) } });
+      }`, { uDag: { value: new THREE.Vector4() }, uPar: PAR, uUzak: UZK, tG: { value: null }, tP: { value: null }, tI: { value: null }, tD: { value: null }, uK: { value: new THREE.Vector4( 0.001, 0.001, 0.12, 700 ) }, uTers: { value: new THREE.Matrix4() }, uKum: { value: 0 }, uA2: { value: 0.94 }, uM: { value: new THREE.Vector4(2, 2, -2, -2) }, uG: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uDV: u.uDV, uDVDoku: u.uDVDoku, uO: { value: new THREE.Vector4( 1, 1, 1, 1 ) }, uT: { value: new THREE.Vector2() }, uA: { value: new THREE.Vector4(0.25, 0.08, 0.12, 0) } });
     if (DV.pc) mSon.defines = { DV_SEKIZ: 1 }; // köşegen derinlik örnekleri yalnız bilgisayarda
     [mAyir, mIn, mCik, mSon, mIsin].forEach(function (m) { m.blending = THREE.NoBlending; });
   }
@@ -1051,7 +1059,7 @@ float dvTaraK = 1.0;
     /* 2. bölüm: i 0|1, dünya konumu, renk (doğrusal 0..1), yarıçap m, güç 0..1.5; güç 0/boş = bırak (yanan mantarlar kendiliğinden yönetilir) */
     sahteIsik: function (i, x, y, z, r, g, b, yaricap, guc) { if (B2) elL[i] = guc ? [x, y, z, r, g, b, yaricap || 8, guc] : null; },
     ruhYenile: function () { duz(); gAZ = null; rM = -999; },
-    olcekle: olcekle, murekkep: function (v) { mSon.uniforms.uA2.value = v; },
+    olcekle: olcekle, murekkep: function (v) { mSon.uniforms.uA2.value = v; }, kum: function (v) { if (mSon && mSon.uniforms.uKum) mSon.uniforms.uKum.value = v; },   // kum: 4-5'te toz perdesi 0..1
     isit: async function () {
       var gizli = [], dokular = new Set(), d = DV.durum;
       /* iskeletli olanlar kahramandır (Feza, yavru, T. rex): hafif kenar ışığı ve daha az sis, arka plandan hep ayrılsınlar */

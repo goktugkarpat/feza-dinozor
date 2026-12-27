@@ -99,7 +99,7 @@
   const depolar=new WeakMap();
   function hazirla(F,ses){
     if(depolar.has(F))return depolar.get(F);
-    const ana=F.grup(F.g),mal=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+    const ana=F.grup(F.g),mal=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});DV.goruntu.hazirla(mal,{cizgi:.9,lekesiz:true});DV.diyar45?.boyali?.(mal,.55,.5);
     let p=[],rgb=[],fas=[];
     const c=new T.Color(),b=new T.Object3D(),v=new V(),isaretler=[];
     const disk=new T.CylinderGeometry(1,1,1,24),altigen=new T.CylinderGeometry(.93,1,1,8);

@@ -52,7 +52,7 @@
       bal=0xffd244,krem=0xffe3aa,kem=0xfff5d6,lac=0x213352,yesim=0x157476,cam=0x49efda;
     const izler=yerler.map((m,i)=>({m,i,d:1.18*sin(.62+1.31*i),t:-100,renk:ton[i%4]}));
     const yuzey=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-    DV.goruntu.hazirla(yuzey,{cizgi:.47,lekesiz:true,tarama:false});
+    DV.goruntu.hazirla(yuzey,{cizgi:.8,lekesiz:true,tarama:false});DV.diyar45.boyali(yuzey,.62,.34);
     let pp=[],rr=[],ii=[];
     function kapat(ad,g,mal=yuzey){
       const a=new T.BufferGeometry();
@@ -158,7 +158,7 @@
       const {i,m,renk:b}=e,h=8.6+1.24*cos(i*1.25),w=7.73+.68*sin(i*1.9),k=i%5;
       const tip=i<5?0:i<10?1:2,eksik=k===1||k===3||i===6||i===7||i===14;
       e.kok=fx.grup(kok);
-      const mal=yuzey.clone();DV.goruntu.hazirla(mal,{cizgi:.47,lekesiz:true,tarama:false});
+      const mal=yuzey.clone();DV.goruntu.hazirla(mal,{cizgi:.8,lekesiz:true,tarama:false});DV.diyar45.boyali(mal,.62,.34);
       tus(m,(i===3||i===9)?4.17:4.71+.47*cos(i*1.67),1.93,b);
       e.tus=kapat('İlik tuşu',e.kok,mal);
       // Temas eden izden biraz ileride. Böylece göz tepkisi kamera altına kaçmaz.
@@ -403,6 +403,9 @@
         nota.material.opacity=1-S(.58,.98,u);
       }
     }
+    // Yakın sahne: Feza'nın önündeki sıradaki çanı çaldırır.
+    function calSira(k,r,nt){const x=izler[k];if(!x)return null;x.t=son=r.t-.0001;etkin=null;DV.ses.cal('izBas'+((nt??k)%4),{yol:'ic',kaz:.9});for(const s of [-1,1]){Y.dunya(x.m+8.35,s*4.6,v);v.y+=5;fx.puf(v,12,ton[(nt??k)%4],1.2,1.3)};return x}
+    DV.iz45.calSira=calSira;
     return {adim,sifirla,dokun};
   }
   DV.iz45={kur};

@@ -10,7 +10,7 @@
     DV.oyma45.hazirla(F,true);
     const g = F.grup(F.g), renk = new T.Color(), nesne = new T.Object3D();
     const yuz = new T.MeshLambertMaterial();
-    DV.goruntu.hazirla(yuz, { cizgi: .85, lekesiz: true, deri: .25 });
+    DV.goruntu.hazirla(yuz, { cizgi: 1, lekesiz: true });DV.diyar45.boyali(yuz,.5,.42);
     const parca = new T.InstancedMesh(new T.SphereGeometry(1, 16, 12), yuz, 144);
     parca.frustumCulled = false;
     parca.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -40,7 +40,7 @@
     }
     // Kabuğun iki yarısı aynı kırık hattından üretilir. Renkli benekler yüzeye boyalı.
     const yumMal = new T.MeshLambertMaterial({ vertexColors:true, side:T.DoubleSide });
-    DV.goruntu.hazirla(yumMal,{cizgi:1,lekesiz:true});
+    DV.goruntu.hazirla(yumMal,{cizgi:1,lekesiz:true});DV.diyar45.boyali(yumMal,.35,.5);
     function yarim(i, yon) {
       const p=[],boya=[],ind=[],n=96,m=24;
       for(let j=0;j<=n;j++){

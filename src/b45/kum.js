@@ -23,7 +23,7 @@
       g.setAttribute('position',new T.Float32BufferAttribute(poz,3));
       g.setAttribute('color',new T.Float32BufferAttribute(renk,3));
       g.setIndex(ind);g.computeVertexNormals();
-      const o=new T.Mesh(g,hazir(new T.MeshStandardMaterial({vertexColors:true,roughness:.49}),{deri:.35}));
+      const o=new T.Mesh(g,DV.diyar45.boyali(hazir(new T.MeshLambertMaterial({vertexColors:true}),{cizgi:1}),.55,.42));
       o.name=ad;o.material.shadowSide=T.DoubleSide;o.receiveShadow=true;o.castShadow=true;grup.add(o);
       return o;
     }
@@ -138,7 +138,7 @@
       const g=new T.BufferGeometry();g.setIndex(idx);
       g.setAttribute('position',new T.Float32BufferAttribute(p,3));
       g.setAttribute('color',new T.Float32BufferAttribute(renk,3));g.computeVertexNormals();
-      const kaya=new T.Mesh(g,hazir(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),{lekesiz:true,cizgi:1}));
+      const kaya=new T.Mesh(g,DV.diyar45.boyali(hazir(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),{lekesiz:true,cizgi:1}),.6,.24));
       kaya.receiveShadow=true;kaya.position.copy(kok);kaya.visible=false;kaya.name='Kumtaşı dalgası '+(no+1);
       // Ammonit aynı ağda. Sadece geride kalan kum dudağını indirerek
       // kenardan giden tahtaya görüş aç. Oyun kesiti ve fosil yerinde kalır.
