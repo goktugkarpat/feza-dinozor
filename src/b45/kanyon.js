@@ -13,7 +13,7 @@
       lac=0x17475a,cam=0x31c5b0,deniz=0x19796d,yesil=0x59ab56,
       gunes=0xffbd27,tomur=0xe02a48,ates=0xff6044,lila=0x9657dc,guvez=0xcb3675;
     const ar=(a,b)=>a+r()*(b-a);
-    let p=[],rgb=[],idx=[];
+    let p=[],rgb=[],idx=[],fir={},kok2={};
     function v(x,y,z,b,f=1){
       const k=p.length/3;p.push(x,y,z);renk.setHex(b);
       rgb.push(renk.r*f,renk.g*f,renk.b*f);return k;
@@ -31,7 +31,12 @@
         a.setAttribute('normal',new T.BufferAttribute(Int8Array.from(a.attributes.normal.array,h=>Math.round(h*127)),3,true));
       }
       const o=new T.Mesh(a,mal);parent.add(o);o.name=ad;o.castShadow=false;o.receiveShadow=true;
-      p=[];rgb=[];idx=[];return o;
+      if(mal.userData.dv&&mal!==mat&&Object.keys(fir).length){
+        const n=p.length/3,F=new Float32Array(n*3),R=new Float32Array(n*3);
+        for(let i=0;i<n;i++){if(fir[i])F.set(fir[i],i*3);if(kok2[i]!==undefined){renk.setHex(kok2[i]);R.set([renk.r,renk.g,renk.b],i*3)}}
+        a.setAttribute('fir',new T.BufferAttribute(F,3));a.setAttribute('kok2',new T.BufferAttribute(R,3));
+      }
+      p=[];rgb=[];idx=[];fir={};kok2={};return o;
     }
     function yer(ad,m,d,radyus,a=0,boy=1,h=0){
       const o=aktar(ad);
@@ -530,8 +535,59 @@
 
     // Hortumların bıraktığı taş çiçekler. Yuvarlak yontular tek yığında,
     // uzaktan bakıldığında güneşe dönmüş kuru ayçiçekleri gibi.
+    // Dev çiçeğin boyası. fir: yaprakta (en, boy, 1), göbekte (x, z, 2). kok2: dipteki ikinci renk.
+    const cicekMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+    DV.goruntu.hazirla(cicekMat,{cizgi:1,sis:.91,lekesiz:true,tarama:false});
+    cicekMat.onBeforeCompile=sh=>{
+      sh.vertexShader='attribute vec3 fir,kok2;varying vec3 vFir,vKok2;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFir=fir;vKok2=kok2;');
+      sh.fragmentShader='varying vec3 vFir,vKok2;\nfloat ks(float e,float v){float f=fwidth(v)*.7+1e-5;return smoothstep(e-f,e+f,v);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        if(vFir.z>.5&&vFir.z<1.5){
+          float q=vFir.x,t=vFir.y,r=abs(q),uzak=smoothstep(14.,46.,length(vViewPosition));vec3 c=diffuseColor.rgb;
+          // Işık alan yarı, gölgeli yarı; dipten uca dil dil uzanan ikinci renk.
+          c*=mix(.80,1.10,ks(.02+.05*sin(t*9.),q));
+          float dil=t+.10*sin(q*13.+1.)+.06*sin(q*29.)+.16*r;
+          c=mix(c,vKok2,1.-ks(.52,dil));c=mix(c,vKok2*vec3(1.,.72,.50),1.-ks(.26,dil+.05*sin(q*21.)));
+          c=mix(c,min(c*1.28+.05,vec3(1.)),ks(.80,t+.05*sin(q*11.))*(1.-ks(.80,r)));
+          // Damarlar: ortada bir, yanlarda uca doğru kaybolan ikişer çizgi.
+          float dm=1.-ks(.030*(1.-t*.7),r);
+          dm=max(dm,(1.-ks(.018,abs(r-.34-.10*t)))*(1.-ks(.74,t)));dm=max(dm,(1.-ks(.014,abs(r-.64-.06*t)))*(1.-ks(.56,t)));
+          c=mix(c,c*vec3(.52,.40,.50),dm*.75*(1.-uzak));
+          c=mix(c,c*vec3(.36,.24,.34),ks(.93,max(r,t*.985))*(1.-.6*uzak));
+          diffuseColor.rgb=c;
+        }else if(vFir.z>1.5){
+          // Göbek: ayçiçeği gibi iki yöne dönen tohum dizileri.
+          vec2 p=vFir.xy;float r=length(p),a=atan(p.y,p.x)/6.28318,l=log(max(r,.03));
+          vec2 g=vec2(a*13.+l*3.4,a*21.-l*5.4),h=fract(g)-.5;float dd=length(h*vec2(1.,1.05));
+          vec3 zem=mix(vec3(.62,.21,.03),vec3(.36,.09,.03),ks(.72,r+.03*sin(a*62.))),toh=mix(vec3(1.35,.86,.12),vec3(1.2,.50,.05),ks(.55,r+.04*sin(a*44.)));
+          vec3 c=mix(toh,zem,ks(.45,dd));c=mix(c,vec3(1.,.90,.50),(1.-ks(.15,length(h-vec2(-.10,.12))))*(1.-ks(.80,r)));
+          c=mix(c,vec3(1.,.80,.26),1.-ks(.12,r));
+          c=mix(c,vec3(.17,.04,.03),ks(.965,r));
+          diffuseColor.rgb=c;
+        }`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.26;');
+    };
+    cicekMat.customProgramCacheKey=()=>'devcicek45'+(pc?1:0);
+    // Geniş, ucu yuvarlak, hafif çukur taç yaprağı.
+    function cicekTac(x,y,z,a,l,w,h,e,b,u,N=pc?11:8){
+      const A=cos(a),B=sin(a),M=4;
+      for(let j=0;j<=N;j++){
+        const t=j/N,s=sin(t*PI),g=w*pow(Math.max(0,sin(PI*pow(t,1.35)*.96+.12)),.62)*(.34+.72*S(0,.55,t));
+        for(let i=0;i<=M;i++){
+          const q=i/M*2-1,o=g*q,r=l*(t-.055*q*q*S(.6,1,t)),D=y+h*t+e*s-.30*t*t*l*.35+.34*o*o/w;
+          v(x+A*r+B*o,D,z+B*r-A*o,b);const n=p.length/3-1;fir[n]=[q,t,1];kok2[n]=u;
+          if(j&&i)idx.push(n-M-2,n-M-1,n,n-M-2,n,n-1);
+        }
+      }
+    }
+    function gobek(y,w,h){
+      const N=pc?7:5,M=pc?28:20;
+      for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+        const f=i/N,a=TAU*j/M,r=sin(f*PI*.5),n=p.length/3;
+        v(w*r*cos(a),y+h*cos(f*PI*.5)-.10*(1-f)*(1-f),w*r*sin(a),kehribar);fir[n]=[r*cos(a),r*sin(a),2];
+        if(i&&j)idx.push(n-M-2,n-M-1,n,n-M-2,n,n-1);
+      }
+    }
     function ruzyuva(x,d,m,boy,tur){
-      const b=[0xf44b24,0x9b4fce,0xd32a59][tur],u=[0xffb846,0xff88db,0xff854c][tur];
+      const b=[0xf44b24,0x9b4fce,0xd32a59][tur],u=[0xffb846,0xff88db,0xff854c][tur],koyu=[0xd9402a,0x6a35a8,0x9c1d55][tur];
       const s=Math.sign(d);
       for(let j=0;j<7;j++){
         const a=TAU*j/7,X=1.47*sin(a),Z=1.47*cos(a);
@@ -550,31 +606,23 @@
       const o=yer('Taş çiçeklerin kökü',m,d,94,-s*.41,boy,-.12);
       // Tek eksen etrafında kayan iki ayrı yaprak çemberi.
       const cicek=new T.Group();o.add(cicek);
-      for(let j=0;j<12;j++){
-        const a=j*TAU/12;
-        yap(.324*cos(a),0,.324*sin(a),a,1.87,.46,.47,.287,b,u,.297,pc?12:8);
-        yap(.224*cos(a),-.027,.224*sin(a),a+.042,1.71,.539,.38,.197,b,al,.31,pc?12:8);
-        ova(1.16*cos(a),.234,1.16*sin(a),.253,.192,.254,tar,b,7);
+      for(let j=0;j<11;j++){
+        const a=j*TAU/11;
+        cicekTac(.2*cos(a+.28),-.1,.2*sin(a+.28),a+.28,2.12+.12*sin(j*2.3),.50,.30,.30,koyu,b);
+        cicekTac(.2*cos(a),.02,.2*sin(a),a,1.92+.1*cos(j*3.1),.47,.44,.30,b,u);
       }
-      const dis=aktar('Dış çember',cicek);
+      const dis=aktar('Dış çember',cicek,cicekMat);
       for(let j=0;j<9;j++){
-        const a=j*TAU/9;
-        yap(0,0,0,a,1.64,.54,.64,.286,u,sari,.27,pc?12:8);
-        ova(.528*cos(a),.42,.528*sin(a),.206,.173,.19,kehribar,u,7);
+        const a=j*TAU/9;cicekTac(.1*cos(a),.12,.1*sin(a),a,1.38+.07*sin(j*2.7),.42,.60,.26,u,sari);
       }
-      halka(0,0,0,[[-1.11,.267,tar],[-.69,.37,deniz],[0,.45,kil],[.391,.674,gunes]],12);
-      ova(0,.49,0,.774,.347,.774,al,tar,14);
-      ova(0,.739,0,.688,.293,.685,tar,gunes,12);
-      for(let j=0;j<19;j++){
-        const a=2.4*j,r=.121*Math.sqrt(j);
-        ova(r*cos(a),1.032-.117*r,r*sin(a),.073,.111,.079,gunes,j%2?krem:kehribar,6);
-      }
-      const ic=aktar('İç çember',cicek);
+      halka(0,0,0,[[-1.11,.267,tar],[-.69,.37,deniz],[0,.45,kil],[.391,.6,gunes]],12);
+      gobek(.42,.80,.52);
+      const ic=aktar('İç çember',cicek,cicekMat);
       for(let j=0;j<17;j++){
         const a=2.4*j,r=1.47+.62*sin(j*3),h=.5+.22*j;
-        ova(r*sin(a),h,r*cos(a),.096,.24,.14,j%2?b:gunes,j%2?u:krem,6,a);
+        cicekTac(r*sin(a),h,r*cos(a),a*1.7,.52,.15,.16*sin(j*2),.12,j%2?b:u,j%2?u:krem,5);
       }
-      const ucan=aktar('Rüzgârın kopardığı yapraklar',o);
+      const ucan=aktar('Rüzgârın kopardığı yapraklar',o,cicekMat);
       hareket.push({m,o,f(t,k,r){
         const a=x-r.m,n=S(-16,-9,a)*(1-S(-1,9,a)),kur=r['uc'+x];
         const v=kur?sin(PI*S(-2,12,-a)):0;

@@ -1390,6 +1390,12 @@
       for(let j=0;j<4;j++)koy(ot,m+j*.19,s*(4.58+oran+ar(-.29,.38)),ar(.36,.77),j);
     }
     if(!col){gecit=true;kumVadisi();gecit=false;}
+    // Vaha çağlayanının iki yanını saran taşlar ve otlar: su yamaca yapışık bir şerit gibi durmaz.
+    for(const w of goller)if(w.sel)for(const s of [-1,1])for(let i=0;i<9;i++){
+      const t=i/8,yd=Math.sign(w.d),d=w.d+yd*(w.rd*1.0+(1-t)*13),m=w.m+1.5+.35*sin(t*7)*(1-t)+s*(2.0+.85*t+.35*sin(i*2.3));
+      const on=s<0?.5:1;if(s>0||i%2===0)koy(cakil,m-(s<0?.5:0),d,on*(2.1+.9*abs(sin(i*1.9+s))),i*1.7+s,on*(1.9+.6*sin(i*2.7)),.25*on);
+      if(i%2)koy(ot,m+s*.9,d,.95,i);
+    }
     // Yakındaki kalıplarla kadrajdaki uzak kalıplar aynı çizimde.
     /* Vaha suyu: turkuaz düz boya, kıyıda köpük ve mürekkep, üstünde kayan ışık çizgileri. Derinlik yerin kendisinden gelir. */
     function gol(w,saat){
@@ -1424,12 +1430,12 @@
       // Zemin döşemesi geniş aralıklı; suyun yamacın içinde kalmaması için aynı köşelerden ölç.
       const agYuk=(m,d)=>{let i=1;while(i<ds.length-1&&ds[i]<d)i++;const a=ds[i-1],b=ds[i],o=yol.egri(m),t=(d-a)/(b-a);
         return yuk(o+a,m,a)*(1-t)+yuk(o+b,m,b)*t;};
-      const P=[],U=[],I=[],A=pc?34:22,B=6,yan=Math.sign(w.d);
+      const P=[],U=[],I=[],A=pc?54:36,B=8,yan=Math.sign(w.d);
       for(let i=0;i<=A;i++){
         const t=i/A,d=w.d+yan*(w.rd*.86+(1-t)*13);
         for(let j=0;j<=B;j++){
-          const q=j/B*2-1,m=w.m+1.5+q*(1.35+.5*t+.2*sin(t*9+q)),x=yol.egri(m)+d;
-          P.push(x,Math.max(w.y+.03,agYuk(m,d-yan*.5),agYuk(m,d),agYuk(m,d+yan*.5))+.30-.2*q*q,-m);U.push(q,t);
+          const q=j/B*2-1,m=w.m+1.5+.35*sin(t*7)*(1-t)+q*(1.3+.85*t+.24*sin(t*11+q)+1.5*yum(t,.84,1)),x=yol.egri(m)+d;
+          P.push(x,Math.max(w.y+.03,agYuk(m,d-yan*.5),agYuk(m,d),agYuk(m,d+yan*.5))+.30-.2*q*q+.42*pow(1-(t*3.6)%1,2)*(1-yum(t,.8,.95))*(1-.5*q*q),-m);U.push(q,t);
           if(i&&j){const k=i*(B+1)+j;I.push(k-B-2,k-B-1,k,k-B-2,k,k-1);}
         }
       }
@@ -1439,13 +1445,22 @@
         sh.uniforms.u45T=saat;sh.uniforms.uKat45=boyaDizi;
         sh.vertexShader='attribute vec2 sel45; varying vec2 vS45;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vS45=sel45;');
         sh.fragmentShader='varying vec2 vS45; uniform float u45T;\n'+sh.fragmentShader.replace('void main() {',GLSL45+'\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
-          vec4 a=texture2D(uDVDoku,vec2(vS45.x*.16,vS45.y*.55-u45T*.23)),b=texture2D(uDVDoku,vec2(vS45.x*.31+.4,vS45.y*.8-u45T*.36));
-          float e=abs(vS45.x)+(a.g-.5)*.5;
-          if(e>.93)discard;
-          vec3 c=mix(${R3('#49bfe0')},${R3('#8fe6ee')},kes45(.53,a.r));
-          c=mix(c,vec3(.96,1.,1.),kes45(.57,b.g));
-          c=mix(c,vec3(.97,1.,1.),kes45(.90,vS45.y+(b.r-.5)*.4));
-          c=mix(c,${R3('#2a6a8a')},kes45(.84,e)*.8);
+          // Aşağı akan uzun fırça telleri, basamaklarda köpük, kıyısı köpüklü ve girintili.
+          float x=vS45.x,y=vS45.y,ak=u45T*.30;
+          vec4 a=texture2D(uDVDoku,vec2(x*.42+.1,y*.34-ak)),b=texture2D(uDVDoku,vec2(x*.95+.4,y*.62-ak*1.5)),k=texture2D(uDVDoku,vec2(x*.5,y*1.7-ak*2.2));
+          float e=abs(x)+(k.g-.5)*.34+.05*sin(y*46.-u45T*7.+x*3.)*step(.2,abs(x));
+          if(e>.94)discard;
+          float tel=.5+.5*sin(x*17.+(a.r-.5)*9.+sin(y*5.)*.8),tel2=.5+.5*sin(x*31.+(b.g-.5)*11.);
+          vec3 c=mix(${R3('#39a9cf')},${R3('#6fd3e2')},kes45(.36,tel+(a.g-.5)*.5));
+          c=mix(c,${R3('#b4f0ee')},kes45(.72,tel+(b.r-.5)*.6));
+          c=mix(c,vec3(.97,1.,1.),kes45(.86,tel2+(k.r-.5)*.5));
+          float bas=fract(y*3.6+.08*sin(x*4.));
+          c=mix(c,vec3(.97,1.,1.),(1.-kes45(.20,bas+(k.g-.5)*.34))*step(.12,y));
+          c=mix(c,${R3('#2d86ad')},kes45(.86,bas+(k.r-.5)*.2)*(1.-kes45(.84,y))*.55);
+          c=mix(c,vec3(.97,1.,1.),kes45(.70,e));
+          c=mix(c,vec3(.97,1.,1.),kes45(.95,y+(k.g-.5)*.16+.03*sin(x*9.+u45T*2.)));
+          c=mix(c,${R3('#8fd6e0')},kes45(.62,k.g)*kes45(.90,y)*.8);c=mix(c,${R3('#7cc9dc')},kes45(.62,y)*(1.-kes45(.30,tel2+(a.g-.5)*.8))*.85);
+          c=mix(c,${R3('#2a6a8a')},kes45(.89,e)*.75);
           diffuseColor.rgb=c;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.2;');
       };
       const so=new T.Mesh(h,sm);so.name='Vaha çağlayanı';grup.add(so);ufukGol.push({o:so,m:w.m});
