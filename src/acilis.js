@@ -49,9 +49,22 @@
     k.style.setProperty('--o', oran);
   }
   /* ilk %30: dosyalar geldikçe; kalanı: dünya kurulurken ('yukleme' olayı, arayuz.js); en uzun adım 'isitma' */
+  /* Bir bölümden ötekine geçerken yumurta yerine yol: gidilen yerin manzarası ve arkadan koşan Feza (model/yolN.js; oyunun kendi görüntüsünden).
+     Biten bölüm aynı katı açar, sayfa yenilenir, yeni bölüm kaldığı yerden sürdürür: çocuk tek bir koşu görür. */
+  function yolKat(b, ic) {
+    var Y = (window.DV_YOL || {})[b]; if (!Y) return null; var d = document.createElement('div'); d.className = 'yolkat';
+    d.innerHTML = '<img class="manzara" decoding="sync" alt="" src="' + Y.manzara + '"><div class="kosan"><i></i><div><img decoding="sync" alt="" src="' + Y.feza + '"></div></div>'; (ic || ust).appendChild(d); return d;
+  }
+  var gec = window.DV_GECIS_VAR && (window.DV_YOL || {})[window.DV_BOLUM];
+  if (gec) { k.className = 'yolda'; [].slice.call(k.querySelectorAll('svg')).forEach(function (s) { if (s.parentNode === k) s.remove(); }); k.insertBefore(yolKat(window.DV_BOLUM, k), k.firstChild); }
   var gelen = 0; document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && !window.DV_HAZIRLIK) ilerle(.3 * Math.min(1, ++gelen / Math.max(36, document.scripts.length - 3))); }, true);
-  window.DV_ACILIS = { ilerle: ilerle, bitir: function (f) {
-    if (bitti) return; bitti = true; ilerle(1);
+  window.DV_ACILIS = { ilerle: ilerle, yolKat: yolKat, gecis: !!gec,
+    kapat: function () { k.classList.add('git'); setTimeout(function () { k.remove(); }, 1000); },
+    /* tarayıcı ses için dokunuş isterse: Feza koşmayı sürdürür, el işareti çıkar; dokununca bölüm başlar */
+    bekle: function (el, f) { var e = document.createElement('div'); e.className = 'yolel'; e.innerHTML = el; k.appendChild(e); k.classList.add('bekliyor');
+      k.addEventListener('click', function g() { k.removeEventListener('click', g); k.classList.remove('bekliyor'); e.remove(); f(); }); },
+    bitir: function (f) {
+    if (bitti) return; bitti = true; ilerle(1); if (gec) { setTimeout(f, 650); return; }
     setTimeout(function () { k.classList.add('acil'); }, 550); setTimeout(function () { k.classList.add('git'); if (f) f(); }, 2000); setTimeout(function () { k.remove(); }, 2900); } };
   ilerle(.03);
 })();

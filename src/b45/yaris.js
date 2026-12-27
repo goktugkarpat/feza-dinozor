@@ -53,7 +53,7 @@ function sifirla(){birak();if(R?.ogret)DV.olay('ogretAt',{basla:false});DV.olay(
 function basla(id){
  sifirla();let n=Y.an(id),m=n?max(6,n.m0):6;
  fx.g.visible=true;
- R=DV.yaris45={can,bul:[0,0,0],m,d:0,v:0,t:0,yon:Y.yon(m),an:'',ilk:true,intro:m===6?ilkB:0,
+ R=DV.yaris45={can,bul:[0,0,0],m,d:0,v:0,t:0,yon:Y.yon(m),an:'',ilk:true,intro:m===6&&!(!B&&DV.gecisten===4)?ilkB:0,
     sonraki:duraklar.findIndex(a=>a[0]>=m),alt:m===6?6:max(6,m-8,m===385?382.01:m===975?969.01:m===1250?1249.01:0),uzak:m,sonSoz:-6,soz:'',dur:'',vurus:0,kapi:m>1220?1:0,teslim:0,final:0,surf:0,ray:0,iz:0,tek:new Set(),bek:0,gec:0};
  Object.assign(D,{basladi:true,anT:0,kontrol:true,mod:'kesif',kristal:!B||m>6});
  D.meyve.renkler=Y.RENKTAS.map(e=>e.m<m);D.meyve.yildiz=D.meyve.renk=D.meyve.renkler.filter(Boolean).length;
@@ -64,6 +64,16 @@ function sahne(m){
  if(!R.an||R.an!==id){R.an=D.an=id;D.anT=0;if(m>=(R.sonKayit||0)){R.sonKayit=Y.an(id).m0;DV.olay('an',{id})}}
 }
 DV.senaryo={basla};
+// Bitişte Feza'ya dokununca kameraya doğru koşup kadrajdan çıkar. Kamera yerinde kalır.
+DV.on('gecisKos',()=>{if(R?.bitti)R.yolaCik={t:0,x:O.x,z:O.z}});
+function cikis(dt){
+ const c=R.yolaCik,k=ctx.kamera.position,dx=k.x-c.x,dz=k.z-c.z,u=Math.hypot(dx,dz)||1,yon=Math.atan2(dx,dz);
+ c.t+=dt;const v=4.6*S(.05,.4,c.t);c.y=(c.y||0)+v*dt;
+ // Merceğin tam üstüne değil, omzunun yanından geçer.
+ const yan=1.15*S(.6,u,c.y);
+ O.x=c.x+dx/u*c.y+dz/u*yan;O.z=c.z+dz/u*c.y-dx/u*yan;O.y=O.yer=Y.yukseklik(O.x,O.z);
+ O.yon+=DV.aciFark(O.yon,yon+.12)*(1-Math.exp(-9*dt));O.hiz=v;O.hal=v>2?'kos':'yuru';
+}
 DV.on('basla',()=>{if(!D.basladi)basla()});
 DV.on('yeniden',()=>basla());
 DV.on('baslikaDon',()=>{sifirla();D.basladi=false;D.mod=D.an='baslik';D.kontrol=false;fx.g.visible=false;R=null;DV.olay('an',{id:'baslik'})});
@@ -256,6 +266,7 @@ function ara(dt){
    R.intro=max(0,R.intro-dt);if(!R.intro){if(pointer)pointer.tap=false;if(B)ses('kac')}
    return;
  }
+ if(!B&&DV.gecisten===4&&R.t>.35&&!R.tek.has('dev'))once('dev',()=>ses('dev',true));
  if(R.dur){bekle(dt);return}
  // Sürpriz repliği, bir sonraki görev sözünün üstüne binmemeli.
  const bos=t-R.sonSoz>Math.max(2.55,(window.SES_SURE?.['v'+R.soz]||1.6)+.56);
@@ -443,6 +454,12 @@ function kos(dt){
  R.sonCizimYon=O.yon;
  return m
 }
+// Üçüncü bölümün gecesi, kristal düşerken sabaha döner. Dağ açılışta dibindeymiş gibi büyüktür, kamera ondan dönünce yerine oturur.
+function safak(){
+ const G=DV.goruntu,Dg=DV.yanardag?.grup;
+ if(R.intro>0&&R.t<5.4)G.ruhM=mix(.86,Y.gun(6),S(.35,4.3,R.t));
+ else if(R.safakBit!==1){R.safakBit=1;G.ruhM=null}
+}
 function once(ad,f){if(!R.tek.has(ad)){R.tek.add(ad);f()}}
 function cekim(dt,m){
  const on=R.on, t=R.t,cam=ctx.kamera, h=R.hava;
@@ -579,7 +596,7 @@ function adim(dt){
    else if(R.dur==='yem'&&can.uzun2.grup.visible)D.bakNokta=can.uzun2.agiz.getWorldPosition(merak);
    else if(R.dur==='kaz'||R.dur==='ses'){D.bakNokta=kon(m+5,0,merak);merak.y+=.9}
  }
- DV.moduller.oyuncu.poz45(dt,O);if(!B&&(R.surf||R.bin&&R.m<209.7))kum.denge?.(R,O);oyuncular.canta(R);cekim(dt,m);
+ if(R.yolaCik)cikis(dt);DV.moduller.oyuncu.poz45(dt,O);if(!B&&(R.surf||R.bin&&R.m<209.7))kum.denge?.(R,O);oyuncular.canta(R);if(!R.yolaCik)cekim(dt,m);if(B)safak();
  ikram.adim(dt,R);damali.adim(dt,R);fx.adim(dt,R);if(!B)kum.yildiz?.(R,fx);diyar.adim(t,m,dt);kemer.adim(t,m,dt,R.kapi,R);
  if(B){orman.adim(dt,R);sal.adim(R)}
  else{izler.adim(dt,R);yuva?.adim(dt,R);kanyon.adim(dt,R)}

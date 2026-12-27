@@ -168,14 +168,7 @@
 #bitis.acik .yy.dolu .cak { animation: halka .6s ease-out; }
 @keyframes halka { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.7); } }
 /* sıradaki bölümün büyük, parlak resmi; 5. bölümden sonra vadi haritası */
-#ust #bitis .sonkart { width: var(--sk, clamp(214px, 40vmin, 430px)); height: calc(var(--sk, clamp(214px, 40vmin, 430px)) * .7); }
-.sonkart > span { position: absolute; inset: 0; }
-.sonkart .isik { position: absolute; inset: -26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,196,.95) 45%, rgba(255,224,74,.6) 66%, rgba(255,224,74,0)); animation: son-isik 1.8s ease-in-out infinite; }
 @keyframes son-isik { 0%, 100% { transform: scale(.94); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
-.sonkart .resim { position: absolute; inset: 0; border: 6px solid #1b1420; border-radius: 26px 23px 29px 21px; overflow: hidden; background: linear-gradient(#58c7ea, #ffe9b0); box-shadow: 5px 7px 0 #1b1420, 0 0 0 5px #ffe04a; }
-#ust .sonkart .resim > svg { width: 100%; height: 100%; }
-.sonkart .oyn { position: absolute; right: -8%; bottom: -14%; width: 36%; animation: cagir 2.2s ease-in-out infinite; }
-.sonkart .harita { bottom: 6%; --w: calc(var(--sk, clamp(214px, 40vmin, 430px)) * .95); }
 #bitis .sira { bottom: max(calc(env(safe-area-inset-bottom) + 34px), 5vh); left: auto; right: calc(var(--sags) + 16px); }
 #bitis.acik .dg { animation: buyuyerek 3s 1.5s ease-out backwards; }
 #bitis .kose { position: absolute; left: max(env(safe-area-inset-left), 18px); bottom: max(calc(env(safe-area-inset-bottom) + 22px), 3.5vh); display: flex; gap: 14px; } #bitis .kose .dg { width: clamp(88px, 11vmin, 116px); }
@@ -279,9 +272,6 @@
 #baslik .disli { position: absolute; right: max(env(safe-area-inset-right), 22px); top: max(calc(env(safe-area-inset-top) + 8px), 20px); width: clamp(84px, 12vmin, 104px); }
 #ust.gidiyor::after { content: ""; position: absolute; inset: 0; background: #58c7ea; animation: kapan .25s ease-in both; z-index: 9; }
 @keyframes kapan { from { opacity: 0; } }
-#kapak { z-index: 7; cursor: pointer; } #kapak.acik { pointer-events: auto; }
-#ust #kapak > svg { width: 100%; height: 100%; }
-#kapak .oyn { position: absolute; left: 50%; bottom: 9vh; width: clamp(170px, 27vmin, 260px); margin-left: calc(clamp(170px, 27vmin, 260px) / -2); animation: cagir 2.2s ease-in-out infinite; }
 #ust .odak { outline: 7px solid #ffe04a; outline-offset: 6px; box-shadow: 0 0 0 6px #1b1420; }
 #ust .durak.odak { border-radius: 40px; box-shadow: none; }
 
@@ -462,13 +452,11 @@
   .harita .durak.yarim .serit { bottom: -18%; left: 21%; right: 14%; }
   .harita .durak.yarim .serit i { width: 24px; left: calc(var(--o) * 100% - 12px); top: -10px; }
 }
-#ust #kapak .oyn { left: auto; margin: 0; right: max(6vw, env(safe-area-inset-right)); bottom: 6vh; width: clamp(88px, 25vmin, 255px); }
 .harita .durak.d4 .yvr, .harita .durak.d5 .yvr { width: 27%; bottom: -1%; }
 /* Uzak vadide finale gelen dostların başları ve uçuş yolu açıkta kalsın. */
 #ust.uzak #bitis { --sk: clamp(148px, 31vmin, 340px); }
 #ust.uzak #bitis .tac { width: min(31vw, 38vh); margin-left: 0; }
 #ust.b5 #bitis .tac { left: auto; right: max(2vw, env(safe-area-inset-right)); transform: none; }
-#ust.uzak #bitis .sonkart .oyn { width: 31%; }
 @media (max-height: 480px) {
   #ust.uzak #bitis .kose { gap: 6px; }
   #ust.uzak #bitis .kose .dg { width: clamp(62px, 18vmin, 82px); }
@@ -483,3 +471,24 @@
   #ust.uzak #hud .trex > div { width: 62px; left: -31px; }
   #ust.uzak #hud .feza > div { width: 76px; left: -34px; }
 }
+/* ---- bölümden bölüme: Feza'nın üstündeki davet ve yol ekranı ---- */
+#ust #bitis .davet { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: none; }
+#ust #bitis .davet > span { position: absolute; inset: auto; left: calc(var(--dv) / -2); top: calc(var(--dv) / -2); width: var(--dv); height: var(--dv); --dv: clamp(190px, 36vmin, 380px); transition: opacity .6s; }
+#bitis .davet.kilit > span { opacity: 0; } #bitis.cikiyor .davet, #bitis.cikiyor .kose { opacity: 0 !important; transition: opacity .25s; pointer-events: none; }
+.davet .halka, .yolel .halka { position: absolute; inset: 12%; border-radius: 50%; border: clamp(5px, .9vmin, 9px) solid #ffe968; box-shadow: 0 0 0 3px rgba(60,30,50,.55), inset 0 0 0 3px rgba(60,30,50,.4); animation: davet 1.7s ease-out infinite; }
+.davet .h2 { animation-delay: .85s; }
+.davet .elk, .yolel .elk { position: absolute; left: 50%; top: 52%; width: 40%; animation: davetel 1.7s ease-in-out infinite; }
+.davet .elk svg, .yolel .elk svg { width: 100%; height: auto; }
+@keyframes davet { from { transform: scale(.45); opacity: 1; } to { transform: scale(1.12); opacity: 0; } }
+@keyframes davetel { 0%, 100% { transform: translateY(14%); } 45% { transform: translateY(0) scale(.92); } }
+.yolkat { position: absolute; inset: 0; z-index: 9; overflow: hidden; background: #9fd6e8; pointer-events: auto; }
+#ust > .yolkat { opacity: 0; } #ust > .yolkat.gir { opacity: 1; transition: opacity .6s ease-in; }
+.yolkat .manzara { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transform-origin: 50% 42%; animation: yolgel 16s cubic-bezier(.2,.5,.5,1) both; }
+@keyframes yolgel { from { transform: scale(1.02); } to { transform: scale(1.3); } }
+.kosan { position: absolute; left: 50%; bottom: 17vh; height: 34vh; aspect-ratio: 1 / 1; transform: translateX(-50%); }
+.kosan > div { position: absolute; inset: 0; overflow: hidden; } .kosan img { position: absolute; left: 0; top: 0; height: 100%; width: 1600%; max-width: none; animation: yolkos .5s steps(16) infinite; }
+.kosan i { position: absolute; left: 27%; right: 27%; bottom: 1%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(52,30,50,.5), rgba(52,30,50,0)); }
+@keyframes yolkos { to { transform: translateX(-100%); } }
+#acilis.yolda { background: #9fd6e8; } #acilis.yolda .yolkat { z-index: 0; } #acilis.yolda.bekliyor { cursor: pointer; } #acilis.yolda.bekliyor .ycubuk { opacity: 0; transition: opacity .3s; }
+.yolel { position: absolute; left: 50%; bottom: 14vh; width: 40vh; height: 40vh; margin-left: -20vh; pointer-events: none; }
+@media (max-height: 480px) { .yolkat .manzara { object-position: 50% 28%; } }

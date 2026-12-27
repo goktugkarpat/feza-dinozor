@@ -10,7 +10,7 @@ Feza’nın babası bu macerayı beş yaşındaki kızı için tasarladı. Çocu
 
 ## Vadideki beş macera
 
-Her bölümde gökkuşağının yedi rengini taşıyan yıldızlar var. İlk açılışta haritanın istediğin durağına dokunabilirsin. Hikâyeyi sırayla izlemek için ilk yumurtadan başla ve her bölümün sonunda resimli karta dokun.
+Her bölümde gökkuşağının yedi rengini taşıyan yıldızlar var. İlk açılışta haritanın istediğin durağına dokunabilirsin. Hikâyeyi sırayla izlemek için ilk yumurtadan başla ve her bölümün sonunda Feza’ya dokun. Koşarak sıradaki maceraya geçer.
 
 ### 1 · T. rex
 
@@ -114,7 +114,7 @@ Bilgisayarda aynı bağlantıyı açabilir veya oyun klasöründeki `index.html`
 ## Ebeveynler için
 
 - Her bölüm yaklaşık 5–6 dakika sürer. Keşfetmek ve etkinlikleri tekrarlamak için zaman sınırı yoktur.
-- Sırayla ilerlemek isterseniz ayarlardaki **Bölümleri aç** seçeneğini kapatın. Bölüm sonunda çıkan büyük resim sonraki macerayı açar.
+- Sırayla ilerlemek isterseniz ayarlardaki **Bölümleri aç** seçeneğini kapatın. Bölüm sonunda Feza’ya dokununca sonraki macera açılır.
 - Oyun yarım kalan bölümü, tamamlanan durakları, yıldızları ve ayarları aynı tarayıcıda saklar. Yeni bir cihazda ayrı kayıt oluşur.
 - Mola menüsünde ses, görüntü ve kontrol seçenekleri bulunur. iPad’de görüntü ayrıntısı akıcılığa göre ayarlanır.
 - Yeni sürümü almak için internete bağlıyken oyunu kapatıp yeniden açın.

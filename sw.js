@@ -3,7 +3,7 @@
    Eski önbellekleri silerken YALNIZ 'feza-dinozor-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'feza-dinozor-';
-const CACHE = PREFIX + 'v211f64cb0d';
+const CACHE = PREFIX + 'v272fc11b7d';
 const DOSYALAR = [
   './',
   'index.html',
@@ -38,6 +38,11 @@ const DOSYALAR = [
   'model/trex_klip.js',
   'model/yavru.js',
   'model/yavru_klip.js',
+  'model/yol1.js',
+  'model/yol2.js',
+  'model/yol3.js',
+  'model/yol4.js',
+  'model/yol5.js',
   'sesler/acikti.mp3',
   'sesler/agac.mp3',
   'sesler/agac_bekle.mp3',
