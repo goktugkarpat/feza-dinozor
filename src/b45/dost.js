@@ -65,7 +65,7 @@
       // Yolun iki tarafındaki sürü Feza geçerken eğilip selamlar, damalı yol boyunca bir dalga.
       const selam=r&&-grup.position.z<1070 ? DV.yum(-15,-4,r.m+grup.position.z)*(1-DV.yum(6,19,r.m+grup.position.z)):0;
       const ac=ziyaret&&r.ikram?DV.yum(.24,.98,r.t-r.ikram.t):0;
-      const cig=ziyaret&&r.yedi?1-DV.yum(.33,1.2,r.t-r.yedi):0;
+      const cig=ziyaret&&r.yedi?1-DV.yum(1.9,2.5,r.t-r.yedi):0;
       faz+=dt*v*2*PI/6.45;
       for(const b of ayaklar){
         const a=b.f+faz,u=sin(a)*.32*h,l=max(0,cos(a))*.47*h;

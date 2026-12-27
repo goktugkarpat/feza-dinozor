@@ -744,7 +744,7 @@
     let pivot=0,pivotAdim=0;
     let dilDisari=0,alkis=0,gozKirp=0;
     let jest=0,vx=0,vz=0,soluk=0,izle=0,izleY=0,selam=0,merak=0,gul=0,tut=0,egil=0,yan=0;
-    let ayakK=0,cekis=0,uyku=0,hap=0,yala=0,kokP=0,uzgun=0,dal_=0,silk=0,uzan=0,pozAd='',pozT=0,kokX=0,kokY=0,yukX=0,darbe=0,sonAdim=0;
+    let ayakK=0,cekis=0,uyku=0,hap=0,yala=0,kokP=0,uzgun=0,dal_=0,silk=0,uzan=0,cigne_=0,sall=0,hava_=0,yut=0,pozAd='',pozT=0,kokX=0,kokY=0,yukX=0,darbe=0,sonAdim=0;
     const DEV=S&&!minik,burunV=new T.Vector3();
     const sinir=(x,y)=>max(-y,min(y,x));
     function noktaYer(ad,v){
@@ -792,7 +792,7 @@
         if(abs(pivot)<.00001||abs(abs(pivot)-PI)<.00001)pivot=pivotAdim=0;
       }
       const yaprakSuresi=A&&r&&r.dur==='yem'&&r.ikram?t-r.ikram.t:0;
-      const yedi=A&&r&&r.yedi?kis(1-(t-r.yedi)/.71):0;
+      const yedi=A&&r&&r.yedi?kis((2.25-(t-r.yedi))*3):0;
       const bekle=kis(yaprakSuresi*2.6),al=kis((yaprakSuresi-.71)*3.5);
       neseli=kar(neseli,+(poz==='mutlu'),w);
       hayret=kar(hayret,+(poz==='sasir'),w);
@@ -816,6 +816,10 @@
       yala=kar(yala,+(poz==='yala'),wy);kokP=kar(kokP,+(poz==='kokla'),wy);
       uzgun=kar(uzgun,+(poz==='uzgun'),1-Math.exp(-dt*3));dal_=kar(dal_,+(poz==='dal'),1-Math.exp(-dt*7));
       silk=kar(silk,+(poz==='silkin'),w);uzan=kar(uzan,+(poz==='uzan'),1-Math.exp(-dt*(DEV?2.3:3.6)));
+      // Yemek: kemir (çiğner), salla (köpek gibi iki yana), havada (başı yukarıda, ağzı açık), yut.
+      cigne_=kar(cigne_,+(poz==='kemir'),w);sall=kar(sall,+(poz==='salla'),w);
+      hava_=kar(hava_,+(poz==='havada'),wy);yut=kar(yut,+(poz==='yut'),wy);
+      const cigT=t*(DEV?7.4:12.5),cig=.5+.5*sin(cigT),yem_=max(cigne_,sall,yut),lokma=yut*sin(PI*kis((pozT-.34)/.46));
       const yat=max(uyku,uzan),sakin=1-max(yat,uzgun*.6,kokP*.5);
       // hapşırık: derin nefes, tutma, patlama, sersem bir baş sallama
       const hN=hap*DV.yum(0,.75,pozT)*(1-DV.yum(.95,1.03,pozT)),hP=hap*DV.yum(.95,1.03,pozT)*(1-DV.yum(1.12,1.55,pozT)),
@@ -854,7 +858,7 @@
       }
       const bakisW=1-Math.exp(-dt*(R?8.8:DEV?3.1:6.31));
       izle=kar(izle,bakX,bakisW);izleY=kar(izleY,bakY,bakisW);
-      const izi=(1-abs(yan))*(1-bekle)*(1-.64*egil)*(1-uyku)*(1-.7*uzan)*(1-.6*uzgun)*(1-ayakK)*(1-hap)*(1-.6*ucus)*(1-kokP);
+      const izi=(1-abs(yan))*(1-bekle)*(1-.64*egil)*(1-uyku)*(1-.7*uzan)*(1-.6*uzgun)*(1-ayakK)*(1-hap)*(1-.6*ucus)*(1-kokP)*(1-.75*yem_)*(1-hava_);
       const ritim=sin(2.67*t0+sin(t0*.71)),komik=sin(4.25*t0)*sin(1.226*t0);
       // Kısa ve birbirine denk gelmeyen oyunlar. Yönlendirilmiş bir tepkiye
       // girildiğinde, özellikle yiyecek yakalarken, bu hareketler geri çekilir.
@@ -898,16 +902,29 @@
       cene.rotation.x-=.135*dilDisari+.081*gozKirp+(.071+.032*vurus)*alkis;
       if(!A)cene.rotation.x=kar(cene.rotation.x+(R?.03:.015)*(1-tut),DEV?.055:.115,max(yat*.95,uzgun,kokP*.7,ayakK*.6,cekis*.85));
       cene.rotation.x-=.17*hN+.26*hP+yala*(.17+.05*sin(t*7.4))+.05*cekis+.05*kok*kok;
+      if(!A&&(yem_>.002||hava_>.002)){
+        const sl=sin(t*(DEV?9:14.5));
+        cene.rotation.x=kar(cene.rotation.x,-.075-.15*cig,cigne_);
+        cene.rotation.x=kar(cene.rotation.x,-.13,sall);
+        cene.rotation.x=kar(cene.rotation.x,DEV?-.42:-.36,hava_);
+        cene.rotation.x=kar(cene.rotation.x,.03-.10*lokma,yut);
+        kafa.rotation.x+=cigne_*((DEV?-.05:.10)+.10*cig)+.20*(DEV?.7:1)*hava_+yut*(.22-.20*lokma);
+        kafa.rotation.y=kar(kafa.rotation.y,cigne_*.10*sin(cigT*.5),cigne_*.7)+sall*.50*sl;
+        kafa.rotation.z+=cigne_*.13*sin(cigT*.5+.6)+sall*.22*sin(t*(DEV?9:14.5)-.7);
+        boyun.rotation.x+=(DEV?-.04:.13)*cigne_+(DEV?.20:.44)*hava_+yut*(.40+.13*lokma);
+        boyun.rotation.y+=sall*.24*sin(t*(DEV?9:14.5)+.5);
+        G.rotation.z+=sall*.06*sl;
+      }
       // Havayı koklayan Fıstık bir an için dilini çıkarır. Bir şey
       // taşıdığında dil geri alınır ve baş sahnedeki hedefi izler.
-      const tat=max(dilDisari,F?vurgu*.49:0,gul*.157,neseli*.104)*(1-tut)*sakin+yala*.95;
+      const tat=max(dilDisari,F?vurgu*.49:0,gul*.157,neseli*.104)*(1-tut)*sakin*(1-max(yem_,hava_))+yala*.95;
       dil.position.z=-.527*L+.14-.184*tat+.071*tut;
       dil.rotation.x=-.05*max(yat,uzgun,ayakK*.6)+.018+.041*tat+.022*gul*kahkaha;
       dilUc.rotation.set(.051*neseli-.242*tat+.166*tat*sin(11*t0)+.55*yala*sin(t*7.4-.7),.172*tat*sin(t0*5.4),.089*tat);
       if(A){
-        kafa.rotation.x+=.28*bekle+.149*yedi*sin(17*t);
+        kafa.rotation.x+=.28*bekle+yedi*(.10+.09*sin(11*t+.8));
         kafa.rotation.y*=1-.87*bekle;
-        cene.rotation.x+=-.296*al+yedi*(.081+.087*sin(18*t));
+        cene.rotation.x+=-.296*al+yedi*(-.02+.13*sin(11*t));kafa.rotation.z+=yedi*.10*sin(5.5*t);
       }
       // Sabit bir lokma, baş hareketine ve iki çene arasındaki mesafeye bağlı.
       agiz.position.y=-.151+(L-.14)*sin(cene.rotation.x)*.48;
@@ -922,7 +939,7 @@
       ucTac.rotation.z=.143*sin(t0*3.7)-.32*kafa.rotation.z;
       const blink=kis(1.42-abs(((t0+1)%(3.1+.174*sira))-1.45)*14);
       for(const e of gozler){
-        const kapat=max(blink*(1-hap),gul,uyku,hN*.55,hP,hS*.3,uzgun*(.24+.05*sin(t*.8)),silkG*.7,cek*.5,uzan*.12,yala*.35,ayakK*.16,e.s>0?max(gozKirp,kanat*kis(1.41-abs(atim-.67)*9)):0);
+        const kapat=max(blink*(1-hap),gul,uyku,hN*.55,hP,hS*.3,uzgun*(.24+.05*sin(t*.8)),silkG*.7,cek*.5,uzan*.12,yala*.35,ayakK*.16,cigne_*(.42+.2*cig),sall*.5,yut*(.35+.6*kis((pozT-.3)*5)),e.s>0?max(gozKirp,kanat*kis(1.41-abs(atim-.67)*9)):0);
         e.goz.position.x=e.goz.p.x-.121*gb*kapat*e.norm;
         e.goz.position.z=e.goz.p.z-Z-.121*gb*kapat*e.nz;
         e.kirpik.scale.setScalar(.001+.999*kapat);

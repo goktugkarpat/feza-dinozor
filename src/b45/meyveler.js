@@ -157,6 +157,21 @@ function kur(c,F,can,paylas){
    azik.rotation.set(.14*sin(2*PI*u), (B||yon>0?0:PI)+.22*yay*sin(3*PI*u),aci,'YXZ');
    azik.scale.setScalar(boy)
  }
+ // Ağızda ya da havada tutulan ikram: yönünü ve yerini paylas.js verir.
+ function tutar(p,q,boy){azik.visible=true;azik.position.copy(p);azik.quaternion.copy(q);azik.scale.setScalar(boy)}
+ const kafaQ=new T.Quaternion(),yQ=new T.Quaternion(),yE=new T.Euler();
+ // Yaprak demeti ağızda ısırık ısırık küçülür, her ısırıkta kırıntı dökülür.
+ function gevis(r,alan){
+   const u=r.t-r.yedi,son=2.05;if(u<0||u>son)return;
+   const n=min(4,Math.floor(u/.45)),k=1-.21*n-.21*S(0,.12,u-n*.45)*(n<4?1:0),ag=alan.agiz||alan.bas;
+   if(n!==r.isirik){r.isirik=n;ag.getWorldPosition(v);F.puf(v,11,[0xc4f03c,0x3ccf5a,0xff9d1f][n%3],.62);DV.ses.cal('ham'+(1+n%3),{yol:'ic',kaz:.6,hiz:.8,ara:.1})}
+   if(u>=1.95)return;
+   ag.getWorldPosition(v);ag.getWorldQuaternion(kafaQ);
+   v.y-=.05;
+   demet.visible=true;demet.position.copy(v);
+   demet.quaternion.copy(kafaQ).multiply(yQ.setFromEuler(yE.set((B?-1:1)*1.05+.13*sin(11*u),.1*sin(7*u),1.25+.1*sin(5.5*u))));
+   demet.scale.setScalar((B?.78:1.1)*max(.12,k))
+ }
  function yaprak(p,boy,t,u){
    demet.visible=true;
    demet.position.copy(p);
@@ -182,13 +197,14 @@ function kur(c,F,can,paylas){
     v.lerpVectors(e.p,e.avuç,al).lerp(e.hedef,k*.55+an*.45);
     v.y+=sin(an*PI)*(B?.85:1.18);
     if(an<1){
-      yaprak(v,(.3+(B?.29:.41)*(1-al)+.42*S(.01,.51,an))*(1-S(.78,1,an)),t,an);
+      yaprak(v,(.3+(B?.29:.41)*(1-al)+.42*S(.01,.51,an))*(1-(B?.12:.2)*S(.78,1,an)),t,an);
       if(an>0&&an<.88&&Math.floor(u*12)!==Math.floor((u-dt)*12))F.puf(v,2,0xc4f03c,.38)
     }else{
       F.puf(e.hedef,16,0xc4f03c,1);F.puf(e.hedef,5,0xff628d,.73);
-      DV.ses.cal('meyveYer',{yol:'ic',kaz:.77});r.ikram=null;r.yedi=t
+      DV.ses.cal('meyveYer',{yol:'ic',kaz:.77});r.ikram=null;r.yedi=t;r.isirik=0;gevis(r,alan)
     }
   }
+  else if(r.yedi)gevis(r,B?can.ankilo:can.uzun2);
   if(!r.ikram&&r.dur==='yem'&&!r.sonra){
    Y.dunya(m+(B?1.64:2.16),B?.36:.39,v);
    v.y+=(B?.83:1.01)+.095*cos(t*2.9);
@@ -217,7 +233,7 @@ function kur(c,F,can,paylas){
   if(r.hizlan&&t-r.hizlan<1.52&&r.v>1&&Math.floor(t*14)!==Math.floor((t-dt)*14)){
     a.set(O.x+.32*cos(t*24),O.y+.25,O.z+.2);F.puf(a,4,0,.73)
   }
-  paylas.ciz(r,ucur);guncel(iz)
+  paylas.ciz(r,ucur,tutar);guncel(iz)
  }
  function ikram(r){
    const bas=B?can.ankilo.bas:can.uzun2.bas;

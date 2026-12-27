@@ -63,7 +63,7 @@ Pterodaktil Feza’yı kocaman bir yanardağın karşısına bırakıyor. Yanard
 
 Yanardağdan fırlayan kristal Feza’nın çantasına düşüyor. Arkadan üç çift ayak sesi geliyor. Kızıl, Fıstık ve Boncuk peşinde!
 
-- **Etli kemiği arkana at.** Üç raptordan biri havaya sıçrayıp kemiği kapar.
+- **Etli kemiği arkana at.** Üç raptordan biri havaya sıçrayıp kemiği kapar, sallar, kemirir. Bazen kardeşi öbür ucundan çekiştirir!
 - **Fıstık’ın dikenini çıkar.** Topallayarak yanına gelir, patisini uzatır. Diken çıkınca teşekkür öpücüğü hazır.
 - **Boncuk’la çekiş, Kızıl’ı uyandırma.** Boncuk çantayı merak edip çekiştirir. Kızıl’ın yanından parmak ucunda geçmek gerekir. Burnu gıdıklanırsa hapşırır!
 - **Ormanda saklambaç oyna.** Mantarlardan sek, sarmaşıklara asıl. Hangi yapraklar kıpırdıyor?

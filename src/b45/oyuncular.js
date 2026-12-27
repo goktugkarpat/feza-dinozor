@@ -56,7 +56,7 @@ function kur(c,F,can,aktor,paylas){
     if(t>1.06&&t<3.16&&(!r.parilti||t-r.parilti>.075)){F.puf(orb.position,3,0x9bfaff,.23);r.parilti=t}
     if(t>=3.14){D.kristal=true;F.puf(orb.position,25,0x68efff,1.28);DV.ses.cal('tasAl3',{yol:'ic',kaz:.77});r.alma=t}
   }
-  const once=r.pay.hediye;
+  const once=r.pay.hediye||r.pay.yeme;
   const takip=r.kacis||!!once, bitis=B&&m>=1262, dis=B&&(m<536||m>600&&m<709||m>=968&&m<1168||bitis);
   // Koşu sırasında işaretli üç kulvar değişse de hiçbir hayvan Feza'yı geçemez.
   // Kütükler, saklambaç ve tapınak bulmacası güvenli duraklardır.
@@ -79,14 +79,14 @@ function kur(c,F,can,aktor,paylas){
         if(bitis){mes=DV.kar(6.5,3.15+(i===1?2.24:0),S(1277,1307,m));dd=[-3.36,.55,3.26][i]+.18*oy}
       }
       let mm=m-mes;
-      let angle=-Math.atan(Y.egim(mm)+(r.d-dd)*.06),sp=v0*(1+.12*oy),poz=hiz?'sasir':'normal',h=0;
+      let angle=-Math.atan(Y.egim(mm)+(r.d-dd)*.06),sp=v0*(1+.12*oy),poz=hiz?'sasir':'normal',h=0,hedef=null,egik=0;
       if(B&&r.intro>0){
         sp=sin(PI*S(1.83,5.31,t))*4.4;poz=t<3.25?'bak':'sasir';h=.4*sin(PI*S(3.2+i*.18,3.84+i*.18,t));
       }
       if(B&&r.dur==='bitir'){sp=0;poz='alkis';angle=-Math.atan(Y.egim(mm)+(r.d-dd)*.23)}
       if(B&&m>1144&&m<1168){sp=0;poz='alkis'}
       const flip=B&&i===2&&(m>85&&m<91||m>1055&&m<1062)&&!once&&!r.pay.oyun;
-      if(B&&(takip||once)&&!flip)({mm,dd,sp,angle,poz,h}=paylas.kovala(r,n,i,mm,dd,sp,angle,poz));
+      if(B&&(takip||once)&&!flip)({mm,dd,sp,angle,poz,h,hedef,egik}=paylas.kovala(r,n,i,mm,dd,sp,angle,poz));
       // Yolu izlerken kamera kuyruğun içine girmesin.
       const arka=1-S(.08,.9,r.cadre??(on?1:0));
       const pay= B?1.61:2.28, bosluk=B?9.38:10.55;
@@ -101,10 +101,11 @@ function kur(c,F,can,aktor,paylas){
       const e=c.ara45;if(e&&t>e.t&&t-e.t<.12){const u=9*(t-e.t);mm=m-K(m-mm,e.a-u,e.a+u);dd=K(dd,e.d-.7*u,e.d+.7*u)}
       c.ara45={a:m-mm,d:dd,t};
       if(flip){poz='sakar';if(m>1058||m<100&&m>88)r.taklaSes=t}
-      const p=aktor(n,mm,dd,sp,angle,poz,h,B?1:.76);
-      p.grup.rotation.x=0;if(B&&i===2)asil(p,r,m);
+      const p=aktor(n,mm,dd,sp,angle,poz,h,B?1:.76,hedef);
+      p.grup.rotation.x=egik;if(B&&i===2)asil(p,r,m);
       if(flip)takla(p.grup,(m-(m<100?85:1055))/(m<100?6:7));
     }
+    if(B)paylas.cekis(r);
   }
   const kavus=!B&&r.kavus>0&&!r.kavustu; // kavuşmada yavru, Spinozor ve raptorlar sonyuva.js'in
   if(!B&&m>=1246&&r.dur==='yer'&&!kavus){
@@ -123,7 +124,7 @@ function kur(c,F,can,aktor,paylas){
       aktor('spino',x,2.64-2.8*q,r.dur?0:v0,-Math.atan(Y.egim(x))-.07,'sasir',0,1.04)
     }
     if(m>685&&m<988){
-     let mm=K(m,739,965);aktor('ankilo',mm,0,m>739&&m<965?v0:0,(m<=733?PI*(1-S(1.28,2.02,r.dur==='yem'&&r.ikram?r.t-r.ikram.t:r.yedi?r.t-r.yedi+1.22:0)):0)-Math.atan(Y.egim(mm))+sin(PI*r.vurus)*2.18,r.yavruYakin?'bak':'mutlu',api.kutuk?.yukselti(mm));
+     let mm=K(m,739,965);aktor('ankilo',mm,0,m>739&&m<965?v0:0,(m<=733?PI*(1-S(3.12,3.86,r.dur==='yem'&&r.ikram?r.t-r.ikram.t:r.yedi?r.t-r.yedi+1.22:0)):0)-Math.atan(Y.egim(mm))+sin(PI*r.vurus)*2.18,r.yavruYakin?'bak':'mutlu',api.kutuk?.yukselti(mm));
     }
   }else{
     if(r.dur==='sahne'||kavus){}
@@ -138,7 +139,7 @@ function kur(c,F,can,aktor,paylas){
       a.mm-=arka*max(0,16.68-(m-a.mm));
       // Tahta rampası Feza'nın. Spinozor sert kumun üzerinden, dıştan basar.
       for(const [ramp,x] of [[232,2.65],[269,-2.61],[291.7,2.68]])a.dd=DV.kar(a.dd,x,S(ramp-15,ramp-8,a.mm)*(1-S(ramp+2.8,ramp+9,a.mm)));
-      aktor('spino',a.mm,a.dd,a.sp,a.angle,a.poz,a.h,1.07)
+      aktor('spino',a.mm,a.dd,a.sp,a.angle,a.poz,a.h,1.07,a.hedef)
     }else if(r.dur==='yer'){
       // Aile, oyuncu yuvada tamamen durduktan sonra ortaya çıkar.
       const u=K(r.bek/2.67,0,1), yanas=(1-u)*(1-u);
