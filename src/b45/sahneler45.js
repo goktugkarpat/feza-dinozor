@@ -51,7 +51,7 @@ function kur(ctx,F,can,ses,efekt){
    jest(ad,sn){DV.moduller.oyuncu.jest(ad,sn)},
    tek(ad,sn){DV.moduller.oyuncu.ic.tekOynat?.(ad,sn,1)},
    ses:(ad)=>ses(ad,true),efekt,
-   puf(p,n,renk,guc,boy){F.puf(p,n,renk,guc,boy||.4)},kalp(p,n,boy){F.kalp(p,n,boy)},
+   puf(p,n,renk,guc,boy,tip){F.puf(p,n,renk,guc,boy||.4,tip)},kalp(p,n,boy){F.kalp(p,n,boy)},
    /* kamera: bu karede istenen yer; kes=true yeni çekim */
    cek(goz,bak,gen,kes,yumusak){const k=o.kam;k.goz.copy(goz);k.bak.copy(bak);k.gen=gen||44;k.yumusak=yumusak||3.2;if(kes)k.kes=true},
    son(){o.bitti=true}

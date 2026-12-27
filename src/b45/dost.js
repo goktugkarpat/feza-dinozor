@@ -62,8 +62,8 @@
     function suru(t,v,dt){
       const h=min(1,v/1.4),r=DV.yaris45;
       const ziyaret=abs(grup.position.z+1084)<.1&&r?DV.yum(1066,1074,r.m)*(1-DV.yum(1077,1083,r.m)):0;
-      // Yolun iki tarafındaki sürü Feza geçerken eğilip selamlar, damalı yol boyunca bir dalga.
-      const selam=r&&-grup.position.z<1070 ? DV.yum(-15,-4,r.m+grup.position.z)*(1-DV.yum(6,19,r.m+grup.position.z)):0;
+      // Yolun iki tarafındaki sürü Feza yaklaşırken, baş kadrajdayken eğilip selamlar, geçmeden doğrulur, damalı yol boyunca bir dalga.
+      const selam=r&&-grup.position.z<1070 ? DV.yum(-26,-15,r.m+grup.position.z)*(1-DV.yum(-9,-1,r.m+grup.position.z)):0;
       const ac=ziyaret&&r.ikram?DV.yum(.24,.98,r.t-r.ikram.t):0;
       const cig=ziyaret&&r.yedi?1-DV.yum(1.9,2.5,r.t-r.yedi):0;
       faz+=dt*v*2*PI/6.45;
@@ -75,7 +75,7 @@
       }
       K.govde.rotation.z=sin(faz)*.023*h;
       for(let i=1;i<=12;i++)K['boyun'+i].rotation.set(
-        .013+.009*sin(t*1.17-i*.29)+ziyaret*(.082+.012*ac)+selam*(.129+.006*sin(t*3-i*.21)),
+        .013+.009*sin(t*1.17-i*.29)+ziyaret*(.082+.012*ac)+selam*(.142+.006*sin(t*3-i*.21)),
         .021*sin(t*.84-i*.24)*(1-.83*ziyaret)-.066*ziyaret,.047*ziyaret);
       for(let i=1;i<=8;i++)K['kuyruk'+i].rotation.set(.012+.092*ziyaret,.082*sin(t*1.32-i*.39),0);
       K.bas.rotation.set(-.071+.058*sin(t*2.3)-.29*ziyaret-.68*selam+.134*cig*sin(t*12),

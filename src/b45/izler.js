@@ -338,13 +338,13 @@
       if(r.t-x.t<.188||r.t-son<.083)return;
       etkin=x;x.t=son=r.t;x.yan=x.d>=r.d?1:-1;
       DV.ses.cal('izBas'+(x.i%4),{yol:'ic',kaz:.83});
-      Y.dunya(x.m,x.d,v);v.y+=.22;fx.puf(v,14,x.renk,1.14);
+      Y.dunya(x.m,x.d,v);v.y+=.22;fx.puf(v,14,x.renk,1.14,1,'pirilti');
       const o=dost[x.m<620?0:1];
       if(o.m-x.m<31){
         o.t=r.t;
         if(o.ilk>r.t){
           o.ilk=r.t;
-          Y.dunya(o.m,o.s*5.7,v);v.y+=3.32;fx.puf(v,24,x.renk,1.8);
+          Y.dunya(o.m,o.s*5.7,v);v.y+=3.32;fx.puf(v,24,x.renk,1.8,1,'petal');
         }
       }
     }

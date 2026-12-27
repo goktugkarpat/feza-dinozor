@@ -96,6 +96,29 @@
     m.customProgramCacheKey=function(){return THREE.Material.prototype.customProgramCacheKey.call(this)+'boyali45'+guc+'/'+olcek;};
     m.needsUpdate=true;return m;
   }
+  /* Köşe renkli yuvarlak taç: üst üste binen boyalı yaprak öbekleri (ormanın ağaçlarıyla aynı fırça). Çiçek ve meyve renginde kalır. */
+  function yaprakli(m,olcek=1.6){
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.uKat45=boyaDizi;const v='varying vec3 vBp45,vBn45;\n';
+      sh.vertexShader=v+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBp45=position;vBn45=normal;');
+      sh.fragmentShader=v+sh.fragmentShader.replace('void main() {',GLSL45+'\nvec3 kir45=vec3(0.);\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
+        if(diffuseColor.g>diffuseColor.r*1.05){
+          vec3 bn=normalize(vBn45);vec2 uv=vec2(vBp45.x+.45*vBp45.z,vBp45.y-.32*vBp45.z);
+          vec3 ob=obek45(uv*${olcek.toFixed(2)}),c=diffuseColor.rgb;float ust=smoothstep(-.7,.9,bn.y),l=dot(c,vec3(.3,.59,.11));
+          float yak=1.-smoothstep(20.,55.,length(vViewPosition));
+          c=mix(vec3(l),c,.95)*(.70+.17/max(l,.10));
+          c*=mix(vec3(.70,.90,.96),vec3(1.34,1.20,.74),smoothstep(.15,.95,ust));c*=.90+.24*ob.z;
+          c=mix(c,c*vec3(1.42,1.30,.96)+vec3(.02,.03,0.),kes45(.30,ob.x)*(.45+.55*ust));
+          c=mix(c,c*vec3(.62,.72,.82),1.-kes45(-.42,ob.x));
+          c=mix(c,vec3(.018,.055,.045),ob.y*.72*(1.-smoothstep(-.35,.30,ob.x))*(.18+.82*yak));
+          diffuseColor.rgb=c;
+          // Işık sınırı düz bir çizgi olmasın: her öbek kendi yönüne bakar.
+          kir45=vec3(ob.z-.5,.55*ob.x,.5*fract(ob.z*17.)-.25)*1.1;
+        }`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(normal+kir45);');
+    };
+    m.customProgramCacheKey=function(){return THREE.Material.prototype.customProgramCacheKey.call(this)+'yaprakli45'+olcek;};
+    m.needsUpdate=true;return m;
+  }
   const T = THREE, {sin, cos, PI, abs, pow} = Math, TAU = PI*2;
   const yum = (x,a,b) => {const v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)};
   function kur(scene,bolum,yol){
@@ -597,6 +620,7 @@
       }
       if(col&&m>1073&&m<1094&&d< -5&&d> -14&&k.ad!=='Bozkır çiçeği')return;
       if(col&&k.ad==='Kumtaşı bacaları'&&abs(d)<23&&(d<0?[718,785,845]:[750,815,878]).some(z=>abs(z-m)<8.5))return;
+      if(col&&k.ad==='Kumtaşı bacaları'&&m<9&&d>0&&d<20)return; // açılış kadrajının dibine düşen kaya
       if(!col&&m>1325&&m<1343&&d<0&&d> -18)return;
       if(col&&m< -12)return;
       // Girişte sağdan katılan Spino'nun omzuna ve kuyruğuna yer aç.
@@ -1758,5 +1782,5 @@
     adim(0,0,0);
     return DV.diyar45.son={adim,grup,goller,suslar:kaliplar};
   }
-  DV.diyar45={kur,boyali};
+  DV.diyar45={kur,boyali,yaprakli};
 })();

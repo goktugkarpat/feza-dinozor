@@ -45,9 +45,15 @@
     c.save();c.translate(192,64+128);c.fillStyle=kum?'#fff4c8':'#ffe1aa';
     for(const y of [-31,-16,-1,31])c.fillRect(-19,y,38,4);c.restore();
     c.save();c.translate(320,192);
-    const g=c.createRadialGradient(0,-12,6,0,0,59);
-    g.addColorStop(0,kum?'#fff5ce':'#ffe5ac');g.addColorStop(.64,kum?'#ffdd86':'#eeb06f');g.addColorStop(1,'rgba(220,120,45,0)');
-    c.fillStyle=g;c.fillRect(-60,-60,120,120);c.restore();
+    // Ayak tozu: üst üste binen küçük fırça bulutları (tek parlak top gibi durmasın).
+    for(const [x,y,r,a] of [[-25,14,25,.75],[25,16,23,.72],[2,24,24,.7],[-9,-9,29,.85],[21,-10,20,.8],[-31,-8,14,.7],[5,-31,15,.7]]){
+      const g=c.createRadialGradient(x-r*.2,y-r*.3,r*.15,x,y,r);
+      g.addColorStop(0,kum?'rgba(255,238,205,'+a+')':'rgba(255,226,184,'+a+')');
+      g.addColorStop(.74,kum?'rgba(240,203,146,'+a+')':'rgba(228,178,124,'+a+')');
+      g.addColorStop(.92,kum?'rgba(216,166,112,'+a*.8+')':'rgba(196,138,92,'+a*.8+')');g.addColorStop(1,'rgba(205,150,100,0)');
+      c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    }
+    c.restore();
     damga(7,kum?'#ffe590':'#f5b467','#ba7139',()=>{
       c.moveTo(-40,-15);c.lineTo(-16,-43);c.lineTo(32,-32);c.lineTo(44,3);
       c.lineTo(13,39);c.lineTo(-32,26);c.closePath();

@@ -540,7 +540,7 @@
         par((1-k)*X+sin(a)*(w+k*1.39),.84+H+(1+k)*u-.49*k,cos(a)*(w+k*.89),
           (.051+.029*sin(i*32))*sin(PI*u)*f);
       }
-      if(son>=1.8&&eski<1.8){v.copy(g.position);v.x+=X;v.y+=H+1;F.puf(v,26,0x8cffff,.91);}
+      if(son>=1.8&&eski<1.8){v.copy(g.position);v.x+=X;v.y+=H+1;F.puf(v,26,0x8cffff,.91,1,'pirilti');}
       if(son>=2.8&&eski<2.8){v.copy(g.position);v.x+=ex;v.y+=1.73;F.puf(v,14,0,.89);}
       eski=son;parilti.count=n;parilti.instanceMatrix.needsUpdate=true;
     }

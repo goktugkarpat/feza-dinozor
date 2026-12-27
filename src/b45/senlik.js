@@ -155,13 +155,16 @@ function zirhYolu(F,can,ses){
  const govdeG=P.bitir('Meyve ağacı gövdesi');
  const cr=new T.Color(),cy=new T.Color(),YAPRAK=[0x2f9d4d,0x46b84e,0x79d154,0xb2e85a];
  for(const [x,y,z,r] of [[0,.55,0,.98],[-.72,.25,.2,.68],[.7,.3,-.12,.72],[.1,.3,.7,.66],[-.1,.25,-.7,.66],[.3,1.15,.1,.6],[-.38,1.0,-.1,.58]]){
-  const b=new T.SphereGeometry(1,18,12),a=b.attributes.position;for(let i=0;i<a.count;i++){const X=a.getX(i),Q=a.getY(i),Z=a.getZ(i),k=1+.075*sin(X*7+x*9)*sin(Q*8+1)+.05*sin(Z*11+y*5);a.setXYZ(i,X*k,Q*k*.86,Z*k)}b.computeVertexNormals();
-  P.kat(b,mt(x,y,z,0,x*3,0,r),v=>{const q=K((v.y*.72+.85+.10*sin(v.x*9+v.z*7))*1.9,0,2.999),i=Math.floor(q);return cr.setHex(YAPRAK[i]).lerp(cy.setHex(YAPRAK[i+1]),S(.35,.65,q-i)).getHex()})}
+  const b=new T.SphereGeometry(1,18,12),a=b.attributes.position;for(let i=0;i<a.count;i++){const X=a.getX(i),Q=a.getY(i),Z=a.getZ(i),k=1+.035*sin(X*3.4+x*9)*sin(Q*3.1+1)+.02*sin(Z*4+y*5);a.setXYZ(i,X*k,Q*k*.86,Z*k)}b.computeVertexNormals();
+  P.kat(b,mt(x,y,z,0,x*3,0,r),v=>{const q=K((v.y*.5+.85)*1.7,0,2.999),i=Math.floor(q);return cr.setHex(YAPRAK[i]).lerp(cy.setHex(YAPRAK[i+1]),q-i).getHex()})}
  for(let i=0;i<14;i++){const a=i*2.4,b=Math.acos(1-1.7*(i+.5)/14);P.kat(kaba,mt(1.12*sin(b)*cos(a),.55+.95*cos(b),1.12*sin(b)*sin(a),0,0,0,.05),i%2?0xffd6ec:0xfff3a8)}
  const tacG=P.bitir('Meyve ağacı tacı');
  P.kat(top,mt(0,0,0,0,0,0,.21,.19,.21),v=>v.y>.55?0xffc04a:v.x+v.y*.5>.35?0xff8a5a:0xf2473f);P.kat(new T.CylinderGeometry(.018,.026,.13,5),mt(0,.22,0,.2),0x7a4326);P.kat(kaba,mt(.09,.25,0,0,0,-.4,.1,.025,.05),0x58c04c);
+ // Taç tek yuvarlak gövde gibi ışık alsın: topların köşesi, dikişi belli olmasın.
+ {const a=tacG.attributes.position,b=tacG.attributes.normal,n=new T.Vector3(),o=new T.Vector3();for(let i=0;i<a.count;i++){o.fromBufferAttribute(a,i);o.y-=.35;o.normalize();n.fromBufferAttribute(b,i).multiplyScalar(.85).addScaledVector(o,.35).normalize();b.setXYZ(i,n.x,n.y,n.z)}}
+ const tacM=DV.diyar45.yaprakli(DV.goruntu.hazirla(new T.MeshLambertMaterial({vertexColors:true}),{cizgi:1,tarama:false,lekesiz:true}),2.5);
  const meyveG=P.bitir('Sulu meyve');
- const N=8,agaclar=AGAC.map(([m,d],k)=>{const o=F.grup(g),gv=new T.Mesh(govdeG,mal),tc=new T.Mesh(tacG,mal);gv.castShadow=tc.castShadow=gv.receiveShadow=true;tc.position.y=2.55;tc.scale.setScalar(1.18);o.add(gv,tc);o.visible=false;
+ const N=8,agaclar=AGAC.map(([m,d],k)=>{const o=F.grup(g),gv=new T.Mesh(govdeG,mal),tc=new T.Mesh(tacG,tacM);gv.castShadow=tc.castShadow=gv.receiveShadow=true;tc.receiveShadow=false;tc.position.y=2.55;tc.scale.setScalar(1.18);o.add(gv,tc);o.visible=false;
   return {m,d,k,o,tc,t0:-9,vur:false,mey:Array.from({length:N},(_,i)=>{const a=i*2.4+k,r=.75+.35*((i*37%10)/10);return {x:r*cos(a),y:2.15+.5*((i*53%10)/10),z:r*sin(a),g:.05*i+.1*((i*29%10)/10),yx:.6*sin(i*3.1),yz:.8*cos(i*2.3)}})}});
  const mey=new T.InstancedMesh(meyveG,mal,N*AGAC.length),ob=new T.Object3D();mey.castShadow=true;mey.frustumCulled=false;mey.instanceMatrix.setUsage(T.DynamicDrawUsage);g.add(mey);
  // Çiçekli dal: iki yandan yükselip yolun üstünde birleşir, çiçek salkımları sarkar.
@@ -190,7 +193,7 @@ function zirhYolu(F,can,ses){
   if(r.hoppaT&&t-r.hoppaT>=.58&&t-dt-r.hoppaT<.58){Y.dunya(m,0,w);w.y+=.1;F.puf(w,16,0xf2d9a0,1.2);ic('dev',.45,{hiz:1.3});ic('gidikSes',.4,{ara:2})}
   for(const a of agaclar){
    const k=a.m-m;a.o.visible=k<66&&k>-26;if(!a.o.visible)continue;
-   Y.dunya(a.m,a.d,a.o.position);a.o.scale.setScalar(max(.01,S(66,54,k)*S(2.6,4.6,Math.hypot(a.o.position.x-DV.ctx.kamera.position.x,a.o.position.z-DV.ctx.kamera.position.z))));a.o.rotation.y=a.k*2;
+   Y.dunya(a.m,a.d,a.o.position);a.o.scale.setScalar(max(.01,S(66,54,k)*S(3.2,5.4,Math.hypot(a.o.position.x-DV.ctx.kamera.position.x,a.o.position.z-DV.ctx.kamera.position.z))));a.o.rotation.y=a.k*2;
    // Kuyruk gövdeye değince taç titrer, meyveler dökülür; yakındaki küçükler hoplar.
    if(!a.vur&&r.ride>.95&&k<-.55){a.vur=true;a.t0=t+.3;ic('yukselRuzgar',.3,{hiz:1.5});can.ankilo.soyle?.(.6,0)}
    const q=t-a.t0;
@@ -249,7 +252,7 @@ if(B&&DV.sahneler45){
     for(const z of [.7,1.7,2.7])if(s.fazda(z)){s.efekt('sevin',.5);const ad=UC[Math.round(z-.7)];s.can[ad].soyle?.(.7);s.nokta(ad,'bas',a);a.y+=.3;s.kalp(a,3)}
     if(u>4)s.gec('topla')
    }else if(s.faz==='topla'||s.faz==='at'){
-    const yer=[[.12,-1.5],[.12,1.5],[-1.75,0]];
+    const yer=[[.12,-2.0],[.12,2.0],[-1.6,0]];
     s.don('feza',s.yer(5,.5));f.donme=7;
     UC.forEach((ad,i)=>{const k=s.git(ad,yer[i][0],yer[i][1],2.6);s.don(ad,s.yer(0,0))});
     const at=s.at,q=at?K((s.t-at.t)/at.T,0,1):1,uc=at&&q<1;
@@ -259,6 +262,11 @@ if(B&&DV.sahneler45){
      // Tepede zaman biraz uzar; Feza kollarını açar.
      const p=at?.no===2?mix(q,q<.5?.5-.5*Math.pow(1-2*q,2.2):.5+.5*Math.pow(2*q-1,2.2),.45):q,yay=uc?4*p*(1-p)*at.H:0;
      f.h=otur+yay+(uc?0:.03*sin(s.t*8));f.hal=uc?'suzul':'dur';f.hal=uc?'zipla':'dur';f.sure=at?.T||1;
+     // Atışlar arasında sırtta dengede durur: kollar iki yana açık, gövde hafifçe sallanır, güler.
+     s.poz.elL=s.poz.elR=null;s.poz.egim=0;
+     if(!uc&&u>.3){const g=s.kemik('gogus',s.dg||(s.dg=new T.Vector3())),c=cos(f.yon),n=sin(f.yon),sl=sin(s.t*5.2);
+      for(const y of [-1,1]){const e=s['de'+y]||(s['de'+y]=new T.Vector3());e.set(g.x+y*.5*c,g.y+.10+.17*y*sl,g.z-y*.5*n);s.poz[y>0?'elL':'elR']=e}
+      s.poz.egim=.07*sin(s.t*3.7);if(s.t-(s.gulT||0)>1.6){s.gulT=s.t;s.yuz('kahkaha',1,1.5)}}
      for(let i=0;i<3;i++){const k=A[UC[i]];k.hedef=s.kemik('gogus',s['bk'+i]||(s['bk'+i]=new T.Vector3()));k.poz=uc?q<.18?'zipla':q<.86?'havada':'egil':'egil';k.h=uc&&q<.3?.3*sin(PI*q/.3):0}
      if(at&&s.t>=at.t+at.T&&s.t-dt<at.t+at.T){s.efekt('kon',.7);s.efekt('gidikSes',.7);s.puf(s.yer(0,0,.7,a),12,0,.8,.5);s.at=null;if(s.n===3)s.gec('uzak')}
      if(s.faz==='at'&&!uc&&!s.at&&s.n<3&&u>.45&&!s.hedefler.length&&s.t-(s.sonAt||0)>.25)s.hedefler.push(new T.Vector3());
@@ -266,6 +274,7 @@ if(B&&DV.sahneler45){
      if(at?.no===2&&q>=.36&&!s.gor){s.gor=1;const p=s.koy('spino',-25,.4);p.ust=2.6;p.yakin=-.3;s.git('spino',-15.5,.3,2.6);s.don('spino',s.yer(4,0));s.efekt('devuzak',.9);s.yuz('sasirma',1,2.4);s.don('feza',s.yer(-9,0))}
     }
    }else if(s.faz==='uzak'){
+    s.poz.elL=s.poz.elR=null;s.poz.egim=0;
     f.h=max(0,1.12*(1-S(0,.4,u)));f.hal=u<.4?'zipla':null;f.sure=.4;s.hedefler.length=0;
     s.don('feza',s.yer(-9,.2));A.spino.poz='bak';A.spino.hedef=s.kemik('bas',s.kb||(s.kb=new T.Vector3()));
     if(s.fazda(.1))s.ses('uzakta4');for(const z of [.1,.75,1.4])if(s.fazda(z))s.efekt('devuzak',.75);

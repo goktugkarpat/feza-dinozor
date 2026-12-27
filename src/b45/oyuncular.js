@@ -53,8 +53,8 @@ function kur(c,F,can,aktor,paylas){
     orb.position.lerp(v,1-u);orb.position.y+=.62*uc;
     orb.scale.setScalar(1.07-.905*S(2.46,3.14,t));
     glow.material.opacity=.38+.3*uc;
-    if(t>1.06&&t<3.16&&(!r.parilti||t-r.parilti>.075)){F.puf(orb.position,3,0x9bfaff,.23);r.parilti=t}
-    if(t>=3.14){D.kristal=true;F.puf(orb.position,25,0x68efff,1.28);DV.ses.cal('tasAl3',{yol:'ic',kaz:.77});r.alma=t}
+    if(t>1.06&&t<3.16&&(!r.parilti||t-r.parilti>.075)){F.puf(orb.position,3,0x9bfaff,.23,1,'pirilti');r.parilti=t}
+    if(t>=3.14){D.kristal=true;F.puf(orb.position,25,0x68efff,1.28,1,'pirilti');DV.ses.cal('tasAl3',{yol:'ic',kaz:.77});r.alma=t}
   }
   const once=r.pay.hediye||r.pay.yeme;
   const takip=r.kacis||!!once, bitis=B&&m>=1262, dis=B&&(m<536||m>600&&m<709||m>=968&&m<1168||bitis);
@@ -126,7 +126,7 @@ function kur(c,F,can,aktor,paylas){
     if(bitis&&m>1287){
       const q=S(1287,1312,m),b=r.dur?r.bek:0,yan=S(.35,2.5,b),x=m-20+7.15*q+4.1*yan-1.15*S(4.4,5.6,b),kok=b>2.1&&b<4.4;
       // Merakla sokulur, çantadaki taşı koklar, sonra başını kaldırır.
-      if(kok&&(r.kokT||0)<b-.75){r.kokT=b;DV.ses.cal('kokla',{yol:'ic',kaz:.8});can.spino.nokta('burun',v);F.puf(v,4,0x9ff6ff,.3,.3)}
+      if(kok&&(r.kokT||0)<b-.75){r.kokT=b;DV.ses.cal('kokla',{yol:'ic',kaz:.8});can.spino.nokta('burun',v);F.puf(v,4,0x9ff6ff,.3,.3,'pirilti')}
       aktor('spino',x,2.64-2.8*q+.5*yan+.8*S(.6,2.1,b),r.dur?3.6*sin(PI*yan):v0,-Math.atan(Y.egim(x))-.07,kok?'kokla':b>=4.4?'mutlu':'sasir',0,1.04,kok?orb.position:null)
     }
     if(m>685&&m<988){

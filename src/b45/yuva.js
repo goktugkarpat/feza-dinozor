@@ -238,7 +238,7 @@
       if(DV.yaris45)DV.yaris45.sonHareket=DV.yaris45.t;
         e.son = saat; e.iz=0; bos = 0;
       e.kuvvet = e.kuvvet > 0 ? 1.55 : .71;
-      F.puf(e.yer, 15, 0xffd579, .85);
+      F.puf(e.yer, 15, 0xffd579, .85, 1, 'toz');
       if (e.kuvvet > 1) F.puf(e.isaret, 11, 0, 1.03);
       if (DV.ses) DV.ses.cal(e.kuvvet > 1 ? 'tasAl' + (e.i * 2) : 'yumurtaTik1', { yol:'ic', sabit:true, kaz:.82 });
       F.isaret(null);
