@@ -1,7 +1,7 @@
 {
   "name": "Feza ve Dinozor Vadisi",
   "short_name": "Dinozor Vadisi",
-  "description": "Feza, dev bir T. rex'ten kaçarak yavru dinozoru yuvasına götürür: tek parmakla oynanan, yumuşak heyecanlı bir macera.",
+  "description": "Feza’yla dinozor vadisinden kum tepelerine uzanan beş bölümlük, tek parmakla oynanan bir macera.",
   "lang": "tr",
   "start_url": "./index.html",
   "scope": "./",

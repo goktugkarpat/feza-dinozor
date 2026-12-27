@@ -91,7 +91,7 @@
   /* bakılacak ilginç şey: sıradaki kemik/yıldız, yavru, kovalayan */
   function ilgiSec(B, kx, ky, kz) {
     var r = rnd(), Tx = DR.trex, k, L, i, e, u, en = 1e9, v = DR.yavru;
-    if (B.mod === 'kovalamaca' && Tx.hal !== 'yok' && Tx.mesafe < 26 && r < .22 + .3 * (Tx.tehdit || 0)) { SC.tur = 2; return; }
+    if ((DV.bolum < 4 || Tx.bas) && B.mod === 'kovalamaca' && Tx.hal !== 'yok' && Tx.mesafe < 26 && r < .22 + .3 * (Tx.tehdit || 0)) { SC.tur = 2; return; }
     if (r < .72 && DV.meyve) {
       for (k = 0; k < 2; k++) { L = k ? DV.meyve.taslar : DV.meyve.meyveler; if (L) for (i = 0; i < L.length; i++) { e = L[i]; if (e.alindi || !(e.m > DR.oyuncu.m + .8 && e.m < DR.oyuncu.m + 11) || !(e.x || e.z)) continue; u = Math.hypot(e.x - kx, e.z - kz); if (u < en) { en = u; ILGI.set(e.x, (e.y || ky) + .1, e.z); } } }
       if (en < 11) { SC.tur = 1; return; }
@@ -109,10 +109,12 @@
     else if (KV.kam > .5) { vT.copy(DV.ctx.kamera.position); var_ = true; }
     else if (B.hedefVar) { vT.copy(B.hedef); var_ = true; }
     else if (B.kam > .3) { vT.copy(DV.ctx.kamera.position); var_ = true; }
-    else if (SC.tur === 2) { vT.set(DR.trex.x, DR.trex.y + 1.6, DR.trex.z); if (DR.trex.bas && DR.trex.bas.isVector3) vT.copy(DR.trex.bas); var_ = true; }
+    else if (SC.tur === 2 && (DV.bolum < 4 || DR.trex.bas)) { vT.set(DR.trex.x, DR.trex.y + 1.6, DR.trex.z); if (DR.trex.bas && DR.trex.bas.isVector3) vT.copy(DR.trex.bas); var_ = true; }
     else if (SC.tur === 1) { vT.copy(ILGI); var_ = true; }
     if (var_) {
       mM.invert(); vT.applyMatrix4(mM); vT.x -= 0; vT.y -= .985; vT.z -= .05; d = Math.hypot(vT.x, vT.z); var ya = Math.atan2(vT.x, vT.z), pi_ = Math.atan2(vT.y, Math.max(d, .05));
+      // Kovalayan arkadaş omuzun gerisinde kaldığında gözler tekrar yola dönsün.
+      if (DV.bolum>=4 && abs(ya)>1.05) { var gor = 1-DV.yum(1.05,1.94,abs(ya));ya*=gor;pi_*=gor; }
       hx = Math.sin(kis(ya, -1.2, 1.2)) * .0125; hy = Math.sin(kis(pi_, -.9, .9)) * .0095; ver = kis(.0012 / Math.max(d, .2) * 1.6, .0006, .0030);
       if (abs(ya) < .5) { hx += SC.x * .25; hy += SC.y * .25; }
     } else { hx = SC.x + kis(B.oy || 0, -.8, .8) * .0085; hy = SC.y - kis(B.op || 0, -.6, .6) * .006; }
@@ -211,6 +213,8 @@
     if (KY > .02) {
       KYT += dt; var kl = KY * DV.yum(.9, 1.3, KYT % 4.2) * (1 - DV.yum(3, 3.5, KYT % 4.2)), ay = Math.sin(t * 9); d = kis(yanD * .16, -.4, .4) * KY;
       cevir('gogus', -.10 * KY + .04 * Math.sin(t * 4.1) * KY, 0, d * .7); cevir('bas', .06 * KY, 0, -d * .3); cevir('uyluk_L', -.16 * KY * (1 + ay), 0, 0); cevir('uyluk_R', -.16 * KY * (1 - ay), 0, 0);
+      // Tahtadan inerken selamı yumuşakça bırak, koşu kolunu yukarıya ters çevirme.
+      if (DV.bolum === 5) kl *= DV.yum(.12, .90, DV.yaris45?.surf || 0);
       yonlendir('kol_R', 'onkol_R', -.55, .9, .1, kl); yonlendir('onkol_R', 'el_R', -.2 + .35 * Math.sin(t * 8), 1, .1, kl);
     } else KYT = 0;
     kavusma(dt, B, DR.t); binek(dt, B, DR.t);

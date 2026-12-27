@@ -264,6 +264,7 @@
   function yerlestir(dt, c) {
     var k = c.kamera.position, o = D.oyuncu, m, s, D_; if (mS === null || Math.abs(o.m - mS) > 25) mS = o.m; else if (dt) mS = yaklas(mS, o.m, 6, dt); m = mS;
     if (B3) { var M = m + onde(m); G.sabit = M >= 904.9; gp.set(G.sabit ? K.x : kar(xOrt(m), K.x, yum(520, 665, m)), DAG.taban + alcal(m), -Math.min(M, 905)); D_ = Math.min(Math.max(905 + k.z, 1), 500); }
+    else if (B === 4) { var gecis = yum(8, 180, m); gp.set(k.x + 39 + 120 * gecis, k.y - 7 - 80 * gecis, k.z - 167 - 112 * gecis); D_ = 500; G.grup.visible = m < 160; }
     else { var az = B === 2 ? -0.24 : kar(0.03, -0.20, yum(60, 420, m)), d = B === 2 ? kar(390, 340, yum(0, 950, m)) : kar(350, 330, yum(0, 700, m)); gp.set(k.x + Math.sin(az) * d, k.y - (B === 2 ? 2 : kar(2, 13, yum(380, 500, m))), k.z - Math.cos(az) * d); D_ = 540; }
     s = G.sabit ? 1 : Math.max(1, D_ / Math.max(Math.hypot(gp.x - k.x, gp.z - k.z), 1));
     G.grup.scale.setScalar(s); G.grup.position.set(k.x + (gp.x - k.x) * s, k.y + (gp.y - k.y) * s, k.z + (gp.z - k.z) * s); G.grup.updateMatrixWorld(); G.olcek = s;

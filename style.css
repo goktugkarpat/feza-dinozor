@@ -1,6 +1,6 @@
 /* Feza ve Dinozor Vadisi — arayüz. Sahibi: arayuz ajanı. Yalnız transform/opacity canlandırılır (60 kare). */
 #ust * { box-sizing: border-box; }
-#ust { overflow: hidden; z-index: 5; --usts: max(calc(env(safe-area-inset-top) + 20px), 44px); --alts: max(calc(env(safe-area-inset-bottom) + 48px), 64px); --sags: max(env(safe-area-inset-right), 18px); }
+#ust { overflow: hidden; overflow: clip; z-index: 5; --usts: max(calc(env(safe-area-inset-top) + 20px), 44px); --alts: max(calc(env(safe-area-inset-bottom) + 48px), 64px); --sags: max(env(safe-area-inset-right), 18px); }
 
 /* ---------- yükleme ---------- */
 #acilis { position: absolute; inset: 0; z-index: 9; background: radial-gradient(rgba(255,255,255,.35) 2.6px, transparent 3.2px) 0 0 / 18px 18px, radial-gradient(95vmax 75vmax at 50% 52%, #ffe9b0 0%, #9fe0dc 38%, #58c7ea 78%); transition: opacity .8s ease; pointer-events: auto; --o: 0; }
@@ -167,7 +167,7 @@
 #bitis .yy .cak { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
 #bitis.acik .yy.dolu .cak { animation: halka .6s ease-out; }
 @keyframes halka { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.7); } }
-/* sıradaki bölümün büyük, parlak resmi; 3. bölümden sonra vadi haritası */
+/* sıradaki bölümün büyük, parlak resmi; 5. bölümden sonra vadi haritası */
 #ust #bitis .sonkart { width: var(--sk, clamp(214px, 40vmin, 430px)); height: calc(var(--sk, clamp(214px, 40vmin, 430px)) * .7); }
 .sonkart > span { position: absolute; inset: 0; }
 .sonkart .isik { position: absolute; inset: -26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,196,.95) 45%, rgba(255,224,74,.6) 66%, rgba(255,224,74,0)); animation: son-isik 1.8s ease-in-out infinite; }
@@ -230,14 +230,14 @@
 
 /* ================= 5. TUR: ana menü kartları, ayarlar, 2. bölüm işaretleri ================= */
 #baslik .logo { width: min(58vw, 64vh); }
-/* vadi haritası: 1000×340 çizim; durak kutusu %30 en. Yalnız transform/opacity oynar */
+/* vadi haritası: 1000×340 çizim; durak kutusu %19 en. Yalnız transform/opacity oynar */
 .harita { position: absolute; left: 50%; bottom: max(calc(env(safe-area-inset-bottom) + 24px), 3.4vh); --w: min(74vw, 112vh); width: var(--w); height: calc(var(--w) * .34); transform: translateX(-50%); }
 #ust .harita > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .harita .hy path { stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s .5s ease-in-out; }
 .harita.p0 .y0 path, .harita.p1 .y1 path, .harita.p2 .y2 path { stroke-dashoffset: 0; }
 .harita .hy { opacity: 0; } .harita.p0 .y0, .harita.p1 .y1, .harita.p2 .y2 { opacity: 1; animation: yol-isi 2.2s ease-in-out infinite; }
 @keyframes yol-isi { 50% { opacity: .62; } }
-.durak { position: absolute; top: -2%; width: 30%; height: calc(var(--w) * .3); cursor: pointer; touch-action: none; transition: transform .28s cubic-bezier(.2, 1.9, .5, 1); transform-origin: 50% 90%; outline: none; }
+.durak { position: absolute; top: 27%; width: 19%; height: calc(var(--w) * .19); cursor: pointer; touch-action: none; transition: transform .28s cubic-bezier(.2, 1.9, .5, 1); transform-origin: 50% 90%; outline: none; }
 .kat.acik .durak { pointer-events: auto; }
 .durak.bas { transform: scale(.94); transition-duration: .07s; }
 .durak .yer { position: absolute; inset: 0; transform-origin: 50% 88%; }
@@ -264,7 +264,7 @@
 @keyframes top-ucar { 0%, 100% { transform: translateY(34%); } 50% { transform: translateY(-85%); } }
 .durak .cirp > g { transform-box: fill-box; transform-origin: 0 60%; animation: cirpar .3s ease-in-out infinite alternate; }
 @keyframes cirpar { from { transform: rotate(16deg); } to { transform: rotate(-24deg); } }
-.durak .bastan { position: absolute !important; left: -9%; bottom: -4%; width: clamp(44px, 28%, 84px); display: none; } .durak .bastan::before { content: ""; position: absolute; inset: calc((100% - max(100%, 88px)) / 2); border-radius: 50%; }
+.durak .bastan { position: absolute !important; left: 1%; bottom: -4%; width: clamp(44px, 28%, 84px); display: none; } .durak .bastan::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .durak.yarim .bastan { display: block; }
 .durak .serit { position: absolute; left: 30%; right: 20%; bottom: -9%; z-index: 1; height: clamp(15px, calc(var(--w) * .022), 21px); border: 4px solid #1b1420; border-radius: 14px; background: #fff; display: none; }
 .durak.yarim .serit { display: block; } .durak.yarim .oyn { bottom: 1%; }
@@ -439,3 +439,47 @@
 @keyframes ycizgi { to { transform: translateX(44.1px); } }
 @keyframes yhop { from { transform: translateY(0); } to { transform: translateY(-14%); } }
 @keyframes yson { 40% { transform: translateX(-50%) scale(1.07); } }
+.harita.p3 .y3 path, .harita.p4 .y4 path { stroke-dashoffset: 0; }
+.harita.p3 .y3, .harita.p4 .y4 { opacity: 1; animation: yol-isi 2.2s ease-in-out infinite; }
+#baslik .harita { --w: min(92vw, 146vh); }
+
+.harita .durak .no { font-size: clamp(16px, calc(var(--w) * .021), 30px); }
+.durak.d4 .no, .durak.d5 .no { top: 16%; left: 1%; }
+.harita .durak .renkler { position: absolute; left: 13%; width: 74%; bottom: -17%; pointer-events: none; }
+.harita .durak:not(.bitti) .renkler, .durak.yarim .renkler, .durak.kapali .renkler { display: none; }
+#ust.uzak #hud .yuva > svg { width: 51px; left: -20px; top: -52px; }
+@media (max-height: 480px) {
+  #ust.uzak #hud .yuva > svg { width: 39px; left: -16px; top: -37px; }
+  .harita .durak .no { border-width: 3px; }
+  .harita .durak .bastan { left: 0; }
+  .harita .durak .bastan::before { inset: 0; }
+}
+.harita .durak.kapali .yvr { visibility: hidden; }
+.harita .durak .yvr { right: 0; }
+.harita .durak.d4 .zip, .harita .durak.d5 .zip { animation-duration: 1.75s; }
+@media (max-height: 480px), (max-width: 715px) {
+  .harita .durak.yarim .oyn { left: 70%; bottom: -2%; width: 35px; margin-left: -17.5px; }
+  .harita .durak.yarim .serit { bottom: -18%; left: 21%; right: 14%; }
+  .harita .durak.yarim .serit i { width: 24px; left: calc(var(--o) * 100% - 12px); top: -10px; }
+}
+#ust #kapak .oyn { left: auto; margin: 0; right: max(6vw, env(safe-area-inset-right)); bottom: 6vh; width: clamp(88px, 25vmin, 255px); }
+.harita .durak.d4 .yvr, .harita .durak.d5 .yvr { width: 27%; bottom: -1%; }
+/* Uzak vadide finale gelen dostların başları ve uçuş yolu açıkta kalsın. */
+#ust.uzak #bitis { --sk: clamp(148px, 31vmin, 340px); }
+#ust.uzak #bitis .tac { width: min(31vw, 38vh); margin-left: 0; }
+#ust.b5 #bitis .tac { left: auto; right: max(2vw, env(safe-area-inset-right)); transform: none; }
+#ust.uzak #bitis .sonkart .oyn { width: 31%; }
+@media (max-height: 480px) {
+  #ust.uzak #bitis .kose { gap: 6px; }
+  #ust.uzak #bitis .kose .dg { width: clamp(62px, 18vmin, 82px); }
+  #ust.uzak #bitis .sira { right: calc(var(--sags) + 4px); bottom: max(calc(env(safe-area-inset-bottom) + 18px), 5vh); }
+}
+
+/* B4–5: yemi yakalayınca şeritteki takipçi sevinir. */
+#ust.uzak #hud .trex .sevindi { opacity: 0; transform: translateY(9px); transition: opacity .18s, transform .32s cubic-bezier(.2,1.8,.4,1); }
+#ust.uzak #hud .trex.ikram .sevindi { opacity: 1; transform: translateY(0); }
+#ust.uzak #hud .trex.ikram > div { animation-duration: .76s; }
+@media (max-width: 640px) {
+  #ust.uzak #hud .trex > div { width: 62px; left: -31px; }
+  #ust.uzak #hud .feza > div { width: 76px; left: -34px; }
+}

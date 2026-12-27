@@ -27,7 +27,7 @@
 (function () {
   'use strict';
   var kis = DV.kis, kar = DV.kar;
-  var B2 = DV.bolum === 2, B3 = DV.bolum === 3, IKI = B2 || B3;   // IKI: gün akışı (DV.yol.gun) olan bölümler; B2 mağara, ay; B3 kor nehir, krater, patlama ışığı. 1. bölüm bunların hiçbirini almaz
+  var B2 = DV.bolum === 2 || DV.bolum>=4, B3 = DV.bolum === 3, IKI = B2 || B3 || DV.bolum >= 4;   // IKI: gün akışı (DV.yol.gun) olan bölümler; B2 mağara, ay; B3 kor nehir, krater, patlama ışığı. 1. bölüm bunların hiçbirini almaz
   var N = B3 ? 25 : IKI ? 20 : 16, D = new Float32Array(N * 4);           // bütün malzemelerin okuduğu tek dizi
   var beyaz = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); beyaz.needsUpdate = true;
   var u = {
@@ -391,20 +391,20 @@ float dvTaraK = 1.0;
     var GECE = { isik: R('#aebcff', 1.95), isi: R('#cfd8ff', 0.55), tepe: R('#2438bc', 0.9), ufuk: R('#8f86f2', 0.9), ort: R('#7f88fa', 0.93), yan: R('#8078ec', 0.86), yer: R('#7462c8', 0.72),
       sis: R('#8c8cf0', 0.72), sisY: 0.003, sisU: 0.0012, sisB: 26, azami: 0.84, ufukK: 7, poz: 1.02, kon: 1.09, doy: 1.22, gt: [0.96, 0.95, 1.1], it: [1.04, 1.0, 0.98], gece: 1, yildiz: 1, ay: 1, ayEl: 12,
       ton: [0.50, 0.55, 0.98], bulA: R('#c9c4ff', 0.95), bulG: R('#7f7ce0', 0.8), bulut: 0.8, hale: 0.55, gaz: AY_AZ, gel: 12 };
-    var B2 = function (g, o) { return A(g, Object.assign({ gun: g }, o)); };
+    var gunRenk = function (g, o) { return A(g, Object.assign({ gun: g }, o)); };
     RUH = [
-      B2(0, { az: -34, el: 46, gaz: -34, gel: 46 }),
-      B2(0.06, { az: -36, el: 43, gaz: -34, gel: 40, hale: 0.5, sisY: 0.0034 }),
-      B2(0.16, { az: -42, el: 38, gaz: -32, gel: 30, isik: R('#ffd98a', 2.55), ufuk: R('#e2f0f4', 0.95), sis: R('#a6dcea', 0.82), sisY: 0.0024, sisU: 0.0011, hale: 0.36 }),
-      B2(0.34, { az: -52, el: 31, gaz: -16, gel: 17, isik: R('#ffc978', 2.6), isi: R('#ffc46e', 1.0), tepe: R('#2f7ee0', 0.92), ufuk: R('#ffd48e', 0.9), sis: R('#ffc47c', 0.76), sisU: 0.0006, sisY: 0.0013, sisB: 34, azami: 0.8, hale: 0.36, altin: 0.45, ton: [1.05, 0.94, 0.86], bulA: R('#fff0cf'), bulG: R('#e2b8dc'), it: [1.05, 1.0, 0.92] }),
-      B2(0.5, { az: -58, el: 27, gaz: -9, gel: 7.5, isik: R('#ffb866', 2.65), isi: R('#ffa850', 1.15), tepe: R('#4664d8', 0.86), ufuk: R('#ff9c78', 0.88), ort: R('#bcaaf0', 0.98), yan: R('#c0a0d8', 0.88), yer: R('#b0809c', 0.68), sis: R('#ffa052', 0.74), sisY: 0.0016, sisU: 0.0006, sisB: 40, azami: 0.75, ufukK: 9, hale: 0.36, altin: 1,
+      gunRenk(0, { az: -34, el: 46, gaz: -34, gel: 46 }),
+      gunRenk(0.06, { az: -36, el: 43, gaz: -34, gel: 40, hale: 0.5, sisY: 0.0034 }),
+      gunRenk(0.16, { az: -42, el: 38, gaz: -32, gel: 30, isik: R('#ffd98a', 2.55), ufuk: R('#e2f0f4', 0.95), sis: R('#a6dcea', 0.82), sisY: 0.0024, sisU: 0.0011, hale: 0.36 }),
+      gunRenk(0.34, { az: -52, el: 31, gaz: -16, gel: 17, isik: R('#ffc978', 2.6), isi: R('#ffc46e', 1.0), tepe: R('#2f7ee0', 0.92), ufuk: R('#ffd48e', 0.9), sis: R('#ffc47c', 0.76), sisU: 0.0006, sisY: 0.0013, sisB: 34, azami: 0.8, hale: 0.36, altin: 0.45, ton: [1.05, 0.94, 0.86], bulA: R('#fff0cf'), bulG: R('#e2b8dc'), it: [1.05, 1.0, 0.92] }),
+      gunRenk(0.5, { az: -58, el: 27, gaz: -9, gel: 7.5, isik: R('#ffb866', 2.65), isi: R('#ffa850', 1.15), tepe: R('#4664d8', 0.86), ufuk: R('#ff9c78', 0.88), ort: R('#bcaaf0', 0.98), yan: R('#c0a0d8', 0.88), yer: R('#b0809c', 0.68), sis: R('#ffa052', 0.74), sisY: 0.0016, sisU: 0.0006, sisB: 40, azami: 0.75, ufukK: 9, hale: 0.36, altin: 1,
         ton: [1.06, 0.84, 0.78], bulA: R('#ffdc9c'), bulG: R('#e08fb8'), doy: 1.3, kon: 1.13, poz: 0.96, it: [1.05, 1.0, 0.92] }),
-      B2(0.64, { az: -52, el: 27, gaz: -8, gel: 3.6, isik: R('#ff9f78', 2.3), isi: R('#ff8450', 1.0), tepe: R('#4c4cc8', 0.86), ufuk: R('#ff8ea4', 0.9), ort: R('#b4a0f0', 1.0), yan: R('#b896e0', 0.92), yer: R('#a878ac', 0.7), sis: R('#ff9880', 0.78), sisY: 0.0022, sisU: 0.0008, sisB: 34, azami: 0.8, ufukK: 8, hale: 0.5, altin: 0.95, yildiz: 0.15,
+      gunRenk(0.64, { az: -52, el: 27, gaz: -8, gel: 3.6, isik: R('#ff9f78', 2.3), isi: R('#ff8450', 1.0), tepe: R('#4c4cc8', 0.86), ufuk: R('#ff8ea4', 0.9), ort: R('#b4a0f0', 1.0), yan: R('#b896e0', 0.92), yer: R('#a878ac', 0.7), sis: R('#ff9880', 0.78), sisY: 0.0022, sisU: 0.0008, sisB: 34, azami: 0.8, ufukK: 8, hale: 0.5, altin: 0.95, yildiz: 0.15,
         ton: [0.95, 0.72, 0.84], bulA: R('#ffbf9c'), bulG: R('#b46cb8'), doy: 1.28, kon: 1.12, poz: 0.97 }),
-      B2(GEC - 0.01, Object.assign({}, GECE, { az: -20, el: 38, gaz: -8, gel: -4, isik: R('#d8b4f0', 1.8), isi: R('#ff90a0', 0.4), tepe: R('#3f48c6', 0.9), ufuk: R('#c98ae6', 0.92), sis: R('#d088c8', 0.76), hale: 0, altin: 0.35, yildiz: 0.6, ay: 1, ayEl: 3, gece: 0.6, ton: [0.70, 0.60, 0.92], bulA: R('#eab4e0', 0.95), bulG: R('#8a70d4', 0.85) })),
-      B2(GEC, Object.assign({}, GECE, { az: -14, el: 39, gaz: AY_AZ, gel: 4, isik: R('#d8b4f0', 1.8), tepe: R('#3f48c6', 0.9), ufuk: R('#c48ae8', 0.92), sis: R('#c888cc', 0.76), hale: 0, altin: 0.3, yildiz: 0.65, ayEl: 4, gece: 0.65, ton: [0.68, 0.60, 0.93], bulA: R('#e6b4e4', 0.95), bulG: R('#8870d6', 0.85) })),
-      B2(0.92, Object.assign({}, GECE, { az: 40, el: 45, gel: 10, ayEl: 10, hale: 0.45 })),
-      B2(1, Object.assign({}, GECE, { az: 52, el: 46, isik: R('#aebcff', 2.1), ort: R('#7f88fa', 0.76), yan: R('#8078ec', 0.70), yer: R('#7462c8', 0.58), kon: 1.12, doy: 1.32, hale: 0.35 }))
+      gunRenk(GEC - 0.01, Object.assign({}, GECE, { az: -20, el: 38, gaz: -8, gel: -4, isik: R('#d8b4f0', 1.8), isi: R('#ff90a0', 0.4), tepe: R('#3f48c6', 0.9), ufuk: R('#c98ae6', 0.92), sis: R('#d088c8', 0.76), hale: 0, altin: 0.35, yildiz: 0.6, ay: 1, ayEl: 3, gece: 0.6, ton: [0.70, 0.60, 0.92], bulA: R('#eab4e0', 0.95), bulG: R('#8a70d4', 0.85) })),
+      gunRenk(GEC, Object.assign({}, GECE, { az: -14, el: 39, gaz: AY_AZ, gel: 4, isik: R('#d8b4f0', 1.8), tepe: R('#3f48c6', 0.9), ufuk: R('#c48ae8', 0.92), sis: R('#c888cc', 0.76), hale: 0, altin: 0.3, yildiz: 0.65, ayEl: 4, gece: 0.65, ton: [0.68, 0.60, 0.93], bulA: R('#e6b4e4', 0.95), bulG: R('#8870d6', 0.85) })),
+      gunRenk(0.92, Object.assign({}, GECE, { az: 40, el: 45, gel: 10, ayEl: 10, hale: 0.45 })),
+      gunRenk(1, Object.assign({}, GECE, { az: 52, el: 46, isik: R('#aebcff', 2.1), ort: R('#7f88fa', 0.76), yan: R('#8078ec', 0.70), yer: R('#7462c8', 0.58), kon: 1.12, doy: 1.32, hale: 0.35 }))
     ];
   }
   /* ---- 3. BÖLÜM: altın sabah → berrak gündüz → kocaman gün batımı → mor-turuncu alacakaranlık (patlama gösterisinin göğü). Koca yanardağ hep ileride (-Z): güneş onun solunda durur */
@@ -440,9 +440,9 @@ float dvTaraK = 1.0;
   }
   /* Güneşin yönü renklerden çok daha ağır döner: çizelgedeki az/el yol boyunca ±80 m ortalanır (eskiden saniyede 5° dönüyor, gölgeler yerde süpürülüyordu).
      Son sahnenin ışığı aynen kalsın diye pencere yolun sonuna doğru daralır. */
-  var gAZ = null, gEL, gM0 = -60, gN = 1070;
+  var gAZ = null, gEL, gM0 = -60, gN = DV.bolum>=4?1400:1070;
   function yonHazirla() {
-    var A0 = new Float32Array(gN), E0 = new Float32Array(gN), i, j, son = IKI ? 1009 : 764; gAZ = new Float32Array(gN); gEL = new Float32Array(gN);
+    var A0 = new Float32Array(gN), E0 = new Float32Array(gN), i, j, son = DV.bolum>=4?1320:IKI ? 1009 : 764; gAZ = new Float32Array(gN); gEL = new Float32Array(gN);
     for (i = 0; i < gN; i++) { ruhHesap(IKI ? DV.yol.gun(i + gM0) : i + gM0); A0[i] = V[YER.az]; E0[i] = V[YER.el]; }
     for (i = 0; i < gN; i++) { var h = Math.round(kis(Math.abs(son - i - gM0), 12, 80)), t = 0, a = 0, e = 0; for (j = -h; j <= h; j += 2) { var k = kis(i + j, 0, gN - 1), w = 1 - Math.abs(j) / (h + 1); w = w * w * (3 - 2 * w); a += A0[k] * w; e += E0[k] * w; t += w; } gAZ[i] = a / t; gEL[i] = e / t; }
   }
@@ -469,6 +469,80 @@ float dvTaraK = 1.0;
     }
   }
   function karis(a, h, k) { var y = YER[a], i; if (Array.isArray(h)) for (i = 0; i < 3; i++) V[y + i] += (h[i] - V[y + i]) * k; else V[y] += (h - V[y]) * k; }
+  // Güneşin ve gölgelerin seyri eski gökyüzünü izliyor. İki yerel ışık
+  // ilk vadilerin malzemelerine zaten tanımlı. Ek gölge geçişi yok.
+  var pal45;
+  if (DV.bolum >= 4) {
+    pal45 = {
+      koru: { isik:R('#ffe6a6',2.78), ort:R('#98bdf9',.95), yan:R('#82a2d0',.89), yer:R('#8abb90',.42),
+        tepe:R('#218cdf'), ufuk:R('#d4fff1'), sis:R('#8cdedc',.81), sisY:.0029,sisU:.0018,sisB:25, acik:.72,
+        leke:.48,lekeO:.049,lekeK:.36, huzme:.49, kon:1.095, doy:1.125, poz:.985, it:[1.04,1.02,.91], gt:[.89,.98,1.09] },
+      asma: { sis:R('#a0eacd',.87),sisB:24,sisU:.00185,tepe:R('#32a0e8'),ufuk:R('#ffe9b4'),yan:R('#88ace0',.76),
+        leke:.35,lekeK:.23,huzme:.42,kon:1.115,doy:1.115,poz:.963,gt:[.92,.98,1.07],it:[1.04,1.02,.92] },
+      bahce:{ isik:R('#ffde92',2.53),ort:R('#aaa7f4',.85),yer:R('#96b768',.32),sis:R('#c9dbdc',.72),sisB:31,
+        leke:.39,lekeK:.36,huzme:.24,poz:.962,doy:1.12,kon:1.094,gt:[.95,.98,1.08] },
+      yaris:{isik:R('#ffd880',2.54),ort:R('#a6b1ff',.88),yan:R('#a09cd6',.9),sis:R('#ffd5a1',.83),sisY:.002,sisU:.0012,
+        tepe:R('#3386ed'),leke:.22,lekeK:.44,huzme:.15,poz:.952,kon:1.102,doy:1.13,it:[1.03,1,.94] },
+      kum:{isik:R('#ffe4a5',2.42),isi:R('#ffcb79',.84),tepe:R('#197be3'),ufuk:R('#fff1cf'),ort:R('#99afff',.91),
+        yan:R('#9088e7',.79),yer:R('#df907a',.45),sis:R('#f4d6bb',.8),sisY:.0018,sisU:.00084,sisB:34,
+        it:[1.05,.99,.91],gt:[.86,.94,1.11],ton:[1.03,.95,.87],altin:.36,kon:1.122,doy:1.10,poz:.95,hale:.43 },
+      fosil:{isik:R('#ffe2a0',2.52),isi:R('#ffbe64',.84),tepe:R('#2396ea'),ufuk:R('#ffe0a4'),ort:R('#a5b8fa',.93),
+        yan:R('#a391e5',.82),yer:R('#bd90ad',.51),sis:R('#f7d5b5',.71),sisB:32,kon:1.109,doy:1.18,poz:.973},
+      kristal:{isik:R('#ffded2',2.06),ort:R('#97bbff',.81),yan:R('#9c86ed',.72),yer:R('#b780d5',.5),
+        sis:R('#9075c3',.68),sisU:.0031,sisY:.002,sisB:18,tepe:R('#425cca'),ufuk:R('#ffc3ab'),
+        ton:[.84,.87,1.02],it:[1.01,1,1.04],gt:[.89,.95,1.14],kon:1.12,doy:1.21,poz:.972,altin:.28,hale:.11 },
+      suru:{isik:R('#ffd59a',2.42),ort:R('#acacf2',.92),yan:R('#9387df',.88),yer:R('#bf80a2',.46),sis:R('#ffa667',.66),
+        sisY:.0018,sisB:27,tepe:R('#415ae4'),ufuk:R('#ff9d78'),gt:[.9,.96,1.09],it:[1.06,1,.92],kon:1.117,doy:1.19,poz:.972},
+      yuva:{isik:R('#c3c9ff',2.15),ort:R('#8aa8f9',.89),yan:R('#8f79d9',.84),yer:R('#d2899c',.47),sis:R('#908aca',.72),
+        sisB:30,sisU:.0016,sisY:.002,kon:1.11,poz:.959,doy:1.16,yildiz:1.24,tepe:R('#2a37b7',.9),ufuk:R('#c286ff',.96)}
+    };
+  }
+  function vadi45(m) {
+    var B=DV.bolum===4,S=DV.yum,t=DV.durum.t,r=DV.yaris45,o=DV.durum.oyuncu;
+    function ara(a,b,c,d){return S(a,b,m)*(1-S(c,d,m));}
+    function boya(ad,k){
+      if(k<=.001)return;
+      var h=pal45[ad];k*=ad==='kristal'?.78:ad==='kum'?.84:ad==='koru'?.88:.94;for(var isim in h)karis(isim,h[isim],k);
+    }
+    function parilti(i,x,y,z,k,c,g,b,f){
+      if(f<=.001)return;
+      D[i]=x;D[i+1]=y;D[i+2]=z;D[i+3]=1/(k*k);D[i+4]=c;D[i+5]=g;D[i+6]=b;D[i+7]=f;
+    }
+    D[71]=D[79]=0;UZK.value=1;
+    magK=0;G.orman=0;
+    var gecit=B?S(1246,1296,m):1-S(18,105,m);
+    if(B){
+      boya('koru',ara(21,110,280,354));boya('asma',ara(271,342,503,561));
+      boya('bahce',ara(472,565,891,1000));boya('yaris',ara(833,993,1218,1304));
+      var tap=ara(1150,1218,1250,1280);
+      if(tap>0){
+        V[YER.doy]+=.083*tap;V[YER.poz]+=.04*tap;V[YER.leke]*=1-tap;
+        var par=tap*(.78+.07*Math.sin(2.9*t));
+        parilti(64,DV.yol.egri(1248),DV.yol.taban(1248)+4,-1246,11,1,.53,.08,par);
+        parilti(72,DV.yol.egri(1225),DV.yol.taban(1225)+2,-1225,5,.98,.56,.155,.42*tap);
+      }
+    }else{
+      boya('kum',ara(21,95,471,562));boya('fosil',ara(413,552,677,732));
+      var mag=ara(680,726,846,908);
+      boya('kristal',mag);boya('suru',ara(869,919,1084,1194));boya('yuva',S(1202,1282,m));
+      if(mag>0){
+        var a=.72+.22*Math.sin(t*2.2);
+        parilti(64,DV.yol.egri(804)-2.2,DV.yol.taban(804)+2,-804,5.5,.21,.94,1.0,.83*mag*a);
+        parilti(72,DV.yol.egri(804)+2.2,DV.yol.taban(804)+2,-804,5.5,1,.3,.61,.75*mag*(1.5-a));
+      }else if(m>1240){
+        var ok=S(1240,1277,m),f=r?r.final:0,q=S(1.58,3.6,f), ig=S(4.38,6.1,f)*(1-S(6.63,8.45,f));
+        parilti(64,DV.yol.egri(1302),DV.yol.taban(1302)+1.58,-1301.6,5.8,.98,.49,.095,ok*(.51+.25*q+.81*ig+.06*Math.sin(3*t)));
+        parilti(72,DV.yol.egri(1297)-1.4,DV.yol.taban(1297)+1.91,-1297.56,4.6,.98,.58,.26,.39*ok*S(8.98,11.48,f));
+      }
+    }
+    if(gecit>0)boya('suru',gecit);
+    yonKur(ayYon,AY_AZ*G.gokK+G.gokYaw,V[YER.ayEl]+G.gokEl*V[YER.gece]);
+    ayYon.w=V[YER.ay]*S(-3,6,V[YER.ayEl]+2)*G.gokA;V[YER.hale]*=G.gokA;
+    u.uGece.value=V[YER.gece];u.uAltin.value=V[YER.altin];u.uMagara.value=0;
+    renk(u.uBulA.value,'bulA');renk(u.uBulG.value,'bulG');renk(u.uGunTon.value,'ton');
+  }
+
+
   function ikiKur(m, dt) {          // ruhHesap'tan sonra: mağara, ay, boyalı şeylerin rengi
     var M = DV.yol.MAGARA, k = M && G.ruhM === null ? DV.yum(M.m0 - 2, M.m0 + 9, m) * (1 - DV.yum(M.m1 - 9, M.m1 + 1, m)) : 0; var ic = DV.dunya2 && DV.dunya2.icerde; if (ic !== undefined && k > 0) k = k * (0.35 + 0.65 * ic);   // çoğu kameranın içeride oluşuna bağlı
     magK = G.magara === null ? (dt ? DV.yaklas(magK, k, 3, dt) : k) : G.magara;
@@ -496,7 +570,7 @@ float dvTaraK = 1.0;
   function isigiKur(m, dt) {
     if (!gAZ) yonHazirla();
     if (rM < -900 || Math.abs(m - rM) > 25 || !dt) { rM = m; sisY0 = DV.yol ? DV.yol.taban(m) : 40; } else { rM = DV.yaklas(rM, m, 1.6, dt); sisY0 = DV.yaklas(sisY0, DV.yol.taban(m), 1.2, dt); }
-    if (IKI) { ruhHesap(G.ruhM === null ? DV.yol.gun(rM) : G.ruhM); if (B3) ucKur(m); else ikiKur(m, dt); } else
+    if (IKI) { ruhHesap(G.ruhM === null ? DV.yol.gun(rM) : G.ruhM); if (B3) ucKur(m); else if (DV.bolum>=4) vadi45(m); else ikiKur(m, dt); } else
     ruhHesap(G.ruhM === null ? rM : G.ruhM);
     if (G.ruhM === null) { V[YER.az] = yonOku(gAZ, rM); V[YER.el] = yonOku(gEL, rM); }
     /* çekim ayarı kesmeyle birlikte tam girer; kesme yoksa 0,8 sn'de karışır */
@@ -538,7 +612,7 @@ float dvTaraK = 1.0;
     h.texture.anisotropy = DV.pc ? 16 : 4;
     var m = gecis(`
       vec2 k2( vec2 p ) { vec3 a = fract( vec3( p.xyx ) * vec3( .1031, .1030, .0973 ) ); a += dot( a, a.yzx + 33.33 ); return fract( ( a.xx + a.yz ) * a.zy ); }
-      float gr( vec2 p, float s ) { vec2 i = floor( p ), f = fract( p ), w = f * f * f * ( f * ( f * 6.0 - 15.0 ) + 10.0 ); 
+      float gr( vec2 p, float s ) { vec2 i = floor( p ), f = fract( p ), w = f * f * f * ( f * ( f * 6.0 - 15.0 ) + 10.0 );
         #define K( o ) dot( k2( mod( i + o, s ) + s * 7.0 ) * 2.0 - 1.0, f - o )
         return mix( mix( K( vec2( 0, 0 ) ), K( vec2( 1, 0 ) ), w.x ), mix( K( vec2( 0, 1 ) ), K( vec2( 1, 1 ) ), w.x ), w.y ); }
       float fbm( vec2 p, float s ) { float a = 0.5, t = 0.0; for ( int i = 0; i < 6; i ++ ) { t += a * gr( p * s, s ); s *= 2.0; a *= 0.52; } return t; }
@@ -663,7 +737,7 @@ float dvTaraK = 1.0;
           vB = vec3( position.x, position.y, r.x * 9.0 + position.x * en );
           gl_Position = vG > 0.001 ? projectionMatrix * viewMatrix * vec4( p, 1.0 ) : vec4( 2.0, 2.0, 2.0, 1.0 );
         }`,
-      fragmentShader: `varying vec3 vB; varying float vG;
+      fragmentShader: TANIM + `varying vec3 vB; varying float vG;
         void main() {
           float ax = abs( vB.x ); float x = 0.55 * ( 1.0 - smoothstep( 0.72, 0.86, ax ) ) + 0.45 * ( 1.0 - smoothstep( 0.28, 0.40, ax ) ); float y = smoothstep( 0.0, 0.30, vB.y ) * ( 1.0 - smoothstep( 0.55, 1.0, vB.y ) );
           float cz = 0.85 + 0.15 * sin( vB.z * 4.0 ) * sin( vB.z * 7.0 + 1.0 );
@@ -1024,7 +1098,7 @@ float dvTaraK = 1.0;
         var g = simdi - (G.son || 0); G.son = simdi; hzT.push(g); if (hzT.length >= 60) { hzT.sort(function (a, b) { return a - b; }); hz120 = hzT[30] < 10.5; hzT.length = 0; }
         if (!DV.pc && hz120 && (tek = !tek)) return; kaliteOlc(simdi);
       }
-      cizici.info.reset(); kamera.updateMatrixWorld(); 
+      cizici.info.reset(); kamera.updateMatrixWorld();
       /* Işık, gök ve uzak manzara kameradan ÖNCE güncellenir: kesmenin ilk karesinde eski yerlerinde kalmasınlar diye çizimden hemen önce bir daha oturtulur */
       var kesti = DV.moduller.gokkusagi && DV.moduller.gokkusagi.kesmeBak && DV.moduller.gokkusagi.kesmeBak(DV.ctx), ad = DV.kamera && DV.kamera.ad;
       if (DV.hazir && (kesti || ad !== sonAd && DV.durum.kamera && DV.durum.kamera.kesim)) isigiKur(DV.durum.oyuncu.m, 1e-6); sonAd = ad;

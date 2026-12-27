@@ -25,7 +25,8 @@ Kurulum (bir kez; NVIDIA kartlı bilgisayar, ~8 GB ekran belleği): ATOLYE klas�
     dino-atolye/araclar/comfy/ComfyUI_windows_portable/python_embeded/python.exe -s dino-atolye/ses_tts/kayit.py [seçenekler]
 ATOLYE yeri: DINO_SES ortam değişkeni, yoksa <kullanıcı>/dino-atolye/ses_tts
 
-Sözler: sesler/metinler.json (anahtar → metin; tek kaynak). Hangi metnin kaydedildiği sesler/.metinler.json'da tutulur.
+İlk üç bölümde sözler sesler/metinler.json içinde. 4 ve 5’in ayrı ses bankaları için metin ve süre kaydı sesler/metinler45.json içinde.
+Hangi metnin kaydedildiği sesler/.metinler.json'da tutulur.
 Kural: "Aa", "Oo" gibi kısaltmaya benzeyen sözcük yok. "T. rex" → "Ti reks" okunur.
 """
 import asyncio
@@ -268,9 +269,17 @@ def sureleri_yaz(metinler):
             print(f"kayıt yok, süre sözcük uzunluğundan tahmin: {k}")
             tahmin[k] = round(0.35 + len(re.findall("[aeıioöuü]", harfler(spoken(metinler[k])))) / 5.6, 2)
     satirlar = ",\n".join(f"  {json.dumps(k)}: {v}" for k, v in sorted({**tahmin, **s}.items()))
+    # İlk üç bölüm tekrar paketlenince yeni bölümlerin konuşma sürelerini koru.
+    ek = os.path.join(OUT, "metinler45.json")
+    sure45 = {}
+    if os.path.isfile(ek):
+        with open(ek, encoding="utf-8") as f:
+            sure45 = {k: v["sure"] for k, v in json.load(f).items()}
     with open(SURELER, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümlelerinin süresi (saniye). */\n")
         f.write("window.SES_SURE = {\n" + satirlar + "\n};\n")
+        if sure45:
+            f.write("\nObject.assign(window.SES_SURE," + json.dumps(sure45, separators=(",", ":")) + ");\n")
     for paket, L in ((PAKET, [k for k in sorted(s) if k not in BOLUM2 and k not in BOLUM3]),
                      (PAKET2, sorted(k for k in s if k in BOLUM2 or k in ORTAK)),
                      (PAKET3, sorted(k for k in s if k in BOLUM3 or k in ORTAK))):

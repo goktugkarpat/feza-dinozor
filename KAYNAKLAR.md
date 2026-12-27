@@ -30,3 +30,5 @@
 | Yanardağın sesleri (hıçkırık, kıkırtı, yanak şişirme, hapşırık, horultu, rahatlama) ve üç bölümün ortak "vadi ezgisi" | `tools/ses/yanardag.py` — bu oyun için bilgisayarda sentezlendi ve bestelendi; dışarıdan kayıt yok | özgün |
 | Whisper large-v3, DistillMOS, UTMOSv2, WavLM (yalnız anlatıcı kayıtlarını denetleme aracı, oyunda yok) | https://huggingface.co/openai/whisper-large-v3 · https://github.com/microsoft/Distill-MOS · https://github.com/sarulab-speech/UTMOSv2 · https://huggingface.co/microsoft/wavlm-base-plus-sv | yalnız üretim aracı |
 | LAION CLAP (yalnız denetim aracı, oyunda yok) | https://huggingface.co/laion/clap-htsat-unfused | Apache-2.0 |
+| Üç Küçük Haydut ile Kumların Kralı | Karakterler, animasyonlar ve ortamlar oyun için üretildi. Feza ilk üç bölümdeki modeli ve hareketleri kullanır. Kapaklar oyunun 3B sahnelerinden alındı. | Özgün |
+| 4. ve 5. bölümün anlatıcı kayıtları | İlk üç bölümle aynı yapay ses örneği ve yerel VoxCPM2. Sesler `sesler/anlatici4.js` ve `sesler/anlatici5.js` içinde. Metin ve süreler `sesler/metinler45.json` içinde. | Yapay ses, özgün metinler |

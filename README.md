@@ -1,129 +1,128 @@
 # Feza ve Dinozor Vadisi 🦖🌿
 
-5 yaşındaki Feza için yapılmış, Türkçe seslendirmeli, çizgi roman görünüşlü, üç boyutlu bir kovalamaca; üç bölüm.
-Birincisinde Feza, yumurtadan yeni çıkan minik bir dinozoru yuvasına götürüyor. Peki arkasından koşan kocaman T. rex ne istiyor?
-İkincisinde yola gökten dev bir gölge düşüyor. Üçüncüsünde kocaman bir yanardağı hıçkırık tutuyor.
+**[▶ Dinozor Vadisi’ni oyna](https://goktugkarpat.github.io/feza-dinozor/)** · Türkçe seslendirme · Tek parmakla kontrol · Beş bölüm
 
-Üç bölüm tek bir hikâyedir: uykucu yanardağ ilk bölümden beri ufukta durur, her bölümün sonu bir sonrakini sezdirir,
-tanışılan dinozorlar sonraki bölümlerde yol kenarından selam verir.
+Yumurta kıpırdıyor. Kabuğa dokununca küçücük bir dinozor çıkıyor. Feza onu yuvasına götürmek için yola koyuluyor. Tam o sırada bir su birikintisi titriyor. Bir daha. Bir daha. Bu kadar büyük ayak izleri kimin olabilir?
 
-Anlatıcı her dinozorun adını söyler: T. rex, Brachiosaurus, Triceratops, pterodaktil, Stegosaurus.
+Feza’nın babası bu macerayı beş yaşındaki kızı için tasarladı. Çocuklar nereye gideceklerini seslerden, renklerden ve dinozorların hareketlerinden anlayabilir. Okumak gerekmez. Süre sınırı ve can kaybı yok. T. rex yetişirse Feza’yı çantasından tutup bir güzel yalar, sonra da hapşırır!
 
-Heyecanlı ama korkutmaz: ısırma, karanlık, ceza, süre ve kaybetmek yok. T. rex yetişirse Feza'yı çantasından nazikçe tutar, yalar,
-hapşırır; Feza yola devam eder. Okuma bilmek gerekmez: ekranda oyunun adı dışında yazı yoktur.
+[![Vadinin beş durağı ve Feza’nın arkadaşları](ekran/baslik.jpg)](https://goktugkarpat.github.io/feza-dinozor/)
 
-**Oyna:** https://goktugkarpat.github.io/feza-dinozor/
+## Vadideki beş macera
 
-![Başlık](ekran/baslik.jpg)
+Her bölümde gökkuşağının yedi rengini taşıyan yıldızlar var. İlk açılışta haritanın istediğin durağına dokunabilirsin. Hikâyeyi sırayla izlemek için ilk yumurtadan başla ve her bölümün sonunda resimli karta dokun.
 
-## Birinci bölüm: T. rex
+### 1 · T. rex
 
-**Amaç:** yavruyu yuvasına ulaştırmak ve yoldaki 7 renkli yıldızı toplamak. T. rex hep arkadan gelir. Yaklaştığında
-kamera Feza'nın önüne geçer: Feza bize doğru koşar, T. rex bütün gövdesiyle peşindedir. Kamera ileri bakarken T. rex'in yüzü
-köşedeki yuvarlak pencerede görünür. Üstteki çubuk yumurtadan yuvaya kadar bütün yolu gösterir.
+Minik yavruyu yuvasına götür. Arkandan gelen dev ayak seslerini duyunca etli kemiği fırlat. T. rex kemikle oyalanırken ormanda biraz daha ilerleyebilirsin.
 
-**Kemik ne işe yarar?** T. rex et yer. Düğmeye basınca Feza büyük etli kemiği arkaya atar, T. rex onu yakalayıp oynamaya dalar,
-Feza arayı açar.
+- **İzleri izle.** Çatlayan yumurtayı aç, dev ayak izlerine bas ve mantarlardan sek.
+- **Kütüğe saklan.** Yavrunun burnunu okşa. Kütüğün deliğinden içeri bakan gözü gördün mü?
+- **Heykel ol.** T. rex döndüğünde parmağını kaldır. Önüne baktığında yeniden koş.
+- **Bulutlara uzan.** Uzun boyunlu dinozorun başına çıkıp vadiyi yukarıdan seyret.
+- **Çamurda kay.** Üç boynuzlu dostunun sırtında yaprak yığınlarını savur. Yuvada hep birlikte kükreyin.
 
-Bölüm 4-5 dakika sürer ve hep aynı şeyi yaptırmaz:
-
-1. **Yumurta:** kabuğa dokun, yavru çıksın.
-2. **Dev ayak izleri:** izlerin üstünden zıpla; su birikintisi neden titriyor?
-3. **Orman kovalamacası:** mantarlardan zıpla, kemik at.
-4. **Dev kütük:** yavru hapşıracak, burnunu okşa; delikten kocaman bir göz bakıyor.
-5. **Heykel oyunu:** T. rex dönünce parmağını kaldır, kıpırdama.
-6. **Uzunboyunlu dinozor:** başına bin, bulutlara değ, bütün vadiyi gör.
-7. **Çamur kaydırağı ve üçboynuzlu dinozor:** kay, sonra sırtına binip yaprak yığınlarını savur.
-8. **Yuva:** hep birlikte kükre. Gökyüzündeki gökkuşağı Feza'nın özel isteği.
-
-| | |
+| Yumurtadaki sürpriz | Ormanda kovalamaca |
 |---|---|
-| ![Yavru yumurtadan çıkıyor](ekran/yumurta.jpg) | ![T. rex geliyor](ekran/trex.jpg) |
-| ![Kütüğün içinde](ekran/kutuk.jpg) | ![Heykel oyunu](ekran/heykel.jpg) |
-| ![Uzunboyunlu dinozor](ekran/uzunboyun.jpg) | ![Üçboynuzlu dinozor](ekran/ucboynuz.jpg) |
+| ![Yavru yumurtadan çıkıyor](ekran/yumurta.jpg) | ![T. rex Feza’nın peşinde](ekran/trex.jpg) |
+| ![Kütüğün içinden görünen dev göz](ekran/kutuk.jpg) | ![Heykel oyunu](ekran/heykel.jpg) |
+| ![Uzun boyunlu dinozor](ekran/uzunboyun.jpg) | ![Üç boynuzlu dinozor](ekran/ucboynuz.jpg) |
 
-## İkinci bölüm: Gökteki Dev Gölge
+### 2 · Gökteki Dev Gölge
 
-Bu kez kovalayan havada: dev bir pterodaktil. Amaç yine 7 yıldızı toplayıp yolun sonuna,
-dağın tepesine varmak. Bölüm 4-5 dakika sürer:
+Yuvadan ayrılırken Feza’nın çantasında bir şey kıpırdıyor. Çiçekli yamaca kocaman bir gölge düşüyor. Yukarı bak, dev bir pterodaktil!
 
-1. **Veda:** birinci bölümün yuvasından yola çıkış; Feza'nın çantasında bir şey kıpırdıyor.
-2. **Çiçekli yamaç:** yerdeki gölge büyüyünce yana kaç; balık atıp pterodaktili oyala.
-3. **Dev ağaçlar:** gölge geçerken yaprakların altında bekle, geçince koş.
-4. **Asma köprü ve nehir:** rüzgârda sallanan köprü, sonra dev kaplumbağanın sırtında yolculuk.
-5. **Işıklı mağara:** mantarlara dokun, yol aydınlansın.
-6. **Süzülüş:** dev bir yaprağa tutun, bulut halkalarının içinden uç.
-7. **Dağ yolu ve zirve:** ay ışığında T. rex'in sırtına bin.
+- **Gölgeden kaç.** Dev kanatlar yaklaşınca yana geç. Bir balık atıp pterodaktilin dikkatini dağıt.
+- **Yaprakların altında bekle.** Gölge geçince koşup sallanan asma köprüyü aş.
+- **Nehri geç.** Dev kaplumbağanın sırtına bin, mağarada mantarlara dokunarak yolunu aydınlat.
+- **Rüzgâra açıl.** Kocaman bir yaprağa tutunup bulut halkalarından süzül. Ay ışığında eski bir dostun seni zirveye taşıyacak.
 
-| | |
+| Pterodaktilin gölgesi | Nehirde dev bir dost |
 |---|---|
 | ![Dev pterodaktil](ekran/b2_ptero.jpg) | ![Dev kaplumbağa](ekran/b2_kaplumbaga.jpg) |
-| ![Yaprakla süzülüş](ekran/b2_suzulus.jpg) | ![T. rex'in sırtında](ekran/b2_dag.jpg) |
+| ![Yaprakla süzülüş](ekran/b2_suzulus.jpg) | ![T. rex’in sırtında dağ yolu](ekran/b2_dag.jpg) |
 
-## Üçüncü bölüm: Hıçkıran Yanardağ
+### 3 · Hıçkıran Yanardağ
 
-Yolun sonunda gözlü, yanaklı, kocaman bir yanardağ var. Boğazına bir kaya takılmış, zavallıyı hıçkırık tutmuş:
-o "hık!" dedikçe taşlar hopluyor, yapraklar uçuşuyor. Yolda minicik ayak izleri var, arkadan da kocaman bir Stegosaurus geliyor.
-Bu bölüm 5-6 dakika sürer:
+Pterodaktil Feza’yı kocaman bir yanardağın karşısına bırakıyor. Yanardağın boğazına bir kaya takılmış. Her “hık!” dediğinde taşlar hopluyor, yapraklar havalanıyor. Önünde minicik ayak izleri, arkanda bir Stegosaurus var.
 
-1. **Yola çıkış:** pterodaktil Feza'yı yanardağın karşısına bırakır; minik bir Stegosaurus yaprağın üstünde kayıp gider.
-2. **Yaprak demeti:** Stegosaurus ot yer. Yaprakları at, o çiğnerken koş.
-3. **Fışkıran sular:** taşa bas, su seni havaya kaldırsın.
-4. **Davul taşları:** Stegosaurus'un ezgisini dinle, sonra renkli taşlarda sen çal.
-5. **Yaprak balonları ve kara kum:** hıçkırıkla hoplayan toplar, sonra dev bir yaprağın üstünde kaydırak.
-6. **Parlayan nehir:** minik Stegosaurus karşı kıyıda. Oraya nasıl geçilecek?
-7. **Zirve:** yanardağın hıçkırığını geçir ve rengârenk patlamayı izle; ekrana dokundukça havai fişek açar.
+- **Yaprak topla.** Stegosaurus’a bir demet yaprak ver, o çiğnerken koş.
+- **Suyla havalan.** Fışkıran sulara basıp yukarı sıçra.
+- **Davul taşlarını dinle.** Stegosaurus’un çaldığı ezgiyi renkli taşlarda sen de çal.
+- **Kara kumda kay.** Yaprak balonlarının arasından geç, parlayan nehrin karşı kıyısına ulaş.
+- **Yanardağa yardım et.** Zirvedeki kutlamada gökyüzüne dokun. Havai fişeklerin arasından düşen kristale dikkat!
 
-| | |
+| Hıçkıran yanardağ | Yaprak peşindeki Stegosaurus |
 |---|---|
 | ![Yanardağ hıçkırıyor](ekran/b3_yanardag.jpg) | ![Kocaman Stegosaurus](ekran/b3_stego.jpg) |
 | ![Davul taşları](ekran/b3_davul.jpg) | ![Kara kumda kaydırak](ekran/b3_kum.jpg) |
-| ![Büyük patlama](ekran/b3_patlama.jpg) | |
 
-## Menü ve ayarlar
+![Zirvedeki kutlama](ekran/b3_patlama.jpg)
 
-Oyun yüklenirken yumurta çatlar, altındaki gökkuşağı çubuk dolar; çubuk dolunca yavru çıkar. Açılışta vadinin haritası vardır: üç durak, aralarında yol, ufukta yanardağ. İstenen duraktan başlanabilir; ayarlardan sırayla açılacak biçimde kilitlenebilir. Bölüm bitince tek dokunuşla sıradakine geçilir. Oyunda sağ üstteki düğme yarım saniye basılı tutulunca oyun durur: devam et, baştan başla,
-ana menü, ayarlar. Yarım kalan bölüm kaldığı yerden sürer. Ayarlarda ses, görüntü ve kontrol seçenekleri vardır; seçimler
-hatırlanır, tek düğmeyle ilk hâline döner.
+### 4 · Üç Küçük Haydut
 
-## Nasıl açılır
+Yanardağdan fırlayan kristal Feza’nın çantasına düşüyor. Arkadan üç çift ayak sesi geliyor. Kızıl, Fıstık ve Boncuk peşinde!
 
-- **İnternette:** https://goktugkarpat.github.io/feza-dinozor/
-- **iPad'de uygulama gibi (önerilen):**
-  1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
-  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
-  3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
-  4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
-  5. İlk açılışta internet gerekir; dosyalar indikten sonra **internetsiz de çalışır**.
-- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
-- **Sessiz açma:** adresin sonuna `?sessiz` ekle.
-- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
-- Bilgisayarda görüntü hep en yüksek kalitededir; güçlü bir ekran kartı ister. iPad'de görüntü ayrıntısı, akıcı kalmak için kendini ayarlar.
+- **Etli kemiği arkana at.** Üç raptordan biri havaya sıçrayıp kemiği kapar. Yavaşlarsan yanına sokulanın burnunu gıdıklayabilirsin.
+- **Ormanda saklambaç oyna.** Kırmızı mantarlardan sek, sarmaşıklara asıl. Hangi yapraklar kıpırdıyor?
+- **Ankilozorla yol aç.** Dostuna yaprak verip sırtına bin. Kütüklere dokununca topuzlu kuyruğunu savuruyor.
+- **Kapının sırrını çöz.** Renkli okları izleyerek damalı bayraklara ulaş. Tapınaktaki şekillerin eşlerini bul. Kapı açılınca arkana bak. Raptorlar kimin ayak sesini duydu?
 
-## Nasıl oynanır
+| Kızıl, Fıstık ve Boncuk | Zırhlı yol arkadaşı |
+|---|---|
+| ![Üç raptorla koşu](ekran/b4_raptor.jpg) | ![Ankilozor kütükleri kırıyor](ekran/b4_ankilo.jpg) |
+| ![Yaprakların arasında saklambaç](ekran/b4_saklan.jpg) | ![Tapınak kapısında şekil eşleştirme](ekran/b4_kapi.jpg) |
 
-- **Koşmak:** parmak ne yandaysa Feza o yana koşar. Parmak Feza'nın gerisine çekilirse yavaşlar, durur, geri yürür.
-  Yıldızlara yaklaşınca oyun biraz yardım eder.
-- **Zıplamak:** ekrana kısa dokununca Feza neşeyle zıplar; hiçbir yerde şart değildir. Engellerde zıplama, tırmanma ve eğilme kendiliğinden olur.
-- **Atmak:** kemik, balık ya da yaprak atmak için sağ alttaki tek düğmeye dokunulur.
-- **Durdurmak:** sağ üstteki düğmeye yarım saniye basılı tut.
-- **Bilgisayarda:** fare ya da klavye de kullanılabilir: ok tuşları yürütür, boşluk atar ya da zıplatır, Esc durdurur.
+### 5 · Kumların Kralı
 
-## Ebeveyn için notlar
+Spinozor kanyonun girişinde Feza’nın peşine düşüyor. Gökkuşağı renkli yelkeni bir sağa bir sola yatıyor. Balığı geriye atınca Spinozor yavaşlıyor. Çantandaki kristali neden bu kadar istiyor?
 
-- Her bölüm 4-6 dakika sürer. Kaybetmek, süre ve ceza yoktur.
-- Üç bölüm baştan açıktır; istersen ayarlardan sırayla açılacak biçimde kilitlenebilir.
-- **Kayıt:** yarım kalan bölüm, biten bölümler ve ayarlar cihazda saklanır.
-- **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.
+- **Kumda sörf yap.** Kabuğa dokun, renkli rampalardan havalan. Dönen rüzgârı yakala.
+- **Fosil yolunu geç.** Dev kemerlerin arasındaki renkli ayak izlerine bas.
+- **Kristalleri dinle.** Mağarada hangi kristallerin sırayla parladığını hatırla, sonra aynı sırayla dokun.
+- **Kumları süpür.** Parmağınla kumların altındaki sürprizleri ortaya çıkar. Uzun boyunlu dinozora bir dal taze yaprak uzat.
+- **Gün batımında yarış.** Raptorlarla yuvaya ulaş, kristali yerine koy ve gökyüzüne dokun.
 
-## Kaynaklar
+| Kum tepelerinde sörf | Dev fosillerin arasında |
+|---|---|
+| ![Spinozor ve raptorlarla kum sörfü](ekran/b5_sorf.jpg) | ![Kemerlerin altında fosil yolu](ekran/b5_fosil.jpg) |
+| ![Kristallerin sesini dinleme oyunu](ekran/b5_kristal.jpg) | ![Uzun boyunlu dinozorların sürüsü](ekran/b5_suru.jpg) |
 
-T. rex'in sesi gerçek timsah ve bizon, Stegosaurus'unki bizon kayıtlarından yapıldı; doğa sesleri ve çalgı örnekleri serbest lisanslı
-kaynaklardan. Oyun three.js kullanır. Tam liste: [KAYNAKLAR.md](KAYNAKLAR.md).
+## Nasıl oynanır?
 
-## Yapım
+| Yapmak istediğin | Dokunmatik kontrol |
+|---|---|
+| Yürümek ve koşmak | Parmağını yolda tut. Sağa ve sola sürükleyerek yön ver. |
+| Yavaşlamak | Parmağını Feza’ya yaklaştır veya kaldır. |
+| Zıplamak | Ekrana kısa dokun. Zorunlu engellerde Feza kendiliğinden yardım eder. |
+| Yiyecek paylaşmak | Ekrandaki yiyecek düğmesine dokun. Etoburlara etli kemik veya balık at. Otoburlara yaprak ver. |
+| Bir arkadaşına yardım etmek | İşaret edilen nesneye veya dinozora dokun. Beklersen anlatıcı ve hareketler yeniden yol gösterir. |
+| Mola vermek | Sağ üstteki düğmeye yarım saniye basılı tut. |
 
-Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic) ve **Codex** (OpenAI) birlikte çalışarak yapılmıştır.
-Fikirler, hikâye ve kararlar ailenindir; kod, 3B modeller, dokular, ezgiler ve seslendirme düzenlemeleri bu yardımcılarla birlikte yapılmıştır.
-GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
-Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
+Son iki bölümde kamera Feza’nın çevresinde döner. Önden bakarken peşindekileri görürsün. Yol önüne açıldığında da sol alttaki küçük pencereden onları izleyebilirsin. Üç ikramla başlarsın. Kullandıkların üç saniyede bir yenilenir.
+
+Bilgisayarda fareyle sürükleyebilir veya ok tuşlarını kullanabilirsin. **Boşluk** yiyecek atar ya da zıplatır. **Esc** mola menüsünü açar.
+
+## iPad’de ve bilgisayarda açma
+
+1. iPad’de Safari ile **[Feza ve Dinozor Vadisi’ni aç](https://goktugkarpat.github.io/feza-dinozor/)**.
+2. **Paylaş → Ana Ekrana Ekle → Ekle** yolunu izle.
+3. İlk açılışta internet bağlantısını açık tut. Dosyalar indikten sonra ana ekrandaki simgeden çevrimdışı da oynayabilirsin.
+
+Bilgisayarda aynı bağlantıyı açabilir veya oyun klasöründeki `index.html` dosyasına çift tıklayabilirsin. Kurulum gerekmez. [Sessiz başlat](https://goktugkarpat.github.io/feza-dinozor/?sessiz).
+
+## Ebeveynler için
+
+- Her bölüm yaklaşık 5–6 dakika sürer. Keşfetmek ve etkinlikleri tekrarlamak için zaman sınırı yoktur.
+- Sırayla ilerlemek isterseniz ayarlardaki **Bölümleri aç** seçeneğini kapatın. Bölüm sonunda çıkan büyük resim sonraki macerayı açar.
+- Oyun yarım kalan bölümü, tamamlanan durakları, yıldızları ve ayarları aynı tarayıcıda saklar. Yeni bir cihazda ayrı kayıt oluşur.
+- Mola menüsünde ses, görüntü ve kontrol seçenekleri bulunur. iPad’de görüntü ayrıntısı akıcılığa göre ayarlanır.
+- Yeni sürümü almak için internete bağlıyken oyunu kapatıp yeniden açın.
+
+## Yapım ve kaynaklar
+
+Feza’nın babası **[Göktuğ Karpat](https://github.com/goktugkarpat)** oyunu [Claude Code](https://github.com/claude) ve [Codex](https://github.com/codex) yardımıyla geliştirdi. Hikâye ve tasarım kararları aileye ait. Vadinin gökyüzündeki gökkuşağını özellikle Feza istedi.
+
+Oyun **Three.js** ile çalışıyor. Beş bölümde de aynı Türkçe yapay anlatıcı sesi kullanılıyor. T. rex’in sesinde timsah ve bizon kayıtları var. [Görsel, ses ve yazılım kaynakları](KAYNAKLAR.md) dosyasında lisanslar ve üretim ayrıntıları bulunuyor.
+
+Bu oyun Feza için yapılmış, kâr amacı gütmeyen bir aile projesidir.
