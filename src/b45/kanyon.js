@@ -998,7 +998,15 @@
         }
       }
       for(const a of hareket)if(a.o.visible)a.f(t,a.m-m,r);
+      // Parmak değince yerinde zıplayıp iki yana sallanırlar.
+      for(const a of dokunulan)if(a.vurT!==undefined){
+        if(a.y0===undefined){a.y0=a.o.position.y;a.z0=a.o.rotation.z}
+        const u=DV.durum.t-a.vurT,k=max(0,1-u/1.3);
+        a.o.position.y=a.y0+.55*k*abs(sin(u*6.2));a.o.rotation.z=a.z0+.16*k*sin(u*12);
+        if(u>=1.3)a.vurT=undefined;
+      }
     }
+    const dokunulan=DV.kanyon45.dokun=[...fareler,...hareket];
     // Menü kamera başlangıcında bekler. Uzak şeritleri oyun başlamadan da kapat.
     adim(0,{t:0,m:6,d:-1.9});
     return {adim};

@@ -35,3 +35,4 @@ Bilerek bırakılanlar: ince saz/çiçek çizgilerinde uzakta bir piksellik kıp
 - Dosya değişince en son `python tools/sw_uret.py`.
 
 - **4-5'te yeme ve koşu şakaları** `src/b45/paylas.js`: `yeme*` (kemik: çekişme/at-kap/salla, balık: çiğne/atıp yut), `saka*` (takılma, koklayıp hapşırma, kuyruk, çarpışma; Spinozor hapşırık, sinsi, silkinme). Pozlar `canlilar.js`: kemir, salla, havada, yut. Otobur yaprağı `meyveler.js` `gevis`. Yem yüzün önünde küçülüp kaybolmasın: ağızda kalsın.
+- **4-5'te dünyanın karşılığı** `src/b45/canlilik.js`: kovalayanların sesi (`SES`, her dinozora ayrı perde; ağız `soyle` ile açılır), dokunulan süsler (`suscu`; yönlendirmeyi kesmez, süs `diyar.js` `esnet` ile sallanır), yol dışı yavaşlama/hışırtı (`disari`), 5'in yolundaki kemik/su/çalı (`YOL5`; fosil yoluna ve duraklara koyma). Yakalanma `paylas.js` `cagir/oyun/YAK/HAP`: Feza durunca kamera öne döner, koklar, yalar, hapşırırlar; ceza yok.

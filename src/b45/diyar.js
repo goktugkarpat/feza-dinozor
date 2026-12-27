@@ -1660,7 +1660,24 @@
       const secili=new Int32Array(l.length).fill(-1);
       const aralik={start:0,count:0};
       let ilk,son;
+      // Dokunulan süs yerinde esner, sonra eski durusuna döner.
+      kalipO.yakin=(m,R,f)=>{for(let j=kesit(m-R),b=kesit(m+R);j<b;j++)f(l[j])};
+      const agir=/taşları|çakıl|Prizma|Jeot|fosil|omurlar|gülü/.test(ad),yuce=/ağac|Bambu|sarmaşık/i.test(ad);
+      function esnet(a){
+        const u=DV.durum.t-a.vurT,sure=yuce?1.7:1.15;
+        if(!(u>=0&&u<sure)){a.vurT=undefined;return a.mat}
+        const k=Math.pow(1-u/sure,1.6),e=a.mat.elements,x=e[12],y0=e[13],z=e[14];
+        const yat=(agir?.05:yuce?.075:.34)*k*sin(u*(yuce?9:13)),ez=agir?0:(yuce?.02:.16)*k*sin(u*17+1.2);
+        const hop=agir?.34*abs(sin(u*PI/.5))*k:0;
+        q.setFromEuler(esE.set(yat*.35,0,yat));olcek.set(1-ez*.5,1+ez,1-ez*.5);
+        esM.compose(v.set(0,0,0),q,olcek);esM2.copy(a.mat).setPosition(0,0,0);
+        esM.multiply(esM2);esM.setPosition(x,y0+hop,z);return esM
+      }
       function yaz(j){
+        if(l[j].vurT!==undefined){
+          if(ilk>adet)ilk=adet;son=adet;
+          o.setMatrixAt(adet,esnet(l[j]));secili[adet]=l[j].vurT===undefined?j:-1;adet++;return;
+        }
         if(secili[adet]!==j){
           if(ilk>adet)ilk=adet;
           son=adet;
@@ -1690,6 +1707,7 @@
       });
 
     }
+    const esE=new T.Euler(),esM=new T.Matrix4(),esM2=new T.Matrix4();
     const once=scene.onBeforeRender;
     scene.onBeforeRender=function(renderer,s,kamera){
       if(once)once.apply(this,arguments);
@@ -1738,7 +1756,7 @@
       }
     }
     adim(0,0,0);
-    return DV.diyar45.son={adim,grup,goller};
+    return DV.diyar45.son={adim,grup,goller,suslar:kaliplar};
   }
   DV.diyar45={kur,boyali};
 })();

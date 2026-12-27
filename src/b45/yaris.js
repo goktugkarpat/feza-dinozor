@@ -3,7 +3,7 @@
 'use strict';
 const D=DV.durum,O=D.oyuncu,Y=DV.yol,B=DV.bolum===4,T=THREE,mix=DV.kar,S=DV.yum,K=DV.kis,E=DV.yaklas,{PI,sin,cos,min,max,abs}=Math;
 const merak=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),hedef=new T.Vector3(),goz=new T.Vector3(),can={},keys={};
-let sahneler,kutuk,kanyon,ayaklar,paylas,diyar,fx,oyuncular,kemer,kum,ctx,R,pointer=null,yuva,finalYuva,orman,sal,izler,ikram,damali;
+let sahneler,kutuk,kanyon,ayaklar,paylas,diyar,fx,oyuncular,kemer,kum,ctx,R,pointer=null,yuva,finalYuva,orman,sal,izler,ikram,damali,sus,dis,yol5;
 DV.kamera={ad:'gezi',on:0};
 const kon=(m,d,v)=>Y.dunya(m,d,v);
 function aktor(tur,m,d,hiz,yon,poz,h,olcek,hedef){
@@ -27,7 +27,7 @@ function kadraj(m,dt){
     R.cekilen=h;
     if(acik)R.yakalama=R.t+4.35+(h.gecik||0);
  }
- const bak=onden(m)||acik&&(R.yakalama>R.t||!!yetis||!!R.pay?.saka);
+ const bak=onden(m)||acik&&(R.yakalama>R.t||!!R.pay?.saka)||!!yetis&&(acik||!!R.pay.cagir)||!!R.pay?.cagir;
  R.onKalan=99;for(let i=0;i<kesimler.length;i+=2)if(icinde(m,kesimler[i],kesimler[i+1]))R.onKalan=acik?40:kesimler[i+1]-m;
  let u=R.donT;
  if(R.intro)u=B?S(1.93,4.94,R.t):1;
@@ -35,7 +35,7 @@ function kadraj(m,dt){
  else{
    if(u===0&&bak)R.yayYon=R.d>.28?-1:1;
    if(u===1&&!bak)R.yayYon=R.d<-.28?1:-1;
-   u=K(u+(bak?1:-1)*dt/(R.yakalama>R.t&&bak?2.3:3),0,1);
+   u=K(u+(bak?1:-1)*dt/(R.pay?.cagir&&bak?1.7:R.yakalama>R.t&&bak?2.3:3),0,1);
  }
  R.donT=u;
  const c=R.intro?u:mix(u,S(0,1,u),.7);
@@ -87,6 +87,7 @@ function dene(x,y,bas){
  const k=R.atDugme;
  if(bas&&k&&R.t<k.son&&Math.hypot(x-k.x,y-k.y)<k.r)return true;
  if(bas&&paylas.dokun(R,x,y))return true;
+ if(bas&&!R.dur&&!R.final&&!R.bitti&&!(R.intro>0)&&!(k&&R.t<k.son&&Math.hypot(x-k.x,y-k.y)<k.r))sus.dokun(x,y);
  if(bas&&!B&&izler?.dokun?.(x,y,R))return true;
  if(bas&&B&&R.salGuc>0&&R.salKon<5.2&&!R.salIt){R.salIt=R.t;efekt('yaprak',.66);a.set(O.x,O.y+.88,O.z);fx.puf(a,18,0xffe76b,.96);return true}
  if(R.dur==='sahne')return sahneler.dokun(x,y,bas);
@@ -342,6 +343,7 @@ function kos(dt){
  const kisa=R.t<R.kisa&&!pointer;let ileri=oto||k.ArrowUp||k.KeyW||el||kisa;
  // İlk üç bölümdeki gibi: hiç dokunmayan çocukta Feza bir süre sonra kendiliğinden yürür; dokununca yönetim çocukta.
  R.bos=ileri||pointer||k.ArrowDown||k.KeyS||R.dur||R.intro>0||R.bitti||R.final?0:(R.bos||0)+dt;
+ if(R.pay.oyun||R.pay.cagir)R.bos=min(R.bos,4.1);
  const kendi=R.bos>(R.uzak<16?7:4.5);if(kendi)ileri=true;
  let yan=oto?sin(R.t*.83)*1.24:(el||kisa)?K((((el?pointer.x:R.kisaX)/innerWidth)-.5)*11,-4.18,4.18):k.ArrowLeft||k.KeyA?-4:k.ArrowRight||k.KeyD?4:d;
  if(oto){
@@ -392,6 +394,7 @@ function kos(dt){
  }
  if(race(m)&&R.hizlan&&v>0)v+=2.48*(1-S(.93,1.85,R.t-R.hizlan));
  if(B&&R.salGuc>0){const q=abs(R.salKon);v=4.12+3.91*(1-S(0,6.75,q))+(R.salIt?1.52:0)*(1-S(4.8,8.6,q));if(R.salNo===3)v*=1-.5*S(-3,-.8,R.salKon)*(1-S(.4,2.2,R.salKon))}
+ R.disG=E(R.disG||0,R.dis||0,4,dt);if(v>0&&R.dis)v*=1-.27*R.dis;
  if(R.dur||R.intro>0||R.bitti)v=0;
  R.v=E(R.v,v,8,dt);R.m=K(m+R.v*dt,max(R.alt,R.uzak-34,R.uzak>=16?16:6),B?1312:1297);
  if(R.m===m&&v<0)R.v=0;
@@ -653,7 +656,7 @@ function adim(dt){
    else if(R.dur==='kaz'||R.dur==='ses'){D.bakNokta=kon(m+5,0,merak);merak.y+=.9}
  }
  if(R.yolaCik)cikis(dt);DV.moduller.oyuncu.poz45(dt,O);if(!B&&(R.surf||R.bin&&R.m<209.7))kum.denge?.(R,O);oyuncular.canta(R);if(!R.yolaCik)cekim(dt,m);if(B)safak();
- ikram.adim(dt,R);damali.adim(dt,R);fx.adim(dt,R);if(!B)kum.yildiz?.(R,fx);diyar.adim(t,m,dt);kemer.adim(t,m,dt,R.kapi,R);
+ dis(R,dt);yol5?.(dt,R);ikram.adim(dt,R);damali.adim(dt,R);fx.adim(dt,R);if(!B)kum.yildiz?.(R,fx);diyar.adim(t,m,dt);kemer.adim(t,m,dt,R.kapi,R);
  if(B){orman.adim(dt,R);kutuk.adim(dt,R);sal.adim(R)}
  else{izler.adim(dt,R);{const e=DV.ayar.oto;if(R.dur==='kaz'&&R.t-max(R.sonHareket||0,R.t-R.bek)>(R.kazYardim?2.5:14)){DV.ayar.oto=true;R.kazYardim=1}yuva?.adim(dt,R);DV.ayar.oto=e}kanyon.adim(dt,R)}
  ayaklar?.adim(dt,R);
@@ -697,7 +700,7 @@ DV.modul('senaryo',{async kur(c){ctx=c;diyar=DV.diyar45.kur(c.sahne,DV.bolum,Y);
   await Promise.all(['trex','stego','ptero','uzun0','uzun1','uzun2'].map(async n=>{const w=can[n]=await DV.dost45.yap(n.substring(0,4)==='uzun'?'uzun':n);w.grup.visible=false;c.sahne.add(w.grup)}))
  }
  DV.senaryo.can=can;
- paylas=DV.paylas45.kur(fx,can);
+ paylas=DV.paylas45.kur(fx,can);sus=DV.canlilik45.suscu(c,fx);dis=DV.canlilik45.yolDisi(fx);if(!B)yol5=DV.canlilik45.yol5(c,fx,can);
  ikram=DV.meyveler45.kur(c,fx,can,paylas);damali=DV.damali45.kur(c,fx);
  sahneler=DV.sahneler45.kur(c,fx,can,ses,efekt);
  oyuncular=DV.oyuncular45.kur(c,fx,can,aktor,paylas);

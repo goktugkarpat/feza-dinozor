@@ -763,6 +763,7 @@
       topV.copy(b).applyMatrix4(gov.matrixWorld);const y=Yk(topV.x,topV.z);topV.y=y;
       return sinir(topV.applyMatrix4(ters).y,.3);
     }
+    let soyIst=null,soyBas=-9,soySure=0;
     function adim(t,hiz=0,poz='normal',hedef=null){
       // Tekrar sahneye girildiğinde bir önceki çekimin dünya konumu adım sayılmaz.
       const aralik=t-sonT,dt=min(.10,max(0,aralik)),eski=sonT>0&&aralik>0&&aralik<.1;
@@ -927,6 +928,10 @@
         cene.rotation.x+=-.296*al+yedi*(-.02+.13*sin(11*t));kafa.rotation.z+=yedi*.10*sin(5.5*t);
       }
       // Sabit bir lokma, baş hareketine ve iki çene arasındaki mesafeye bağlı.
+      // Ses çıkaran dinozorun ağzı da açılır, başı hafif kalkar.
+      if(soyIst){soyBas=t+soyIst.g;soySure=soyIst.s;soyIst=null}
+      const soyU=t-soyBas;
+      if(soyU>=0&&soyU<soySure){const s=sin(PI*soyU/soySure)*(.72+.28*sin(soyU*19));cene.rotation.x=min(cene.rotation.x,kar(cene.rotation.x,DEV?-.36:-.31,s*(1-tut)*(1-cigne_)));kafa.rotation.x-=.10*s}
       agiz.position.y=-.151+(L-.14)*sin(cene.rotation.x)*.48;
       tac.rotation.x=(.106*sin(4.5*t0)*(1-yat)+.05*yat*sin(1.75*t0))-.32*uzgun-.25*ayakK-.2*uyku+.3*hN-.35*hP+.2*silkG*silkS-.06*darbe+.14*ad-.281*hayret-.116*merak-.199*kokla+.127*isaret;
       ucTac.rotation.x=.096*sin(4.5*t0-.68)+.075*k*sin(2*a-.6);
@@ -1072,7 +1077,7 @@
     }
     let dikenVar=false;
     adim(0);
-    return {grup,adim,diken(v){dikenVar=!!v},boy:(S?(minik?1.81:2.26):A?1.2:1.93)*olcek,bas:kafa,agiz,kuyrukUc,nokta:noktaYer,
+    return {grup,adim,soyle(s,g=0){soyIst={s,g}},diken(v){dikenVar=!!v},boy:(S?(minik?1.81:2.26):A?1.2:1.93)*olcek,bas:kafa,agiz,kuyrukUc,nokta:noktaYer,
       get sirt(){return (G.position.y+G.scale.y*(sirt-H))*olcek;}};
   }
   DV.canli45={yap,golge};
