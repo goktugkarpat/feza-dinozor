@@ -4,7 +4,7 @@
 
 Yumurta kıpırdıyor. Kabuğa dokununca küçücük bir dinozor çıkıyor. Feza onu yuvasına götürmek için yola koyuluyor. Tam o sırada bir su birikintisi titriyor. Bir daha. Bir daha. Bu kadar büyük ayak izleri kimin olabilir?
 
-Feza’nın babası bu macerayı beş yaşındaki kızı için tasarladı. Çocuklar nereye gideceklerini seslerden, renklerden ve dinozorların hareketlerinden anlayabilir. Okumak gerekmez. Süre sınırı ve can kaybı yok. T. rex yetişirse Feza’yı çantasından tutup bir güzel yalar, sonra da hapşırır!
+Feza’nın babası bu macerayı beş yaşındaki oğlu için tasarladı. Çocuklar nereye gideceklerini seslerden, renklerden ve dinozorların hareketlerinden anlayabilir. Okumak gerekmez. Süre sınırı ve can kaybı yok. T. rex yetişirse Feza’yı çantasından tutup bir güzel yalar, sonra da hapşırır!
 
 [![Vadinin beş durağı ve Feza’nın arkadaşları](ekran/baslik.jpg)](https://goktugkarpat.github.io/feza-dinozor/)
 
